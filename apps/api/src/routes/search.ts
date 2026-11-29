@@ -44,6 +44,8 @@ export type StorySearchResponse = Static<typeof StorySearchResponseSchema>;
 const SearchQuery = Type.Object({
   q: Type.String({ minLength: 1, maxLength: 100 }),
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
+  /** true: leave out the plain Breaking files, as the desk does (owner, 29 Nov 2026) */
+  hidePlain: Type.Optional(Type.Boolean()),
 });
 
 export const searchRoutes: FastifyPluginAsyncTypebox<AppDeps> = async (app, { db, searchTimeoutMs }) => {
@@ -63,7 +65,7 @@ export const searchRoutes: FastifyPluginAsyncTypebox<AppDeps> = async (app, { db
       if (!words.length) return { items: [], expanded };
       let rows;
       try {
-        rows = await searchStories(db, user.orgId, words, req.query.limit ?? 20, searchTimeoutMs ?? SEARCH_TIMEOUT_MS);
+        rows = await searchStories(db, user.orgId, words, req.query.limit ?? 20, searchTimeoutMs ?? SEARCH_TIMEOUT_MS, { hidePlain: req.query.hidePlain });
       } catch (err) {
         if (err instanceof SearchTimeoutError) throw new HttpError(503, "search_timeout", "That search took too long. Add another word to narrow it.");
         throw err;

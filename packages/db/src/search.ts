@@ -215,8 +215,10 @@ function wordConds(w: SearchWord, text: string, key: string) {
  *   4. query words in the headline by key only (a key hit is not ranked above real text: baadh is also बढ़),
  *   5. newest.
  * Each word's flags are worked out once per candidate (flags); stories is joined for the final page only.
+ * `hidePlain`: the plain Breaking files (layout "breaking" without BIG in the file name) are left out, as on the
+ * desk (owner, 29 Nov 2026).
  */
-export function storySearchSql(orgId: string, words: readonly SearchWord[], limit: number): SQL {
+export function storySearchSql(orgId: string, words: readonly SearchWord[], limit: number, opts: { hidePlain?: boolean } = {}): SQL {
   const all = words.map((w) => wordConds(w, "ss.search_text", "ss.search_key"));
   const head = words.map((w) => wordConds(w, "ss.headline_text", "ss.headline_key"));
   const matches = all.map((c) => sql`(${c.text} OR ${c.translatedText} OR ${c.translatedKey} OR ${c.phonetic})`);
@@ -246,6 +248,7 @@ export function storySearchSql(orgId: string, words: readonly SearchWord[], limi
         FROM story_search ss
        WHERE ss.org_id = ${orgId}
          AND EXISTS (SELECT 1 FROM post_drafts pd WHERE pd.story_id = ss.story_id AND pd.org_id = ${orgId} AND pd.platform = 'x')
+         ${opts.hidePlain ? sql`AND NOT EXISTS (SELECT 1 FROM stories ps WHERE ps.id = ss.story_id AND ps.layout = 'breaking' AND (ps.file_tags->>'big') IS DISTINCT FROM 'true')` : sql``}
          AND ${sql.join(matches, sql` AND `)}
        ORDER BY ss.created_at DESC, ss.story_id DESC
        LIMIT ${SEARCH_CANDIDATE_CAP}
@@ -294,13 +297,14 @@ export async function searchStories(
   words: readonly SearchWord[],
   limit: number,
   timeoutMs = SEARCH_TIMEOUT_MS,
+  opts: { hidePlain?: boolean } = {},
 ): Promise<StorySearchRow[]> {
   if (!words.length) return [];
   const ms = Math.max(1, Math.floor(timeoutMs));
   try {
     const rows = await db.transaction(async (tx) => {
       await tx.execute(sql.raw(`SET LOCAL statement_timeout = '${ms}ms'`));
-      return (await tx.execute<SearchSqlRow>(storySearchSql(orgId, words, limit))).rows;
+      return (await tx.execute<SearchSqlRow>(storySearchSql(orgId, words, limit, opts))).rows;
     });
     return rows.map((r) => ({
       id: r.id,

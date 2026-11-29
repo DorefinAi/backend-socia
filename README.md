@@ -6,7 +6,7 @@ The backend for **Socia**, 1st India News' digital desk.
 
 ## Phase 1 at a glance
 
-- **Source:** the newsroom's Hindi breaking-news `.txt` files on the share `\\10.1.1.19\controldata\BREAKING_TAZA_NEWS`. Read only. Today's and yesterday's folders, only BREAKING files. SCROLL and nat_flash files are skipped.
+- **Source:** the newsroom's Hindi breaking-news `.txt` files on the share `\\10.1.1.19\controldata\BREAKING_TAZA_NEWS`. Read only. Today's and yesterday's folders, only BREAKING files (nat_flash included), plus SCROLL files with BIG in the name (`BTN_RJ_SCROLL_3_29NOV_MS_CONTROL_Tok5_big`, BIG Breaking). Plain SCROLL and BLAST files are skipped.
 - **Parser:** reads the file name's tags (district code, BIG, UPDATE, desk, reporter, date), the place line (town) and the headline and points.
 - **Post:** an X post in the First India style, e.g. `#Jodhpur #रावतभाटा: <headline>`, then the points, then `#RajasthanWithFirstIndia` and 0-2 verified handles. The whole post stays within X's weighted 280 characters.
 - **Posting is by hand.** The desk clicks **Copy & Posted**, which copies the text, pastes it on X and marks the draft posted. No X API keys are needed.
@@ -45,7 +45,8 @@ Set `PHASE=1` on **both** the API and the worker (the same value). Any value oth
 
 - Layout: `<MONTH>_<YEAR>\<DD>_<MONTH>_<YEAR>\*.txt`. Folder names are typed by hand, so they are matched loosely (`JANUARAY_2026`, `02SEPTEMBER_2026`).
 - Today's and yesterday's folders are read all day (late files land in yesterday's folder).
-- Only BREAKING files. SCROLL and nat_flash files are never taken.
+- Only BREAKING files (nat_flash included) and SCROLL files with BIG as a word of the name (owner, 29 Nov 2026). Plain SCROLL and BLAST files are never taken.
+- The desk shows BIG Breaking only (owner, 29 Nov 2026): it asks with `hidePlain=true`, which leaves the plain Breaking files (no BIG in the name) out of the queue, its counts and the story search. They are still ingested and drafted. Web Scraper and Samvadia stories stay.
 - Files over 1 MB are skipped. A share call slower than 20 s counts as the share being down.
 - The share is **read only**. Nothing is written, renamed or deleted there.
 - **First start:** the worker records nothing yet, so it skips the files already on the share and takes only new ones.
@@ -192,14 +193,14 @@ Every request sends cookies (`credentials: "include"`). Every POST, PATCH and DE
 | Screen | Calls |
 |---|---|
 | Sign in | `POST /auth/login {email, password}` → `next`: `totp` or `totp_setup` · `POST /auth/totp {code}` · `POST /auth/totp/setup` → QR URI, then `POST /auth/totp/enable {code}` · `GET /me` (phase, features, permissions, pages) · `POST /auth/logout` |
-| X queue | `GET /x/queue?view=inbox\|posted\|sending\|rejected\|failed&before=` with filters `district`, `big`, `update`, `desk`, `needsCheck`, `days` · `GET /x/queue/facets?view=` (filter counts) · `GET /caps` |
+| X queue | `GET /x/queue?view=inbox\|posted\|sending\|rejected\|failed&before=` with filters `district`, `big`, `update`, `desk`, `needsCheck`, `hidePlain`, `days` · `GET /x/queue/facets?view=&hidePlain=` (filter counts) · `GET /caps` |
 | Draft | `GET /drafts/:id` · `POST /drafts/:id/claim` (409 names who holds it) · `POST /drafts/:id/heartbeat` every 60 s · `POST /drafts/:id/release` |
 | Edit | `PATCH /drafts/:id {version, bodyText?, cardHeadline?, hashtags?, mentions?}` (409 on a stale version) · `POST /x/check` for the live counter |
 | Phase 1 posting | `POST /drafts/:id/copy-posted {version}` (409 `already_posted`, `stale_version`, `held_by_other`; 422 `post_invalid`) · `POST /drafts/:id/copy-posted/undo` (within 5 minutes) · `POST /drafts/:id/card/render` ("Add card"; 429 `cooldown` after a failed render) |
 | Phase 2 decisions | `POST /drafts/:id/approve {version}` · `POST /jobs/:id/undo` · `POST /drafts/:id/retry` · `POST /posts/:id/recall {reason}` (all 409 `phase_off` in phase 1) |
 | Reject and restore | `POST /drafts/:id/reject {reason, note?}` · `POST /drafts/:id/restore` |
 | Published | `GET /posts?before=` · `POST /drafts/:id/mark-posted` (with a permalink; phase 2) |
-| Dashboard | `GET /x/counts` · `GET /ingest/status` (state, source health, data files; paths and last errors for users with Settings) |
+| Dashboard | `GET /x/counts?hidePlain=` (publishedToday stays every post of the day) · `GET /ingest/status` (state, source health, data files; paths and last errors for users with Settings) |
 | Card templates | `GET /card-templates` · `GET /card-templates/:slug/background?v=` · `POST /card-templates?label=` (raw image) · `PATCH /card-templates/:slug {label?, layout?, defaultFor?}` · `DELETE /card-templates/:slug` (admin) |
 | Library | `GET/POST/PATCH/DELETE /hashtag-rules` · `GET /handles?q=` · `POST/PATCH/DELETE /handles` · `GET /handles/staging` · `POST /handles/staging/:id/promote` · `.../dismiss` |
 | Admin | `GET/POST/PATCH /users` · `GET /audit?entityType=&entityId=` |

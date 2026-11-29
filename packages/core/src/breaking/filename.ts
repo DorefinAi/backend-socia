@@ -49,7 +49,9 @@ const DESKS = new Set<string>(DESK_CODES);
 /** Codes that are neither a flag, a desk nor a name (NAT FLASH / NAT FASH: the national flash, never a reporter) */
 const OTHER = new Set(["KARARI", "NWS", "MJSM", "SCREEN", "BLAST", "COURT", "CM", "SET", "FILE", "MEETING", "PROTOCOL", "VISITORS", "JNS", "ROOM", "NAT", "FLASH", "FASH"]);
 /** The file's kind and the control room, typos included: they say nothing about the story */
-const NOISE = new Set(["BTN", "RJ", "RAJ", "BREAKING", "BREAK", "BRAKING", "BREKING", "CONTROL", "CONTROLL", "CONTRL", "CONTOL", "TXT", "NEWS", "TAZA"]);
+const NOISE = new Set(["BTN", "RJ", "RAJ", "BREAKING", "BREAK", "BRAKING", "BREKING", "CONTROL", "CONTROLL", "CONTRL", "CONTOL", "TXT", "NEWS", "TAZA", "SCROLL",
+  // Typed wrong in real names (owner, 29 Nov 2026: taken as BREAKING / SCROLL, never read as a reporter's name)
+  "BRENG", "BRTEAKING", "BREAING", "SCROL", "SCOLL", "SCOLLSET", "SCRPLL", "SCOOL", "SROLL"]);
 const FLAGS: Record<string, keyof Pick<FileTags, "big" | "full" | "update" | "exclusive" | "photo" | "web" | "tv">> = {
   BIG: "big", FULL: "full", FULLSCREEN: "full", UPDATE: "update", UPDATED: "update", UPDT: "update", EXCLUSIVE: "exclusive", EXCL: "exclusive",
   PHOTO: "photo", PHOTOS: "photo", WEB: "web", TV: "tv",
@@ -182,8 +184,18 @@ export function isNationalFlash(tags: Pick<FileTags, "other"> | null | undefined
   return !!tags && tags.other.includes("NAT");
 }
 
-/** The desk's spellings of BREAKING, typos included (as in NOISE above) */
-const BREAKING_WORD = /breaking|braking|breking|break/;
+/**
+ * The desk's spellings of BREAKING, typos included (as in NOISE above): BRENG (54 files on the share), BRTEAKING (16)
+ * and BREAING (13) were left out until 29 Nov 2026 (owner: take them)
+ */
+const BREAKING_WORD = /breaking|braking|breking|break|breng|brteaking|breaing/;
+/** The desk's spellings of SCROLL, typos included: SCROL, SCOLL(SET), SCRPLL, SCOOL, SROLL */
+const SCROLL_WORD = /scrol|scoll|scrpll|scool|sroll/;
+
+/** A SCROLL file: SCROLL (or a typo of it) in the name, or "S" for it straight after BTN_RJ ("BTN_RJ_S_1038_23NOV_MS_CONTROL_Hans_big") */
+function isScrollName(lower: string, words: readonly string[]): boolean {
+  return SCROLL_WORD.test(lower) || (words[0] === "BTN" && (words[1] === "RJ" || words[1] === "RAJ") && words[2] === "S");
+}
 
 /**
  * BLAST as a word of the file name: the TV's full-screen "blast" items ("..._FULL_SCREEN_6_30PM_BLAST", 17 files
@@ -194,13 +206,19 @@ const BLAST_WORD = /(?:^|[^a-z])blast(?:[^a-z]|$)/;
 
 /**
  * Only BREAKING files (the national flash, nat_flash_rj_breaking_... / nat_fash_..., included: the desk wants
- * them in the queue, owner 15 Nov 2026), never SCROLL, never BLAST, never "x.txtbtn_...".
+ * them in the queue, owner 15 Nov 2026), never BLAST, never "x.txtbtn_...". A SCROLL file only when BIG is a word
+ * of its name ("BTN_RJ_SCROLL_3_29NOV_MS_CONTROL_Tok5_big", owner 29 Nov 2026: BIG Breaking only); the plain
+ * SCROLL files (most of them) stay out. Typos of BREAKING and SCROLL count as the word (BREAKING_WORD, SCROLL_WORD).
  */
 export function isBreakingFileName(fileName: string): boolean {
   const base = (fileName.split(/[\\/]/).pop() ?? fileName).normalize("NFC");
   if (!/\.txt$/i.test(base)) return false;
   const lower = base.toLowerCase();
-  if (!BREAKING_WORD.test(lower) || lower.includes("scroll") || BLAST_WORD.test(lower)) return false;
+  if (BLAST_WORD.test(lower)) return false;
+  const words = tokens(base);
+  if (isScrollName(lower, words)) {
+    if (!words.includes("BIG")) return false;
+  } else if (!BREAKING_WORD.test(lower)) return false;
   // "x.txtbtn_..." is a mis-saved double name: skip it rather than guess which half is the story
   return lower.indexOf(".txt") === lower.length - 4;
 }

@@ -51,6 +51,59 @@ describe("breaking file names", () => {
     expect(isBreakingFileName("a.txtbtn_rj_breaking_2.txt")).toBe(false);
   });
 
+  it("takes a SCROLL file only when BIG is a word of its name (owner, 29 Nov 2026: BIG Breaking only)", () => {
+    // The four of 29 Nov
+    for (const n of ["BTN_RJ_SCROLL_1_29NOV_MS_CONTROL_Narpaat_big", "BTN_RJ_SCROLL_2_29NOV_MS_CONTROL_Jagdish_big", "BTN_RJ_SCROLL_3_29NOV_MS_CONTROL_Tok5_big", "BTN_RJ_SCROLL_4_29NOV_MS_CONTROL_SANJAY_big"]) {
+      expect(isBreakingFileName(`${n}.txt`), n).toBe(true);
+      expect(fileTags(`${n}.txt`, book.codes).big, n).toBe(true);
+    }
+    expect(isBreakingFileName("btn_rj_scroll_9_29nov_ms_control_big_full.txt")).toBe(true);
+    // Plain SCROLL files of the same day stay out
+    for (const n of ["BTN_RJ_SCROLL_10_29NOV_MS_CONTROL_ASHISH", "BTN_RJ_SCROLL_7_29NOV_MS_CONTROL_Tok5", "BTN_RJ_SCROLL_15_29NOV_MS_CONTROL_KTA-", "BTN_RJ_SCROLL_mh_29NOV_Control_1_pal12", "btn_rj_scroll_29nov_us_control_marketing"]) {
+      expect(isBreakingFileName(`${n}.txt`), n).toBe(false);
+    }
+    // BIG inside a word is not BIG; BLAST, a double name and a non-.txt file stay out
+    expect(isBreakingFileName("BTN_RJ_SCROLL_5_29NOV_MS_CONTROL_BIGHA.txt")).toBe(false);
+    expect(isBreakingFileName("BTN_RJ_SCROLL_6_29NOV_MS_CONTROL_BLAST_big.txt")).toBe(false);
+    expect(isBreakingFileName("a.txtBTN_RJ_SCROLL_6_29NOV_big.txt")).toBe(false);
+    expect(isBreakingFileName("BTN_RJ_SCROLL_6_29NOV_big.odt")).toBe(false);
+    // SCROLL is never read as the reporter's name; Tok5 is Tonk
+    expect(fileTags("BTN_RJ_SCROLL_3_29NOV_MS_CONTROL_Tok5_big.txt", book.codes)).toMatchObject({ big: true, district: "Tonk", districtCode: "TOK" });
+    expect(fileTags("BTN_RJ_SCROLL_2_29NOV_MS_CONTROL_Jagdish_big.txt", book.codes).reporter).not.toMatch(/SCROLL/);
+  });
+
+  it("takes the desk's typos of BREAKING and SCROLL (owner, 29 Nov 2026); a SCROLL typo still needs BIG", () => {
+    // Real names that were left out: BRENG, BRTEAKING, BREAING
+    for (const n of ["btn_rj_breng_603_bps_30JAN_control_RAJ3_BIG", "BTN_RAJ_BRTEAKING_1306_17JULY_NDR_CONTROLL_CM_SHUBHAM_BIG_FULL", "BTN_RJ_BREAING_2210_5JAN_mh_CONTROL_JPR3_BIG"]) {
+      expect(isBreakingFileName(`${n}.txt`), n).toBe(true);
+      expect(fileTags(`${n}.txt`, book.codes).reporter ?? "", n).not.toMatch(/BRENG|BRTEAKING|BREAING/);
+    }
+    expect(fileTags("btn_rj_breng_625_bps_30JAN_control_Tok5_CM_BIG.txt", book.codes)).toMatchObject({ big: true, district: "Tonk", desk: "BPS" });
+    // "S" for SCROLL straight after BTN_RJ: in with BIG (BIG Breaking), else out
+    expect(isBreakingFileName("BTN_RJ_S_1038_23NOV_MS_CONTROL_Hans_big.txt")).toBe(true);
+    expect(isBreakingFileName("BTN_RJ_S_1040_23NOV_MS_CONTROL_Hun1_big_FULL.txt")).toBe(true);
+    expect(isBreakingFileName("BTN_RJ_S_1045_23NOV_MS_CONTROL_Hans.txt")).toBe(false);
+    // SCROLL typos without BIG stay out, as plain SCROLL does
+    for (const n of ["btn_rj_scrol_23aug_yn_control_1", "btn_rj_scollset_10feb_us_control_1", "BTN_RAJ_SCRPLL_1_2JAN_NDR_CONTROLL_SET", "BTN_RJ_SCOOL_13JUNE_VT_CONTROL_SET_1", "BTN_RAJ_SROLL_8_18JUN_NDR_SET", "BTN_RJ_SCOLL_2MAY_US_CONTROL_MARKETING"]) {
+      expect(isBreakingFileName(`${n}.txt`), n).toBe(false);
+    }
+    expect(isBreakingFileName("BTN_RJ_SCOLL_3_2MAY_US_CONTROL_big.txt")).toBe(true);
+    // An S elsewhere in the name is not SCROLL: a plain BREAKING file stays a breaking file
+    expect(isBreakingFileName("BTN_RJ_BREAKING_2001_29NOV_S_CONTROL.txt")).toBe(true);
+    // Names that are not stories still stay out
+    for (const n of ["v.txt", "KAMAL.txt", "New Text Document.txt", "TV_WEB_DB_BIG_FULL.txt"]) expect(isBreakingFileName(n), n).toBe(false);
+  });
+
+  it("reads a BIG SCROLL file like a breaking file", () => {
+    const name = "BTN_RJ_SCROLL_3_29NOV_MS_CONTROL_Tok5_big.txt";
+    const { s, d, text } = post(name);
+    expect(s.headline).toBe("निवाई में मुस्लिम मंसूरी तेली समाज की बैठक हुई");
+    expect(s.headline).not.toMatch(/SCROLL|BTN/i);
+    expect(s.points.length).toBeGreaterThan(3);
+    expect(d.bodyText.split("\n")[0]).toMatch(/^#Tonk\b/);
+    expect(text).not.toMatch(/SCROLL|BTN_/i);
+  });
+
   it("reads the tags in any order and case", () => {
     expect(fileTags("BTN_RAJ_BREAKING_1303_29OCT_NDR_Reporter_BIG_FULL.txt", book.codes)).toMatchObject({
       big: true, full: true, update: false, desk: "NDR", reporter: "REPORTER", date: "29OCT", districtCode: null,

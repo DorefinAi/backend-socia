@@ -1,17 +1,20 @@
 // Training steps 3 and 5: scores headline writers on test.jsonl (build-pairs.ts), the same way the trials scored them.
 //
-// For each test video the model gets the production prompt and its headline is compared with the desk's: word match
-// (share of the desk's words found, as x_headline.py's word_cover) and letter similarity. Writers compared:
+// For each test video the model gets the production prompt and its headline is compared with the desk's, both cut by
+// the desk rule (src/headline/desk.ts: the part before the first "|" or "।"): word match (the baseline's cover(), as
+// judge.py scores it) and letter similarity. Writers compared:
 //
 //   <model>            the prompt as production sends it (e.g. qwen3:14b today, qwen3-xv once trained)
 //   <model>+examples   the same, with the 8 training headlines most like this video's screen text added as style
 //                      examples (no training needed; the baseline a trained model must beat)
 //
-//   node --env-file=.env --import tsx training/evaluate.ts [--models qwen3:14b,qwen3-xv] [--examples 8]
+//   node --env-file=.env --import tsx training/evaluate.ts [--models qwen3:14b,qwen3-xv] [--examples 8] [--data <dir>]
+//   --data   a dataset folder (build-pairs.ts); default the registry's latest, else <XVIDEOS_CACHE>/training itself
 //   writes <XVIDEOS_CACHE>/training/eval-<time>.json
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { xvDeskHeadline, xvScoreWords, xvWordCover } from "../src/headline/desk";
 import { xvLineKey, xvSimilarity } from "../src/headline/lines";
 import { XvModelClient, xvParseModelAnswer } from "../src/headline/model";
 
@@ -21,6 +24,14 @@ const arg = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const dir = join(process.env.XVIDEOS_CACHE ?? ".", "training");
+function latestDataset(): string {
+  const registry = join(dir, "datasets", "registry.json");
+  if (!existsSync(registry)) return dir;
+  const r = JSON.parse(readFileSync(registry, "utf8")) as { datasets: { id: string; dir: string }[]; latest: string | null };
+  const d = r.datasets.find((x) => x.id === r.latest);
+  return d ? join(dir, "datasets", d.dir) : dir;
+}
+const data = arg("--data") ?? latestDataset();
 const models = (arg("--models") ?? "qwen3:14b").split(",");
 const nExamples = Number(arg("--examples") ?? "8");
 const ollama = process.env.XVIDEOS_OLLAMA_URL ?? "http://127.0.0.1:11434";
@@ -31,23 +42,19 @@ interface Row {
   messages: { role: string; content: string }[];
 }
 const load = (f: string): Row[] =>
-  readFileSync(join(dir, f), "utf8")
+  readFileSync(join(data, f), "utf8")
     .split("\n")
     .filter((l) => l.trim())
     .map((l) => JSON.parse(l) as Row);
 const test = load("test.jsonl");
 const train = load("train.jsonl");
-const headlineOf = (r: Row) => (JSON.parse(r.messages[1]!.content) as { headline: string }).headline;
+// Datasets built before the desk rule kept "। Sikar News" tails: cut here too
+const headlineOf = (r: Row) => xvDeskHeadline((JSON.parse(r.messages[1]!.content) as { headline: string }).headline);
 const promptOf = (r: Row) => r.messages[0]!.content;
 
-// The trials' word match: the desk's words (minus small words) found in ours
-const STOP = new Set("के का की को में पर से ने है हैं और व तक भी इस यह एक किया हुआ हुई गया गई पहुंचे पहुंची बड़ा बड़ी लेकर लिए साथ आज".split(" "));
-const words = (s: string) => (s.replaceAll("।", " ").normalize("NFC").match(/[\u0900-\u097FA-Za-z0-9]+/gu) ?? []).filter((w) => w.length > 1 && !STOP.has(w));
-const cover = (real: string, got: string) => {
-  const r = words(real);
-  const g = words(got);
-  return r.filter((w) => g.some((p) => xvSimilarity(w.toLowerCase(), p.toLowerCase()) >= 0.75)).length / Math.max(r.length, 1);
-};
+// The trials' word match (src/headline/desk.ts), the one judge.py reproduces; its words also pick the style examples
+const words = xvScoreWords;
+const cover = xvWordCover;
 
 // The training headlines most like a test video's screen text (shared words), as style examples
 const trainWords = train.map((r) => ({ headline: headlineOf(r), words: new Set(words(promptOf(r).split("## हेडलाइन बार")[1] ?? "")) }));
@@ -93,4 +100,4 @@ const summary = Object.fromEntries(
   Object.entries(results).map(([k, v]) => [k, { wordMatch: +(v.cover / v.n).toFixed(3), letterMatch: +(v.letters / v.n).toFixed(3), failed: v.failed, videos: v.n }]),
 );
 console.table(summary);
-writeFileSync(join(dir, `eval-${Date.now()}.json`), JSON.stringify({ summary, detail }, null, 1), "utf8");
+writeFileSync(join(dir, `eval-${Date.now()}.json`), JSON.stringify({ data, summary, detail }, null, 1), "utf8");

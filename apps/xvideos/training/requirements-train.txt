@@ -1,13 +1,21 @@
 # The training environment (train_lora.py), apart from the media service's: x-requirements\train-env, Python 3.12,
-# NVIDIA GPU with CUDA 12. Install:
-#   py -3.12 -m venv ..\..\..\..\x-requirements\train-env
-#   x-requirements\train-env\Scripts\python.exe -m pip install -r requirements-train.txt
-# Versions to pin once a first run has worked on this PC (unsloth moves fast; Windows support needs triton-windows).
---extra-index-url https://download.pytorch.org/whl/cu124
-torch
-unsloth
-triton-windows
-datasets
-trl
-peft
-bitsandbytes
+# NVIDIA GPU. Versions as installed and import-checked on this PC on 28 Nov 2026 (full freeze, every package:
+# x-requirements\train-env-lock.txt). Install in two steps, from apps\xvideos:
+#   py -3.12 -m venv ..\..\..\x-requirements\train-env
+#   ..\..\..\x-requirements\train-env\Scripts\python.exe -I -m pip install torch==2.14.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+#   ..\..\..\x-requirements\train-env\Scripts\python.exe -I -m pip install -r training\requirements-train.txt --extra-index-url https://download.pytorch.org/whl/cu126
+# Torch first and from the CUDA index: PyPI's Windows torch is CPU-only, and with only an extra index pip may take it.
+# cu126 because the driver (560.94) supports CUDA 12.6 at most; cu128 builds need driver 570+.
+# xformers does not load with this torch (unsloth says so and uses PyTorch attention instead): harmless.
+torch==2.14.1+cu126
+unsloth==2026.11.12
+unsloth_zoo==2026.11.12
+triton-windows==3.9.0.post30
+transformers==5.17.0
+datasets==4.8.5
+trl==1.15.0
+peft==0.22.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
+safetensors==0.8.0
+psutil==7.2.2

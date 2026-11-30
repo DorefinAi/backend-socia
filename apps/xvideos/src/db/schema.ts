@@ -143,8 +143,16 @@ export interface XvHeadlineResult {
   /** Bar lines left out as the day's programme filler */
   dropped: string[];
   usedSpeech: boolean;
-  /** Why the model's headline was not offered (it was about the clip, not the news); the desk then shows none */
+  /** Why no headline is offered (about the clip, too long, or a video to write by hand, src/headline/checks.ts) */
   rejected?: string;
+  /** Numbers in the headline found nowhere in what the model was given, after one retry (src/headline/numbers.ts) */
+  unknownNumbers?: string[];
+  /** What the editor is asked to check in the offered headline (src/headline/checks.ts); absent when nothing */
+  warnings?: string[];
+  /** The district as the model wrote it, when the district check changed it (`district` holds the checked one) */
+  modelDistrict?: string;
+  /** How the district check got `district` when it changed it: spelling, town, place, screen, unknown (src/headline/district.ts) */
+  districtFix?: string;
 }
 
 /** Step 4 for a clip whose name holds no heading: the screen read and the model's headline */

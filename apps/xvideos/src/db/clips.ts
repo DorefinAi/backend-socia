@@ -4,7 +4,7 @@
 // the job back, and a step fails the clip after XV_MAX_ATTEMPTS tries (handled errors and crashes alike). Every
 // finish / fail / defer names the lease it holds, so a worker that outlived its lease cannot undo a newer claim.
 
-import { and, desc, eq, inArray, isNotNull, lt, ne, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lt, ne, notInArray, sql } from "drizzle-orm";
 import type { Db, Executor } from "@socia/db";
 import {
   xvClips,
@@ -42,8 +42,11 @@ const OPTIONAL_SQL = sql`(${sql.join((XV_OPTIONAL_STEPS.length ? XV_OPTIONAL_STE
 const CHUNK = 500;
 /** A clip seen again with nothing changed is only touched this often (last_seen_at), not on every scan */
 const SEEN_REFRESH = "10 minutes";
-/** Seconds before a failed step is tried again: 30 s, then 2 min */
-const retryDelay = (attempts: number) => (attempts <= 1 ? 30 : 120);
+/**
+ * Seconds before a failed step is tried again: 1 min, then 15 min, so a share, model or service fault of a few minutes
+ * does not use up all the tries (a clip that failed for good gets no headline)
+ */
+const retryDelay = (attempts: number) => (attempts <= 1 ? 60 : 900);
 
 function chunks<T>(list: readonly T[]): T[][] {
   const out: T[][] = [];
@@ -318,7 +321,9 @@ export async function xvFailJob(db: Db, job: Pick<XvClaimedJob, "id" | "clipId" 
       .where(holds(job))
       .returning({ id: xvJobs.id });
     if (!rows.length) return "lost";
-    if (final) {
+    // An optional step never keeps a clip waiting: it is ready from the first failed try, so it can be posted while the
+    // later tries run (a clip still "reading" cannot)
+    if (final || optional(job.step)) {
       await tx
         .update(xvClips)
         .set({ status: optional(job.step) ? "new" : "failed", progress: null, error: message, updatedAt: sql`now()` })
@@ -486,19 +491,27 @@ export async function xvSaveDraft(db: Db, orgId: string, clipId: string, draft: 
  * Holds the clip for `by` ("I'm on this one"), or lets it go; anyone may take a hold over (the desk shows who holds
  * it). Letting go of a clip nobody holds writes nothing.
  */
-export async function xvSetHold(db: Db, orgId: string, clipId: string, held: boolean, by: XvActor): Promise<void> {
+/** A hold not refreshed this long is forgotten: the desk refreshes an open clip's every minute (useXvHold.ts) */
+export const XV_HOLD_SECONDS = 3 * 60;
+
+export async function xvSetHold(db: Db, orgId: string, clipId: string, held: boolean, by: XvActor, opts: { takeOver?: boolean } = {}): Promise<void> {
   if (!held) {
     await db
       .update(xvDrafts)
       .set({ heldBy: null, heldByName: null, heldAt: null, updatedBy: by.id })
-      .where(and(eq(xvDrafts.clipId, clipId), ofOrg(orgId, clipId)));
+      // Only the holder lets go: a tab closing late never drops the hold of whoever took the clip over
+      .where(and(eq(xvDrafts.clipId, clipId), by.id ? eq(xvDrafts.heldBy, by.id) : isNull(xvDrafts.heldBy), ofOrg(orgId, clipId)));
     return;
   }
   await db.execute(sql`
     insert into xvideos.clip_draft (clip_id, held_by, held_by_name, held_at, updated_by)
     select ${clipId}, ${by.id}, ${by.name}, now(), ${by.id} where ${ofOrg(orgId, clipId)}
     on conflict (clip_id) do update set held_by = excluded.held_by, held_by_name = excluded.held_by_name, held_at = now(),
-      updated_by = excluded.updated_by`);
+      updated_by = excluded.updated_by
+    -- Someone else's standing hold stays unless it is taken over: the desk asking from a list a few seconds old
+    -- (opening a clip, the minute's refresh) must never take it back
+    where ${opts.takeOver === true} or clip_draft.held_by is null or clip_draft.held_by = excluded.held_by
+      or clip_draft.held_at < now() - make_interval(secs => ${XV_HOLD_SECONDS})`);
 }
 
 export interface XvDecisionInput {
@@ -611,7 +624,7 @@ export interface XvListedClip {
   clip: XvClipRow;
   screenHeadline: string | null;
   screenResult: XvHeadlineResult | null;
-  desk: Pick<XvDraftRow, "draft" | "heldByName" | "heldAt" | "updatedAt"> | null;
+  desk: (Pick<XvDraftRow, "draft" | "heldByName" | "heldAt" | "updatedAt"> & { heldBy?: string | null }) | null;
   decision: Pick<XvPostRow, "id" | "action" | "text" | "reason" | "byName" | "at"> | null;
 }
 
@@ -620,6 +633,7 @@ const LISTED = {
   screenHeadline: xvScreens.headline,
   screenResult: xvScreens.result,
   draft: xvDrafts.draft,
+  heldBy: xvDrafts.heldBy,
   heldByName: xvDrafts.heldByName,
   heldAt: xvDrafts.heldAt,
   draftAt: xvDrafts.updatedAt,
@@ -637,6 +651,7 @@ interface ListedRow {
   screenHeadline: string | null;
   screenResult: XvHeadlineResult | null;
   draft: XvDeskDraft | null;
+  heldBy: string | null;
   heldByName: string | null;
   heldAt: Date | null;
   draftAt: Date | null;
@@ -653,13 +668,16 @@ function listed(r: ListedRow): XvListedClip {
     clip: r.clip,
     screenHeadline: r.screenHeadline,
     screenResult: r.screenResult,
-    desk: r.draftAt ? { draft: r.draft, heldByName: r.heldByName, heldAt: r.heldAt, updatedAt: r.draftAt } : null,
+    desk: r.draftAt ? { draft: r.draft, heldBy: r.heldBy, heldByName: r.heldByName, heldAt: r.heldAt, updatedAt: r.draftAt } : null,
     decision:
       r.postId !== null && r.action && r.decidedAt
         ? { id: r.postId, action: r.action, text: r.postText, reason: r.reason, byName: r.byName, at: r.decidedAt }
         : null,
   };
 }
+
+/** The most clips one list answers */
+export const XV_LIST_MAX = 5000;
 
 /** One day folder's clips, every video (x-marked or not), newest file first */
 export async function xvListClips(db: Db, orgId: string, opts: XvListOptions): Promise<XvListedClip[]> {
@@ -673,7 +691,8 @@ export async function xvListClips(db: Db, orgId: string, opts: XvListOptions): P
     .leftJoin(xvPosts, and(eq(xvPosts.clipId, xvClips.id), sql`${xvPosts.undoneAt} is null`))
     .where(and(...where))
     .orderBy(desc(xvClips.mtime))
-    .limit(Math.min(opts.limit ?? 500, 1000));
+    // A whole day folder: the desk asks for no pages (162 videos by 9 pm on 30 Nov, with more days far busier)
+    .limit(Math.min(opts.limit ?? XV_LIST_MAX, XV_LIST_MAX));
   return rows.map((r): XvListedClip => listed(r));
 }
 

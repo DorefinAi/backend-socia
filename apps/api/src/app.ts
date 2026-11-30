@@ -171,7 +171,10 @@ export async function buildApp(deps: AppDeps, logger: FastifyServerOptions["logg
   const ownerKey = ownerKeyFrom(deps.config.ownerApiKey ?? undefined);
   if (ownerKey) await app.register(ownerRoutes, { ...deps, ownerKey });
   // X Videos (apps/xvideos): its routes only where XVIDEOS=true; everywhere else every /xvideos path is a 404
-  if (process.env.XVIDEOS === "true") {
+  if (process.env.XVIDEOS === "true" && !(process.env.XVIDEOS_SHARE && process.env.XVIDEOS_CACHE)) {
+    // Left off rather than failing the start: the rest of the desk does not depend on X Videos
+    app.log.error("XVIDEOS=true but XVIDEOS_SHARE or XVIDEOS_CACHE is not set: the X Videos routes are not loaded");
+  } else if (process.env.XVIDEOS === "true") {
     // Loaded only here: with X Videos off, its code is never loaded, so a deploy without apps/xvideos still starts
     const { xvideosRoutes } = await import("@socia/xvideos/api");
     await app.register(xvideosRoutes, {

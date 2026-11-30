@@ -15,10 +15,13 @@
 // A bad directory file never takes the desk down: a pattern that does not compile is skipped, a file that cannot be
 // read keeps the last good directory (or none at first: then nothing is composed), and the problems are reported.
 
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEVA = `${String.fromCharCode(0x900)}-${String.fromCharCode(0x97f)}`;
+/** What makes a longer Devanagari word: the block without the danda (U+0964, U+0965), which ends one ("सीकर।") */
+const DEVA_WORD = `${String.fromCharCode(0x900)}-${String.fromCharCode(0x963)}${String.fromCharCode(0x966)}-${String.fromCharCode(0x97f)}`;
 const NUKTA = new RegExp(String.fromCharCode(0x93c), "g");
 const HAS_DEVA = new RegExp(`[${DEVA}]`);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -34,7 +37,7 @@ export class XvTerms {
     const clean = [...new Set(terms.filter((t): t is string => typeof t === "string").map((t) => plain(t).trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
     const d = clean.filter((t) => HAS_DEVA.test(t));
     const l = clean.filter((t) => !HAS_DEVA.test(t));
-    this.deva = d.length ? new RegExp(`(?<![${DEVA}])(?:${d.map(escapeRe).join("|")})(?![${DEVA}])`, "u") : null;
+    this.deva = d.length ? new RegExp(`(?<![${DEVA_WORD}])(?:${d.map(escapeRe).join("|")})(?![${DEVA_WORD}])`, "u") : null;
     this.latin = l.length ? new RegExp(`(?<![A-Za-z0-9])(?:${l.map(escapeRe).join("|")})(?![A-Za-z0-9])`, "iu") : null;
   }
 
@@ -62,6 +65,9 @@ const STATE_TAG_SHARE = 0.5;
 interface Place {
   tag: string;
   terms: XvTerms;
+  /** The district's Hindi names and its towns' (the district check romanises them: src/headline/district.ts) */
+  names?: string[];
+  towns?: string[];
 }
 interface TagRule {
   tag: string;
@@ -107,10 +113,25 @@ function readJson(path: string): Json {
   }
 }
 
+/**
+ * A folder of the repository: beside this file's own place (`rel`), else, when this file was bundled into the built API
+ * (apps/api/dist), found by walking up to the folder that holds `inRepo`
+ */
+function repoDir(rel: string, inRepo: string): string {
+  const own = fileURLToPath(new URL(rel, import.meta.url));
+  if (existsSync(own)) return own;
+  let at = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 8; i++, at = dirname(at)) {
+    const found = join(at, inRepo);
+    if (existsSync(found)) return found + sep;
+  }
+  return own;
+}
+
 /** Where the directory's files are: the video directory (this app) and the breaking desk's (apps/worker/config) */
 export const XV_DIRECTORY_FILES = {
-  videoDir: fileURLToPath(new URL("../../directory/", import.meta.url)),
-  sharedDir: fileURLToPath(new URL("../../../worker/config/", import.meta.url)),
+  videoDir: repoDir("../../directory/", "apps/xvideos/directory"),
+  sharedDir: repoDir("../../../worker/config/", "apps/worker/config"),
 };
 const VIDEO_FILES = ["format.json", "tags.json"];
 const SHARED_FILES = ["rajasthan-places.json", "subject-handles.json", "party-handles.json", "district-handles.json", "reporter-handles.json"];
@@ -134,7 +155,8 @@ export function xvLoadDirectory(videoDir = XV_DIRECTORY_FILES.videoDir, sharedDi
       problems.push("rajasthan-places.json: a district without a tag");
       continue;
     }
-    places.push({ tag, terms: new XvTerms([...strs(d.hi), tag, ...arr(d.towns).map((t) => t.hi)]) });
+    const towns = arr(d.towns).flatMap((t) => strs([t.hi]));
+    places.push({ tag, terms: new XvTerms([...strs(d.hi), tag, ...towns]), names: strs(d.hi), towns });
   }
   const subject = readJson(`${sharedDir}subject-handles.json`);
   const exclusions = obj(subject.office_exclusion_lists).other_states;

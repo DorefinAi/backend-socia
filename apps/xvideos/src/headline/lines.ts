@@ -76,6 +76,9 @@ export function xvSimilarity(a: string, b: string): number {
 /** The BREAKING NEWS logo read as text: Latin only, and close to the words */
 const isLogo = (key: string) => !DEVANAGARI.test(key) && xvSimilarity(key, LOGO) >= LOGO_LIKE;
 
+/** A line that is only the BREAKING NEWS logo misread, as it came off the screen */
+export const xvIsLogoLine = (line: string): boolean => isLogo(xvLineKey(line));
+
 /** Same line: compared on keys, with a cheap length bound first */
 function sameLine(a: string, b: string): boolean {
   const la = [...a].length;
@@ -148,6 +151,21 @@ export function xvDayProgramme(reads: readonly XvDayRead[]): XvProgramme {
 
   const filler = repeated.filter((c) => c.keys.some((k) => prefixes.some((p) => startsWith(k.split(" "), p) || k === p.join(" ")))).flatMap((c) => c.keys);
   return { filler, prefixes };
+}
+
+/**
+ * The day's programme with names already known (found on earlier days, src/worker/programmes.ts) added as cut-only
+ * prefixes: the first clips of a programme day go through before the day has the 3 repeated lines that find the name,
+ * so its name is cut from them too. Known names never make a line filler (that needs the day's own repeats); a line
+ * that is only the name is still dropped, as it would be once cut. Words are compared as keys; longest first.
+ */
+export function xvWithKnownPrefixes(programme: XvProgramme, known: readonly (readonly string[])[]): XvProgramme {
+  const prefixes = [...programme.prefixes];
+  for (const words of known) {
+    const p = words.flatMap((w) => xvLineKey(w).split(" ")).filter(Boolean);
+    if (p.length && !prefixes.some((q) => q.join(" ") === p.join(" "))) prefixes.push(p);
+  }
+  return { filler: programme.filler, prefixes: prefixes.sort((a, b) => b.length - a.length) };
 }
 
 export interface XvCleanLines {

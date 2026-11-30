@@ -5,7 +5,7 @@
 // src/compose): on = in the post as drafted, off = offered.
 
 import type { XvComposeInput, XvComposed } from "../compose/compose";
-import type { XvListedClip } from "../db/clips";
+import { XV_HOLD_SECONDS, type XvListedClip } from "../db/clips";
 import type { XvClipRow, XvDeskDraft, XvEvidence, XvHeadlineResult } from "../db/schema";
 
 export type XvWireStatus = "new" | "posted" | "rejected";
@@ -35,6 +35,10 @@ export interface XvWireClip {
    * and screen text); null: nothing yet (the screen read is still to come, or found nothing)
    */
   headlineSource: "file_name" | "screen" | null;
+  /** Why the screen read offers no headline ("... write it by hand"); absent otherwise */
+  headlineNote?: string;
+  /** What the editor is asked to check in a headline from the screen read (src/headline/checks.ts) */
+  headlineWarnings?: string[];
   /** The file has left the share: its row is kept, its video cannot play */
   gone: boolean;
   receivedAt: string;
@@ -73,13 +77,23 @@ export interface XvWireClip {
   postedText?: string;
   postedBy?: string;
   rejectedReason?: string;
-  /** The editor who holds the clip ("on it"), by name */
+  /** The editor who holds the clip ("on it"), by name, and whether that is the one asking */
   heldBy?: string;
+  heldByMe?: boolean;
   /** The editor's saved draft (the desk opens it instead of the suggestion), and when it was saved */
   draft?: XvDeskDraft;
   draftSavedAt?: string;
   /** Why the clip could not be read (probe or speech failed after its retries) */
   error?: string;
+}
+
+/** How long a hold stands without being refreshed, in milliseconds */
+export const XV_HOLD_MS = XV_HOLD_SECONDS * 1000;
+
+/** The hold that still stands, as the desk shows it */
+function holdOf(desk: XvListedClip["desk"], viewerId: string | null, now: number): Pick<XvWireClip, "heldBy" | "heldByMe"> {
+  if (!desk?.heldByName || !desk.heldAt || now - desk.heldAt.getTime() > XV_HOLD_MS) return {};
+  return { heldBy: desk.heldByName, ...(viewerId && desk.heldBy === viewerId ? { heldByMe: true } : {}) };
 }
 
 const api = (id: string, tail: string) => `/xvideos/clips/${id}/${tail}`;
@@ -92,6 +106,18 @@ function frameGrabs(id: string, frames: XvEvidence["frames"]): XvWireClip["frame
 }
 
 const baseName = (key: string) => key.split(/[\\/]/).pop() ?? key;
+
+/** The note and warnings of a screen read, for a clip with no heading of its own. A stored row is checked, not trusted. */
+function headlineAdvice(heading: string | null, headline: string | null, result: XvHeadlineResult | null): Pick<XvWireClip, "headlineNote" | "headlineWarnings"> {
+  if (heading || !result) return {};
+  if (!headline) {
+    if (typeof result.rejected !== "string") return {};
+    // A model's rejected headline is kept after the reason; the desk is not shown it
+    return { headlineNote: result.rejected.endsWith("write it by hand") ? result.rejected : "The model's headline was not usable: write it by hand" };
+  }
+  const warnings = Array.isArray(result.warnings) ? result.warnings.filter((t): t is string => typeof t === "string") : [];
+  return warnings.length ? { headlineWarnings: warnings } : {};
+}
 
 /** What the composer gets for a clip: its suggested headline and, when the model wrote it, the model's place and topics */
 export function xvComposeInput(clip: XvClipRow, screenHeadline: string | null, screenResult: XvHeadlineResult | null): XvComposeInput | null {
@@ -110,7 +136,7 @@ export function xvComposeInput(clip: XvClipRow, screenHeadline: string | null, s
   return { headline, fileTitle: clip.title, day: clip.day, model };
 }
 
-export function xvWireClip(row: Pick<XvListedClip, "clip" | "screenHeadline"> & Partial<XvListedClip>, evidence: XvEvidence | null, withTranscript: boolean, composed: XvComposed | null = null): XvWireClip {
+export function xvWireClip(row: Pick<XvListedClip, "clip" | "screenHeadline"> & Partial<XvListedClip>, evidence: XvEvidence | null, withTranscript: boolean, composed: XvComposed | null = null, viewerId: string | null = null): XvWireClip {
   const { clip, screenHeadline } = row;
   const decision = row.decision ?? null;
   const desk = row.desk ?? null;
@@ -130,6 +156,7 @@ export function xvWireClip(row: Pick<XvListedClip, "clip" | "screenHeadline"> & 
     picked: clip.picked,
     done: clip.done,
     headlineSource: clip.heading ? "file_name" : screenHeadline ? "screen" : null,
+    ...headlineAdvice(clip.heading, screenHeadline, row.screenResult ?? null),
     gone: clip.status === "gone",
     receivedAt: clip.mtime.toISOString(),
     duration: clip.durationS ?? 0,
@@ -156,7 +183,7 @@ export function xvWireClip(row: Pick<XvListedClip, "clip" | "screenHeadline"> & 
     postedText: decision?.action === "posted" ? (decision.text ?? undefined) : undefined,
     postedBy: decision?.action === "posted" ? (decision.byName ?? undefined) : undefined,
     rejectedReason: decision?.action === "rejected" ? (decision.reason ?? undefined) : undefined,
-    heldBy: desk?.heldByName ?? undefined,
+    ...holdOf(desk, viewerId, Date.now()),
     draft: desk?.draft ?? undefined,
     draftSavedAt: desk?.draft ? desk.updatedAt.toISOString() : undefined,
     error: clip.status === "failed" ? (clip.error ?? "could not be read") : undefined,

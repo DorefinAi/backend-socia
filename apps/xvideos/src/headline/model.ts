@@ -1,8 +1,11 @@
-// Step 4: qwen3:14b (Ollama, think off, JSON) writes the headline, the place and topic hashtags from the screen text
+// Step 4: the headline model (qwen3-xv, our trained qwen3:14b; Ollama, think off, JSON) writes the headline, the place and topic hashtags from the screen text
 // (README §4.2, 7). The prompt is the trial's (x_headline.py, trials 4-5, 27 Nov 2026) with two lines added: one for
 // clips whose bar is all programme filler, one against headlines about the clip ("एंकर के अनुसार ...", seen on speech-only
 // national clips on 27 Nov). The model never posts: what it writes is a suggestion on the desk; the place suffix,
 // brand, #FINVideo and handles come from rules in step 5.
+
+import { xvDeskHeadline } from "./desk";
+import { xvUnknownNumbers } from "./numbers";
 
 export const XV_HEADLINE_PROMPT = `तुम First India News (राजस्थान का हिंदी न्यूज़ चैनल) के डिजिटल डेस्क के एडिटर हो। TV बुलेटिन से कटे एक वीडियो को X पर पोस्ट करना है।
 तुम वीडियो नहीं देख सकते। तुम्हें दो चीज़ें मिलेंगी: स्क्रीन से OCR से पढ़ा टेक्स्ट (समय के क्रम में), और एंकर की शुरुआती लाइनें।
@@ -89,8 +92,8 @@ export function xvParseModelAnswer(content: string): XvModelAnswer {
     throw new Error(`the model did not answer in JSON: ${content.slice(0, 120)}`);
   }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("the model's answer is not a JSON object");
-  // A "|" at the end is the suffix the prompt asks it to leave out
-  const headline = text(raw.headline).replace(/\|+\s*$/, "").trim();
+  // The desk rule: only what comes before the first "|" or "।"; a trained model learned to add "। Jhunjhunu News" sometimes
+  const headline = xvDeskHeadline(text(raw.headline));
   if (!headline) throw new Error("the model wrote no headline");
   const tags = Array.isArray(raw.topic_hashtags) ? raw.topic_hashtags : [];
   const topicHashtags = [...new Set(tags.map(text).filter((t) => /^#\w+$/u.test(t)))].slice(0, 7);
@@ -113,6 +116,46 @@ export function xvHeadlineProblem(headline: string): string | null {
   return null;
 }
 
+/** One answer takes 1-3 s on the RTX 4090; this long means Ollama is stuck */
+const MODEL_TIMEOUT_MS = 5 * 60_000;
+/** The answer's shape, enforced by Ollama's structured output (a schema, not just "json": every key, the right types) */
+export const XV_ANSWER_SCHEMA = {
+  type: "object",
+  properties: {
+    place_hindi: { type: "string" },
+    district_english: { type: "string" },
+    state_english: { type: "string" },
+    headline: { type: "string" },
+    topic_hashtags: { type: "array", items: { type: "string" } },
+  },
+  required: ["place_hindi", "district_english", "state_english", "headline", "topic_hashtags"],
+} as const;
+const TEMPERATURE = 0.2;
+/** The one retry of a looped or cut-off answer, or one with unknown numbers: warmer, so it leaves the rut */
+const RETRY_TEMPERATURE = 0.5;
+
+/**
+ * The answer is stuck in a loop: a 3-word run seen 3+ times, or one word 5+ times in a row (a fine-tuned model can
+ * repeat itself until num_predict cuts it off). Words are letters, digits, "#" and "@" runs, so the JSON's punctuation
+ * does not count.
+ */
+export function xvLooksLooped(text: string): boolean {
+  const words = text.toLowerCase().match(/[\p{L}\p{M}\p{N}#@_]+/gu) ?? [];
+  let run = 1;
+  for (let i = 1; i < words.length; i++) {
+    run = words[i] === words[i - 1] ? run + 1 : 1;
+    if (run >= 5) return true;
+  }
+  const seen = new Map<string, number>();
+  for (let i = 0; i + 2 < words.length; i++) {
+    const tri = `${words[i]} ${words[i + 1]} ${words[i + 2]}`;
+    const n = (seen.get(tri) ?? 0) + 1;
+    if (n >= 3) return true;
+    seen.set(tri, n);
+  }
+  return false;
+}
+
 /** Ollama is not running or the model is not pulled: the clip waits, no try used */
 export class XvModelDown extends Error {
   constructor(reason: string) {
@@ -121,15 +164,30 @@ export class XvModelDown extends Error {
   }
 }
 
-/** One answer takes 1-3 s on the RTX 4090; this long means Ollama is stuck */
-const MODEL_TIMEOUT_MS = 5 * 60_000;
-
 export interface XvModelReply {
   content: string;
   tokensOut: number | null;
   tookS: number;
   /** think=false was not honoured (the answer came with thinking) */
   thought: boolean;
+  /** The model was asked a second time (the first answer looped, was cut off or had unknown numbers) */
+  retried: boolean;
+  /** Numbers in the kept answer's headline that are nowhere in the input (empty when none, or when not checked) */
+  unknownNumbers: string[];
+}
+
+type Raw = { content: string; tokensOut: number | null; thought: boolean; cutOff: boolean };
+
+/**
+ * The numbers in an answer's headline that the input does not hold (src/headline/numbers.ts). An answer that cannot be
+ * parsed has none here: the caller's parse reports it.
+ */
+export function xvAnswerUnknownNumbers(content: string, input: string): string[] {
+  try {
+    return xvUnknownNumbers(xvParseModelAnswer(content).headline, input);
+  } catch {
+    return [];
+  }
 }
 
 export class XvModelClient {
@@ -138,8 +196,42 @@ export class XvModelClient {
     readonly model: string,
   ) {}
 
-  async ask(prompt: string): Promise<XvModelReply> {
+  /**
+   * One answer, asked at most twice. The second ask (warmer, so it leaves the rut) is for an answer that looped or was
+   * cut off, or, when `input` is given, whose headline has a number the input does not hold. After a numbers retry the
+   * answer with fewer unknown numbers is kept (the first on a tie, or when the retry looped or was cut off).
+   */
+  async ask(prompt: string, input?: string): Promise<XvModelReply> {
     const started = Date.now();
+    const unknown = (content: string) => (input === undefined ? [] : xvAnswerUnknownNumbers(content, input));
+    const broken = (r: Raw) => r.cutOff || xvLooksLooped(r.content);
+    let raw = await this.once(prompt, TEMPERATURE);
+    let retried = false;
+    let numbers: string[] = [];
+    if (broken(raw)) {
+      retried = true;
+      raw = await this.once(prompt, RETRY_TEMPERATURE);
+      // Cut off at num_predict (both tries): the JSON is unfinished, so say so rather than "not JSON"
+      if (raw.cutOff) throw new Error("the model's answer was cut off (num_predict), twice");
+      if (xvLooksLooped(raw.content)) throw new Error("the model's answer repeats itself, twice");
+      numbers = unknown(raw.content);
+    } else {
+      numbers = unknown(raw.content);
+      if (numbers.length) {
+        retried = true;
+        // The first answer is usable, so a second ask that fails (a timeout, Ollama gone) changes nothing
+        const again = await this.once(prompt, RETRY_TEMPERATURE).catch(() => null);
+        const againNumbers = !again || broken(again) ? null : unknown(again.content);
+        if (again && againNumbers && againNumbers.length < numbers.length) {
+          raw = again;
+          numbers = againNumbers;
+        }
+      }
+    }
+    return { content: raw.content, tokensOut: raw.tokensOut, tookS: Math.round((Date.now() - started) / 10) / 100, thought: raw.thought, retried, unknownNumbers: numbers };
+  }
+
+  private async once(prompt: string, temperature: number): Promise<Raw> {
     let res: Response;
     try {
       res = await fetch(`${this.baseUrl}/api/chat`, {
@@ -149,9 +241,10 @@ export class XvModelClient {
           model: this.model,
           stream: false,
           think: false,
-          format: "json",
+          format: XV_ANSWER_SCHEMA,
           keep_alive: "15m",
-          options: { temperature: 0.2, num_ctx: 8192, num_predict: 400 },
+          // 256 tokens: the longest desk answer in the 1,220 training examples is ~225 (1.1 tokens a Devanagari letter)
+          options: { temperature, num_ctx: 8192, num_predict: 256, repeat_penalty: 1.1 },
           messages: [{ role: "user", content: prompt }],
         }),
         signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
@@ -173,13 +266,11 @@ export class XvModelClient {
     if (!res.ok) throw new Error(`the model failed: ${error}`);
     const content = body?.message?.content;
     if (typeof content !== "string") throw new Error("the model's reply has no message");
-    // Cut off at num_predict: the JSON is unfinished, so say so rather than "not JSON"
-    if (body?.done_reason === "length") throw new Error("the model's answer was cut off (num_predict)");
     return {
       content,
       tokensOut: typeof body?.eval_count === "number" ? body.eval_count : null,
-      tookS: Math.round((Date.now() - started) / 10) / 100,
       thought: typeof body?.message?.thinking === "string" && body.message.thinking.length > 0,
+      cutOff: body?.done_reason === "length",
     };
   }
 }

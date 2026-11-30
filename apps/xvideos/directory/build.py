@@ -26,7 +26,8 @@ MIN_USES = 2   # a tag or handle used once is a one-off, not directory material 
 # ---------- posts ----------
 def load_posts(path: Path, until: str | None, normalise: dict):
     posts = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    # Split on "\n" only: splitlines() also cuts at U+2028 and friends, which a pasted post can hold inside its JSON
+    for line in path.read_text(encoding="utf-8").split("\n"):
         if not line.strip():
             continue
         r = json.loads(line)

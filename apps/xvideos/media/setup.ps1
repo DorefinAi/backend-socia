@@ -6,12 +6,14 @@ Builds digital\x-requirements for the X Videos media service on this machine (Wi
   x-requirements\env       Python 3.12 venv: GPU Paddle + PaddleOCR, faster-whisper (requirements.txt, pinned by requirements.lock.txt)
   x-requirements\models    PaddleOCR detection + Devanagari recognition, Whisper large-v3 (setup_models.py)
   x-requirements\cache     the media service's temporary frames
-  qwen3:14b                pulled into Ollama's own store (other tools on this PC share it)
+  qwen3:14b                pulled into Ollama's own store (other tools on this PC share it): the fallback model
+  qwen3-xv                 the desk's trained model (v004): not downloadable, created from its exported Modelfile
 
 Then it checks the GPU, OCR and Whisper load, and reads the screen of -Clip when given. Safe to run again: what is
 already in place is kept.
 #>
-param([string]$Clip = "", [switch]$SkipOllama, [switch]$SkipCheck)
+param([string]$Clip = "", [switch]$SkipOllama, [switch]$SkipCheck,
+    [string]$Modelfile = "C:\vartmaan\data\xvideos-cache\training\models\v004-20261130-122234\gguf\Modelfile")
 $ErrorActionPreference = "Stop"
 
 $media = $PSScriptRoot
@@ -62,6 +64,16 @@ if (-not $SkipOllama) {
     if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { throw "Ollama is not installed (https://ollama.com/download)" }
     & ollama pull qwen3:14b
     Assert-Ok "ollama pull qwen3:14b"
+    if (@(& ollama list) -match '^qwen3-xv:') {
+        Write-Host "    qwen3-xv is in Ollama (kept as it is; to rebuild it: ollama rm qwen3-xv, then run this again)"
+    } else {
+        # gguf\Modelfile is the one training wrote (its prompt template and settings); gguf_gguf\Modelfile is unsloth's generic
+        # file and must not be used. Its FROM line is the full path of the .gguf in gguf_gguf: on a new PC copy both folders
+        # and fix that path
+        if (-not (Test-Path $Modelfile)) { throw "qwen3-xv is not in Ollama and $Modelfile is missing: copy the model's gguf and gguf_gguf folders here and pass -Modelfile" }
+        & ollama create qwen3-xv -f $Modelfile
+        Assert-Ok "ollama create qwen3-xv"
+    }
 } else {
     Write-Host "4/4 Ollama skipped"
 }

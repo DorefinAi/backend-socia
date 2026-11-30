@@ -76,7 +76,7 @@ export function loadXvConfig(): XvWorkerConfig {
     mediaUrl: (process.env.XVIDEOS_MEDIA_URL ?? "http://127.0.0.1:8300").replace(/\/+$/, ""),
     mediaKey: roles.includes("read") || roles.includes("headline") ? need("XVIDEOS_MEDIA_KEY") : "",
     ollamaUrl: (process.env.XVIDEOS_OLLAMA_URL ?? "http://127.0.0.1:11434").replace(/\/+$/, ""),
-    headlineModel: process.env.XVIDEOS_HEADLINE_MODEL?.trim() || "qwen3:14b",
+    headlineModel: process.env.XVIDEOS_HEADLINE_MODEL?.trim() || "qwen3-xv",
     scanSeconds: num("XVIDEOS_SCAN_SECONDS", 30, 5),
     monthScanSeconds: num("XVIDEOS_MONTH_SCAN_SECONDS", 600, 30),
     ffprobe: process.env.XVIDEOS_FFPROBE ?? "ffprobe",

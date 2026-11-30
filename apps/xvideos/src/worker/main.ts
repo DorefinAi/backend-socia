@@ -11,6 +11,7 @@ import { sql } from "drizzle-orm";
 import pino from "pino";
 import { Loops } from "./loop";
 import { loadXvConfig } from "./config";
+import { XvComposer } from "../compose/compose";
 import { XvModelClient } from "../headline/model";
 import { XvHeadlineStep } from "./headline";
 import { XvLearnStep } from "./learn";
@@ -19,6 +20,7 @@ import { join } from "node:path";
 import { readdirSync } from "node:fs";
 import { xvNextSteps } from "./steps";
 import { XvProbeStep } from "./probe";
+import { XvProgrammeStore } from "./programmes";
 import { XvMediaClient, XvReadStep } from "./read";
 import { XvShareReader } from "./share";
 import { XV_WATCH_TIMING, XvWatcher } from "./watch";
@@ -63,7 +65,11 @@ if (config.roles.includes("read")) {
   loops.start({ name: "xv-read", tick: () => read.tick(), idleMs: 3000, log });
 }
 if (config.roles.includes("headline")) {
-  const headline = new XvHeadlineStep(db, config.orgId, share, media, new XvModelClient(config.ollamaUrl, config.headlineModel), log.child({ role: "headline" }));
+  const headlineLog = log.child({ role: "headline" });
+  const programmes = new XvProgrammeStore(join(config.cacheDir, "programmes.json"), headlineLog);
+  // The places directory for the district check; reloaded when its files change, the last good one kept on a bad file
+  const places = new XvComposer(undefined, undefined, 1, 60_000, (m) => headlineLog.warn(m));
+  const headline = new XvHeadlineStep(db, config.orgId, share, media, new XvModelClient(config.ollamaUrl, config.headlineModel), headlineLog, undefined, programmes, () => places.directory());
   loops.start({ name: "xv-headline", tick: () => headline.tick(), idleMs: 3000, log });
 }
 if (config.roles.includes("learn")) {

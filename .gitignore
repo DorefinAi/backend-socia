@@ -8,3 +8,11 @@ coverage/
 # local runs: test logins and a filled-in live env never go to git
 local.credentials.md
 .env.live
+.env.*
+!.env.example
+!.env.live.example
+# X Videos: generated code, one-off experiment scripts and reports
+apps/xvideos/unsloth_compiled_cache/
+apps/xvideos/scripts/_*
+usable-report*.json
+__pycache__/

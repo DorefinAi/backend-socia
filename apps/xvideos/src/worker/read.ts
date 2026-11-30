@@ -20,8 +20,11 @@ const LEASE_S = 12 * 60;
 /** While the media service is down, a clip is asked again after this many seconds */
 const SERVICE_DOWN_RETRY_S = 60;
 
-/** Connection errors that mean the service is not running (or restarting): the clip waits */
-const DOWN_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "EPIPE", "EHOSTUNREACH", "ENETUNREACH", "EADDRNOTAVAIL"]);
+/**
+ * Connection errors that mean the service is not running: the clip waits. Not ECONNRESET or EPIPE, a connection cut
+ * while the service worked: a clip that crashes it would then crash it for ever, so that counts as a try
+ */
+const DOWN_CODES = new Set(["ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH", "EADDRNOTAVAIL"]);
 
 /** The service is not there or not ready: the clip waits, no try used */
 export class XvMediaDown extends Error {

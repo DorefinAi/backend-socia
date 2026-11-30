@@ -58,7 +58,13 @@ digital\
 dev-docs\xvideos-trials\             trial scripts and results (trials 1-5, day-2 check), for the record
 ```
 
-qwen3:14b stays in Ollama's own store (other tools on this PC use the same Ollama). The settings only name the model.
+The headline model is `qwen3-xv`: qwen3:14b trained on the desk's headlines (v004, 30 Nov 2026). It lives in Ollama's own
+store; its export is kept under `XVIDEOS_CACHE\training\models\v004-...` (`gguf\Modelfile`, the `.gguf` in `gguf_gguf`), and `setup.ps1`
+creates the model from it. qwen3:14b stays there too, as the fallback (`XVIDEOS_HEADLINE_MODEL=qwen3:14b`) and the
+training data's base model. The settings only name the model.
+
+**v004 is not safe to post unchecked.** A fact check of 78 videos of 30 Nov 2026 found at least 11 headlines with a wrong
+or unsupported name, title, day or event. The desk's headline is a suggestion; an editor checks it against the video.
 
 ---
 
@@ -81,7 +87,7 @@ qwen3:14b stays in Ollama's own store (other tools on this PC use the same Ollam
 | 1 | Watch | Walks **today's day folder every 30 s** and **every day folder of the month every 10 min**, and the day the desk asks for with **Refresh** at once. It takes **every video at any depth inside a day folder** (the inner folders follow no fixed pattern: shift folders, desk folders, loose files); the `x` mark is kept as a flag, not a filter. Each day shows what its folder holds: the same video copied into two days is a clip in each. A file is recorded once two scans see the same size and time. A known size + time under a new name is the same clip renamed (`x` → `x…done`). The month and day follow the IST date: a new day folder is picked up when it appears, a new month folder on the 1st. | `src/worker/watch.ts` | Built (`XVIDEOS_SCAN_SECONDS`, `XVIDEOS_MONTH_SCAN_SECONDS`) |
 | 2 | Probe | ffprobe (length, size, codec, sound) and a poster still. | `src/worker/probe.ts` | Built |
 | 3 | Title from the file name | The name without the `x` / `done` marks and the extension. It is a heading when it has 5+ words and 8+ Devanagari letters. Windows does not allow `\|` in a name, so two or more spaces stand for ` \| `: the posted title comes back with its suffix. | `src/share/rules.ts` (`xvHeading`), stored as `clip.heading` | Built |
-| 4 | Screen read | Only when step 3 finds no heading: `POST /screen` on the media service, the day's programme filler dropped, `POST /speech` when under 2 bar lines are left, qwen3:14b writes the headline (§4.2). | `src/worker/headline.ts`, `src/headline/`, `media/headline.py` | Built (`XVIDEOS_HEADLINE`) |
+| 4 | Screen read | Only when step 3 finds no heading: `POST /screen` on the media service, the day's programme filler dropped, `POST /speech` when under 2 bar lines are left, the headline model writes the headline (§4.2). | `src/worker/headline.ts`, `src/headline/`, `media/headline.py` | Built (`XVIDEOS_HEADLINE`) |
 | 5 | Compose | Place, channel label (`\| Jaipur News`), then tags and handles from the directory (§5), each on (emit) or offered (suggest). The desk adds the brand tag and `#FINVideo`. Composed when the desk reads a clip, so it always uses the current directory. | `src/compose/compose.ts` | Built |
 | 6 | Desk | Shows **every video in the chosen day folder**, with its inner folder and its `x` / done mark shown on the row. Opens on **today's day folder only** (IST), not yesterday's. A month / day selector outside the clip list picks another day. Save a draft, hold, Copy & Mark Posted, undo (6 min), reject, restore (§8). | `src/api/` + frontend | Built (backend); the desk still keeps actions in its own state until it is wired to the routes |
 | 7 | Learn | Every 10 min, posts past their undo window go into the desk's post list (each once) and `build.py` rebuilds the directory from the captures and them into a new folder under `XVIDEOS_CACHE\directory\builds`; the one-line `current` file switches to it in one rename, and the composer follows (§5). It also rebuilds when the committed captures, `build.py` or the breaking desk's files change. A failed build changes nothing and its posts wait. | `src/worker/learn.ts` + `directory/build.py` | Built |
@@ -107,7 +113,7 @@ Chosen after trials 4-5 (27 Nov 2026, scripts and numbers in `dev-docs\xvideos-t
 
 Media service (`POST /screen`, `media/headline.py`):
 
-1. ffmpeg: one frame every 3 s over the first 75 s, scaled to 1280 wide.
+1. ffmpeg: one frame every 3 s over the first 150 s, scaled to 1280 wide.
 2. Frames grouped by the picture of the red headline bar (one group per bar line).
 3. PaddleOCR 3.x on the GPU (`PP-OCRv5_mobile_det` + `devanagari_PP-OCRv5_mobile_rec`), fixed screen regions only: the bar
    in every frame, the place tag and the right panel once per group.
@@ -119,7 +125,7 @@ Worker (`src/worker/headline.ts`):
 5. The day's programme filler is dropped (fixes A and C below, `src/headline/lines.ts`).
 6. Speech only as a fallback: when fewer than 2 bar lines are left (vertical shorts, programme clips), `POST /speech` reads
    the first 45 s with the Whisper large-v3 the service already holds.
-7. qwen3:14b (Ollama, `think: false`, JSON) writes the headline, the place and topic hashtags (`src/headline/model.ts`).
+7. `qwen3-xv` (Ollama, `think: false`, JSON) writes the headline, the place and topic hashtags (`src/headline/model.ts`).
    The headline is the desk's suggestion ("Read from the screen: check it"); place and topics wait for step 5.
 
 The screen read is kept (`clip_screen`), so asking the model again never re-reads the video. A clip whose name gets a
@@ -259,13 +265,22 @@ decision of its own.
 
 ---
 
+A hold is the editor's "on it": the desk refreshes it every minute while the clip is open, one not refreshed for 3 minutes
+is forgotten, and only its holder can let it go (anyone can take it over). `/video?download=1` answers the file as an
+attachment. A list answers the whole day folder (up to 5,000 clips).
+
+`test/db.test.ts` runs only with `XVIDEOS_TEST_DATABASE_URL` and `XVIDEOS_TEST_ORG_ID` set (a test database, with the
+X Videos worker stopped); without them it is skipped.
+
+---
+
 ## 9. A new machine
 
 ```
 git clone … ; cd digital\backend ; corepack pnpm install
 powershell -File apps\xvideos\media\setup.ps1 [-Clip <video>]
                                                    builds digital\x-requirements: venv, pinned models (copied from this
-                                                   PC's caches when there), ollama pull qwen3:14b, then checks OCR and
+                                                   PC's caches when there), ollama pull qwen3:14b, creates qwen3-xv, then checks OCR and
                                                    Whisper load on the GPU and reads the screen of -Clip
 copy apps\xvideos\.env.example to apps\xvideos\.env     fill DATABASE_URL, ORG_ID, XVIDEOS_MEDIA_KEY
 pnpm --filter @socia/xvideos migrate

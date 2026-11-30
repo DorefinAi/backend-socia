@@ -1,10 +1,8 @@
-// The X Videos queries and routes against a real Postgres: the local test copy named in apps/xvideos/.env (never the
-// live database "socia"). Skipped when no .env / DATABASE_URL is there. Rows use the year 1999 so they can never
+// The X Videos queries and routes against a real Postgres: the test database named by XVIDEOS_TEST_DATABASE_URL, with
+// XVIDEOS_TEST_ORG_ID (never the live database "socia"). Skipped unless both are set. Rows use the year 1999 so they can never
 // meet a real clip, and are removed before and after; a real Refresh request waiting in the table is put back.
 // Run with the X Videos worker stopped: a running watcher would mark the 1999 test month gone mid-test.
 
-import { existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { TypeBoxValidatorCompiler, type TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import { createDb, type Db } from "@socia/db";
 import { sql } from "drizzle-orm";
@@ -41,10 +39,11 @@ import { xvWireClip } from "../src/api/view";
 import { runXvMigrations, XV_LIVE_DB } from "../src/db/migrate";
 import { xvToday } from "../src/share/rules";
 
-const ENV = fileURLToPath(new URL("../.env", import.meta.url));
-if (existsSync(ENV) && !process.env.DATABASE_URL) process.loadEnvFile(ENV);
-const url = process.env.DATABASE_URL;
-const orgId = process.env.ORG_ID ?? "";
+// Only when asked for by its own two settings, never from the app's .env: it runs the migrations, and while it runs it
+// takes the org's waiting scan requests and puts them back (a crash in between would lose them). Use a test database:
+//   XVIDEOS_TEST_DATABASE_URL=postgresql://...  XVIDEOS_TEST_ORG_ID=<an org in it>
+const url = process.env.XVIDEOS_TEST_DATABASE_URL;
+const orgId = process.env.XVIDEOS_TEST_ORG_ID ?? "";
 
 const MONTH = ["1999", "JANUARY 1999"] as const;
 const file = (dayNum: number, name: string, size: number, inner: string[] = []): XvSeenFile => {
@@ -267,6 +266,12 @@ describe.skipIf(!url || !orgId)("X Videos database (test copy)", () => {
       expect((await job("b5", "headline"))?.attempts).toBe(2);
     });
 
+    it("a headline's first failed try leaves the clip ready while the next try waits", async () => {
+      await db.execute(sql`update xvideos.clip set status = 'reading' where id = ${id.b5}`);
+      expect(await xvFailJob(db, await hold("b5", "headline", LEASE, 1), "headline: no answer")).toBe("retry");
+      expect((await clipOf("b5"))?.status).toBe("new");
+    });
+
     it("a headline that fails for good leaves the clip ready; a probe that fails for good fails it", async () => {
       expect(await xvFailJob(db, await hold("b5", "headline", LEASE, 3), "headline: no answer")).toBe("failed");
       expect(await clipOf("b5")).toEqual({ status: "new", error: "headline: no answer" });
@@ -356,6 +361,23 @@ describe.skipIf(!url || !orgId)("X Videos database (test copy)", () => {
       expect(after?.desk).toMatchObject({ draft, heldByName: null });
       expect(after?.decision).toMatchObject({ action: "posted", text: "आर", byName: "Asha" });
       expect(await xvUndoDecision(db, orgId, id.r6!, "posted", asha, { withinS: 360 })).toBe("undone");
+      // Another editor's standing hold stays unless it is taken over; only the holder lets go
+      const bina = { id: "00000000-0000-4000-8000-00000000b1a0", name: "Bina" };
+      const holder = async () => (await xvListClips(db, orgId, { day: D6 })).find((r) => r.clip.id === id.r6)?.desk?.heldByName;
+      const chitra = { id: "00000000-0000-4000-8000-00000000c417", name: "Chitra" };
+      await xvSetHold(db, orgId, id.r6!, true, chitra, { takeOver: true });
+      await xvSetHold(db, orgId, id.r6!, true, bina);
+      expect(await holder()).toBe("Chitra");
+      await xvSetHold(db, orgId, id.r6!, true, bina, { takeOver: true });
+      expect(await holder()).toBe("Bina");
+      await xvSetHold(db, orgId, id.r6!, true, chitra);
+      await xvSetHold(db, orgId, id.r6!, false, chitra);
+      expect(await holder()).toBe("Bina");
+      // An expired hold is anyone's
+      await db.execute(sql`update xvideos.clip_draft set held_at = now() - interval '4 minutes' where clip_id = ${id.r6}`);
+      await xvSetHold(db, orgId, id.r6!, true, chitra);
+      expect(await holder()).toBe("Chitra");
+      await xvSetHold(db, orgId, id.r6!, false, chitra);
       // Letting go of a clip nobody holds writes no row
       await xvSetHold(db, orgId, id.s6!, false, asha);
       expect((await db.execute(sql`select 1 from xvideos.clip_draft where clip_id = ${id.s6}`)).rows).toHaveLength(0);

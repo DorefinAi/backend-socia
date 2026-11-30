@@ -42,6 +42,7 @@ import math
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -87,7 +88,7 @@ import headline  # noqa: E402
 MEDIA_VERSION = "xvm-3"
 # Bumped when the screen reading changes; kept with each read (clip_screen.screen_version) to tell old reads apart.
 # The worker does not read a clip again on its own: delete a day's clip_screen rows to have them read anew.
-SCREEN_VERSION = "xvs-1"
+SCREEN_VERSION = "xvs-2"  # xvs-2: the screen read covers the first 150 s (was 75 s)
 MODEL_NAME = os.environ.get("XVIDEOS_WHISPER_MODEL", "large-v3")
 PORT = int(os.environ.get("XVIDEOS_MEDIA_PORT", "8300"))
 KEY = _required("XVIDEOS_MEDIA_KEY")
@@ -105,7 +106,7 @@ CUT_THRESHOLD = 0.35
 MAX_DURATION_S = 3 * 3600
 # The speech fallback reads the anchor's opening (trial 4: the lead is read in the first 45 s)
 SPEECH_S, MAX_SPEECH_S = 45, 120
-# The screen read's frames over the first 75 s take a few seconds; this long means the share is stuck
+# The screen read's frames over the first 150 s take a few seconds; this long means the share is stuck
 FRAMES_TIMEOUT_S = 180
 # Clips decoding at the same time (each is several ffmpeg passes over the share)
 FFMPEG_SLOTS = 2
@@ -431,11 +432,24 @@ def _sweep() -> None:
             shutil.rmtree(d, ignore_errors=True)
 
 
+class Server(ThreadingHTTPServer):
+    """One service per port. HTTPServer lets a second one bind the same port on Windows: two sets of GPU models, and
+    requests going to either"""
+
+    allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):  # Windows
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def main() -> None:
     _check_roots()
+    # The port first: a second launch stops here, before it loads a model or removes the running one's temp folders
+    server = Server(("127.0.0.1", PORT), Handler)
     _sweep()
     threading.Thread(target=_load_models, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"[xvideos-media] listening on 127.0.0.1:{PORT}, OCR and Whisper {MODEL_NAME} loading", flush=True)
     server.serve_forever()
 

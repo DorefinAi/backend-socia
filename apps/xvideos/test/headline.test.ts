@@ -21,8 +21,9 @@ import {
   type XvDayScreen,
 } from "../src/db/clips";
 import type { XvClipRow, XvScreenRead } from "../src/db/schema";
-import { xvCleanLines, xvDayProgramme, xvLineKey, xvSimilarity } from "../src/headline/lines";
-import { XvModelClient, XvModelDown, xvHeadlinePrompt, xvHeadlineProblem, xvParseModelAnswer } from "../src/headline/model";
+import { xvCleanLines, xvDayProgramme, xvLineKey, xvSimilarity, xvWithKnownPrefixes } from "../src/headline/lines";
+import { XV_ANSWER_SCHEMA, XvModelClient, XvModelDown, xvAnswerUnknownNumbers, xvHeadlinePrompt, xvHeadlineProblem, xvLooksLooped, xvParseModelAnswer } from "../src/headline/model";
+import { xvLoadDirectory } from "../src/compose/compose";
 import { XvHeadlineStep } from "../src/worker/headline";
 import { XvMediaClient, XvMediaDown } from "../src/worker/read";
 import { XvShareReader } from "../src/worker/share";
@@ -136,6 +137,33 @@ describe("bar lines: the day's programme (fixes A and C)", () => {
   });
 });
 
+describe("bar lines: programme names known from earlier days", () => {
+  // 27 Nov: the programme day's first clip, before the day has 3 repeated lines to find "गांव की" from
+  const first = ["गांव की निवाई पंचायत समिति में प्रधान का चुनाव", "गांव की प्रधान के लिए जोड़-तोड़ की गणित", "गाव की"];
+
+  it("cuts a known name from a new day's first clip", () => {
+    const alone = xvDayProgramme([{ clipId: "a", lines: first }]);
+    expect(alone.prefixes).toEqual([]);
+    expect(xvCleanLines(first, alone).kept).toEqual(first);
+    const known = xvWithKnownPrefixes(alone, [["गाव", "की"]]);
+    expect(xvCleanLines(first, known)).toEqual({ kept: ["निवाई पंचायत समिति में प्रधान का चुनाव", "प्रधान के लिए जोड़-तोड़ की गणित"], dropped: ["गाव की"] });
+  });
+
+  it("only cuts: known names never make a line filler", () => {
+    const known = xvWithKnownPrefixes(xvDayProgramme([]), [["गांव", "की"]]);
+    expect(known).toEqual({ filler: [], prefixes: [["गाव", "की"]] });
+    expect(xvCleanLines(["गांव की सुरक्षा के कड़े इंतजाम"], known).kept).toEqual(["सुरक्षा के कड़े इंतजाम"]);
+  });
+
+  it("takes names as words or one string, keys them, adds each once, longest first", () => {
+    const day = xvDayProgramme(reads);
+    const p = xvWithKnownPrefixes(day, [["गाँव की"], ["आपका", "जिला", "आपकी"]]);
+    expect(p.prefixes).toEqual([["आपका", "जिला", "आपकी"], ["गाव", "की"]]);
+    expect(p.filler).toBe(day.filler);
+    expect(xvWithKnownPrefixes(day, [[], [" "]]).prefixes).toEqual(day.prefixes);
+  });
+});
+
 describe("the model's prompt and answer", () => {
   it("fills the prompt once, with placeholders for what is missing", () => {
     const p = xvHeadlinePrompt(["line one {other}"], [], "");
@@ -160,6 +188,24 @@ describe("the model's prompt and answer", () => {
     expect(() => xvParseModelAnswer("not json")).toThrow(/JSON/);
     expect(() => xvParseModelAnswer(JSON.stringify({ headline: "  " }))).toThrow(/no headline/);
     expect(() => xvParseModelAnswer("[1]")).toThrow(/object/);
+  });
+
+  it("keeps only the headline part by the desk rule (a trained model adds '। Jhunjhunu News' sometimes)", () => {
+    const parse = (headline: string) => xvParseModelAnswer(JSON.stringify({ headline })).headline;
+    expect(parse("खेतड़ी में खनन माफिया पर कार्रवाई। Jhunjhunu News")).toBe("खेतड़ी में खनन माफिया पर कार्रवाई");
+    expect(parse("खेतड़ी में कार्रवाई | Jhunjhunu News #FINVideo @FirstIndiaNews")).toBe("खेतड़ी में कार्रवाई");
+    expect(parse("Accident: NH-52 पर हादसा, 2 घायल")).toBe("Accident: NH-52 पर हादसा, 2 घायल");
+    expect(() => parse("| Jaipur News")).toThrow(/no headline/);
+  });
+
+  it("knows an answer stuck in a loop", () => {
+    expect(xvLooksLooped(JSON.stringify({ place_hindi: "कोटा", district_english: "Kota", state_english: "Rajasthan", headline: "कोटा में भीषण हादसा, 2 की मौत", topic_hashtags: ["#Kota", "#KotaAccident"] }))).toBe(false);
+    expect(xvLooksLooped('{"headline": "जयपुर में बारिश जयपुर में बारिश जयपुर में बारिश जयपुर में"}')).toBe(true);
+    expect(xvLooksLooped('{"topic_hashtags": ["#Jaipur", "#Jaipur", "#Jaipur", "#Jaipur", "#Jaipur"]}')).toBe(true);
+    expect(xvLooksLooped("की की की की")).toBe(false);
+    expect(xvLooksLooped("की की की की की")).toBe(true);
+    // Twice is not a loop
+    expect(xvLooksLooped("गांव की पंचायत और गांव की पंचायत")).toBe(false);
   });
 });
 
@@ -255,6 +301,78 @@ describe("the headline role", () => {
     expect(vi.mocked(xvSaveHeadline).mock.calls[0]?.[3]).toMatchObject({ linesUsed: [], usedSpeech: true });
   });
 
+  it("sends the model the input text for the number check and keeps the numbers still unknown with the draft", async () => {
+    vi.mocked(xvClaimJob).mockResolvedValue(job());
+    model.ask.mockResolvedValue({ content: answer, tokensOut: 40, tookS: 1.2, thought: false, retried: true, unknownNumbers: ["20"] });
+    await step.tick();
+    expect(model.ask.mock.calls[0]?.[1]).toBe("बार की पहली लाइन यहाँ\nबार की दूसरी लाइन यहाँ\nजयपुर से LIVE\n");
+    const [, , headline, result] = vi.mocked(xvSaveHeadline).mock.calls[0]!;
+    // Still offered: the numbers are for the desk to check
+    expect(headline).toBe("अपनी खबर");
+    expect(result.unknownNumbers).toEqual(["20"]);
+    expect(log.warn).toHaveBeenCalledWith({ clip: "c1", numbers: ["20"] }, expect.stringMatching(/numbers not in/));
+  });
+
+  it("asks the model nothing for a video with no headline bar or for speed news: the editor writes it", async () => {
+    for (const [lines, other, why] of [
+      [[], ["PCC चीफ"], "no headline bar on the video: write it by hand"],
+      [["लोकसभा में नया बिल", "मन की बात का एपिसोड"], ["SPEED NEWS"], "speed news with several stories: write it by hand"],
+    ] as const) {
+      vi.mocked(xvSaveHeadline).mockClear();
+      vi.mocked(xvClaimJob).mockResolvedValue(job());
+      media.screen.mockResolvedValue({ screenVersion: "xvs-1", ...read([...lines]), otherText: [...other] });
+      await step.tick();
+      const [, , headline, result] = vi.mocked(xvSaveHeadline).mock.calls[0]!;
+      expect(headline).toBeNull();
+      expect(result.rejected).toBe(why);
+    }
+    expect(model.ask).not.toHaveBeenCalled();
+    expect(media.speech).not.toHaveBeenCalled();
+  });
+
+  it("keeps what the editor should check with the offered headline", async () => {
+    vi.mocked(xvClaimJob).mockResolvedValue(job());
+    model.ask.mockResolvedValue({ content: JSON.stringify({ headline: "बार की संयुक्त लाइन आज", place_hindi: "", district_english: "", state_english: "", topic_hashtags: [] }), tokensOut: 9, tookS: 1, thought: false, retried: false, unknownNumbers: [] });
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[0]?.[3].warnings).toEqual(["Check these words, not found in the video text: संयुक्त", "Check the day: आज"]);
+  });
+
+  it("keeps no unknown numbers when there are none", async () => {
+    vi.mocked(xvClaimJob).mockResolvedValue(job());
+    model.ask.mockResolvedValue({ content: answer, tokensOut: 40, tookS: 1.2, thought: false, retried: false, unknownNumbers: [] });
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[0]?.[3]).not.toHaveProperty("unknownNumbers");
+  });
+
+  it("makes the model's district a canonical tag with the directory, keeping the model's own", async () => {
+    const dir = xvLoadDirectory();
+    step = new XvHeadlineStep({} as never, "org", share, media as never, model as never, log, () => new Date("2026-11-27T08:00:00Z"), null, () => dir);
+    const ask = (district: string, state = "Rajasthan") => model.ask.mockResolvedValue({ content: JSON.stringify({ headline: "अपनी खबर", place_hindi: "", district_english: district, state_english: state, topic_hashtags: [] }), tokensOut: 9, tookS: 1, thought: false, retried: false, unknownNumbers: [] });
+    vi.mocked(xvClaimJob).mockResolvedValue(job());
+    ask("Jhunjunu");
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[0]?.[3]).toMatchObject({ district: "Jhunjhunu", modelDistrict: "Jhunjunu", districtFix: "spelling" });
+    // Blank: the place tag on the screen ("जयपुर से LIVE") gives it
+    ask("");
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[1]?.[3]).toMatchObject({ district: "Jaipur", modelDistrict: "", districtFix: "screen" });
+    // Already canonical: nothing extra kept; outside Rajasthan stays blank
+    ask("Kota");
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[2]?.[3]).toMatchObject({ district: "Kota" });
+    expect(vi.mocked(xvSaveHeadline).mock.calls[2]?.[3]).not.toHaveProperty("districtFix");
+    ask("", "Delhi");
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[3]?.[3]).toMatchObject({ district: "" });
+  });
+
+  it("keeps the model's district as it is without a directory", async () => {
+    vi.mocked(xvClaimJob).mockResolvedValue(job());
+    model.ask.mockResolvedValue({ content: JSON.stringify({ headline: "अपनी खबर", district_english: "Jhunjunu" }), tokensOut: 9, tookS: 1, thought: false });
+    await step.tick();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[0]?.[3]).toMatchObject({ district: "Jhunjunu" });
+  });
+
   it("keeps a headline about the clip as no suggestion, with the reason", async () => {
     vi.mocked(xvClaimJob).mockResolvedValue(job());
     model.ask.mockResolvedValue({ content: JSON.stringify({ headline: "एंकर ने बताया कि खबर साफ़ नहीं" }), tokensOut: 9, tookS: 1, thought: false });
@@ -262,6 +380,24 @@ describe("the headline role", () => {
     const [, , headline, result] = vi.mocked(xvSaveHeadline).mock.calls[0]!;
     expect(headline).toBeNull();
     expect(result.rejected).toMatch(/^about the clip, not the news: एंकर ने बताया/);
+  });
+
+  it("cuts programme names known from earlier days, and keeps the names the day's clips show", async () => {
+    const programmes = { known: vi.fn().mockResolvedValue([["गाव", "की"]]), record: vi.fn().mockResolvedValue(undefined) };
+    step = new XvHeadlineStep({} as never, "org", share, media as never, model as never, log, () => new Date("2026-11-27T08:00:00Z"), programmes);
+    vi.mocked(xvClaimJob).mockResolvedValue(job());
+    media.screen.mockResolvedValue({ screenVersion: "xvs-1", ...read(["गांव की निवाई पंचायत समिति में प्रधान का चुनाव", "गांव की भाजपा के जयकिशन भादु बने निर्विरोध प्रधान"]) });
+    // The day's first clip: nothing found from the day itself, nothing recorded
+    await step.tick();
+    expect(programmes.record).not.toHaveBeenCalled();
+    expect(vi.mocked(xvSaveHeadline).mock.calls[0]?.[3]).toMatchObject({ linesUsed: ["निवाई पंचायत समिति में प्रधान का चुनाव", "भाजपा के जयकिशन भादु बने निर्विरोध प्रधान"] });
+    expect(model.ask.mock.calls[0]?.[0]).not.toContain("गांव की निवाई");
+    // Later, with the programme's clips on the day: the name the day shows is recorded
+    vi.mocked(xvDayScreens).mockResolvedValue(["election1", "election2", "election3"].map((id) => ({ clipId: id, read: read(DAY[id]!), result: null, jobStatus: "pending" })));
+    await step.tick();
+    expect(programmes.record).toHaveBeenCalledWith("2026-11-27", [["गाव", "की"]]);
+    // Known names are asked for the clip's day, so expired ones stay out
+    expect(programmes.known).toHaveBeenCalledWith("2026-11-27");
   });
 
   it("writes again the day's clips whose lines the new programme changes", async () => {
@@ -360,13 +496,109 @@ describe("the media service client", () => {
 });
 
 describe("the model client", () => {
-  const answer = (status: number, body: unknown) => vi.fn().mockResolvedValue(new Response(typeof body === "string" ? body : JSON.stringify(body), { status }));
+  // A new Response each call: a retry reads a second body
+  const reply = (status: number, body: unknown) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+  const answer = (status: number, body: unknown) => vi.fn().mockImplementation(async () => reply(status, body));
   const client = new XvModelClient("http://ollama", "qwen3:14b");
+  const sent = (fetch: ReturnType<typeof vi.fn>, call = 0) => JSON.parse(fetch.mock.calls[call]![1].body as string);
+  const good = JSON.stringify({ place_hindi: "कोटा", district_english: "Kota", state_english: "Rajasthan", headline: "कोटा में हादसा", topic_hashtags: ["#Kota"] });
+  const looped = JSON.stringify({ headline: "कोटा में हादसा कोटा में हादसा कोटा में हादसा कोटा में" });
   afterEach(() => vi.unstubAllGlobals());
 
   it("reads the reply", async () => {
     vi.stubGlobal("fetch", answer(200, { message: { content: "{}" }, eval_count: 9, done_reason: "stop" }));
-    expect(await client.ask("p")).toMatchObject({ content: "{}", tokensOut: 9, thought: false });
+    expect(await client.ask("p")).toMatchObject({ content: "{}", tokensOut: 9, thought: false, retried: false });
+  });
+
+  it("asks for the answer's JSON schema, with a repeat penalty and room for the longest desk answer", async () => {
+    const fetch = answer(200, { message: { content: good }, done_reason: "stop" });
+    vi.stubGlobal("fetch", fetch);
+    await client.ask("the prompt");
+    expect(fetch.mock.calls[0]![0]).toBe("http://ollama/api/chat");
+    const body = sent(fetch);
+    expect(body).toMatchObject({ model: "qwen3:14b", stream: false, think: false, keep_alive: "15m", messages: [{ role: "user", content: "the prompt" }] });
+    expect(body.format).toEqual(XV_ANSWER_SCHEMA);
+    expect(body.format.required).toEqual(["place_hindi", "district_english", "state_english", "headline", "topic_hashtags"]);
+    expect(body.format.properties.topic_hashtags).toEqual({ type: "array", items: { type: "string" } });
+    expect(body.options).toEqual({ temperature: 0.2, num_ctx: 8192, num_predict: 256, repeat_penalty: 1.1 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks once more, warmer, when the answer was cut off or loops, and keeps the retry's answer", async () => {
+    for (const first of [{ message: { content: '{"headline": "आध' }, done_reason: "length" }, { message: { content: looped }, done_reason: "stop" }]) {
+      const fetch = vi.fn().mockResolvedValueOnce(reply(200, first)).mockResolvedValueOnce(reply(200, { message: { content: good }, eval_count: 30, done_reason: "stop" }));
+      vi.stubGlobal("fetch", fetch);
+      expect(await client.ask("p")).toMatchObject({ content: good, tokensOut: 30, retried: true });
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect([sent(fetch, 0).options.temperature, sent(fetch, 1).options.temperature]).toEqual([0.2, 0.5]);
+    }
+  });
+
+  it("fails the try when the retry is bad too", async () => {
+    vi.stubGlobal("fetch", answer(200, { message: { content: looped }, done_reason: "stop" }));
+    await expect(client.ask("p")).rejects.toThrow(/repeats itself/);
+    const fetch = vi.fn().mockResolvedValueOnce(reply(200, { message: { content: looped }, done_reason: "stop" })).mockResolvedValueOnce(reply(200, { message: { content: "{" }, done_reason: "length" }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(client.ask("p")).rejects.toThrow(/cut off/);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  describe("numbers not in the input", () => {
+    const withNumbers = (headline: string) => ({ message: { content: JSON.stringify({ ...JSON.parse(good), headline }) }, done_reason: "stop" });
+    const input = "कोटा में हादसा\n3 लोग घायल";
+
+    it("does not ask again when the headline's numbers are in the input, or when no input is given", async () => {
+      const fetch = answer(200, withNumbers("कोटा में हादसा, 3 घायल"));
+      vi.stubGlobal("fetch", fetch);
+      expect(await client.ask("p", input)).toMatchObject({ retried: false, unknownNumbers: [] });
+      vi.stubGlobal("fetch", answer(200, withNumbers("कोटा में हादसा, 5 घायल")));
+      expect(await client.ask("p")).toMatchObject({ retried: false, unknownNumbers: [] });
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("asks once more, warmer, and keeps the retry when it has fewer unknown numbers", async () => {
+      const fetch = vi.fn().mockResolvedValueOnce(reply(200, withNumbers("कोटा में हादसा, 5 घायल"))).mockResolvedValueOnce(reply(200, withNumbers("कोटा में हादसा, 3 घायल")));
+      vi.stubGlobal("fetch", fetch);
+      const r = await client.ask("p", input);
+      expect(r).toMatchObject({ retried: true, unknownNumbers: [] });
+      expect(JSON.parse(r.content).headline).toBe("कोटा में हादसा, 3 घायल");
+      expect([sent(fetch, 0).options.temperature, sent(fetch, 1).options.temperature]).toEqual([0.2, 0.5]);
+    });
+
+    it("keeps the first answer when the retry is no better, loops or is cut off, and surfaces its numbers", async () => {
+      for (const second of [withNumbers("कोटा में 5 घायल, 20 लोग"), withNumbers("कोटा में 7 घायल"), { message: { content: looped }, done_reason: "stop" }, { message: { content: "{" }, done_reason: "length" }]) {
+        const fetch = vi.fn().mockResolvedValueOnce(reply(200, withNumbers("कोटा में हादसा, 5 घायल"))).mockResolvedValueOnce(reply(200, second));
+        vi.stubGlobal("fetch", fetch);
+        const r = await client.ask("p", input);
+        expect(r).toMatchObject({ retried: true, unknownNumbers: ["5"] });
+        expect(JSON.parse(r.content).headline).toBe("कोटा में हादसा, 5 घायल");
+        expect(fetch).toHaveBeenCalledTimes(2);
+      }
+    });
+
+    it("keeps the usable first answer when the numbers retry fails altogether", async () => {
+      const first = JSON.stringify({ headline: "20 लोगों पर कार्रवाई", place_hindi: "", district_english: "", state_english: "", topic_hashtags: [] });
+      const calls = vi.fn()
+        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ message: { content: first }, done_reason: "stop" }) })
+        .mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
+      vi.stubGlobal("fetch", calls);
+      const reply = await new XvModelClient("http://ollama", "m").ask("p", "कोई संख्या नहीं");
+      expect(reply).toMatchObject({ content: first, retried: true, unknownNumbers: ["20"] });
+      expect(calls).toHaveBeenCalledTimes(2);
+      vi.unstubAllGlobals();
+    });
+
+    it("never asks a third time: after a loop retry the numbers are only surfaced", async () => {
+      const fetch = vi.fn().mockResolvedValueOnce(reply(200, { message: { content: looped }, done_reason: "stop" })).mockResolvedValueOnce(reply(200, withNumbers("कोटा में 9 घायल")));
+      vi.stubGlobal("fetch", fetch);
+      expect(await client.ask("p", input)).toMatchObject({ retried: true, unknownNumbers: ["9"] });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("reads an answer it cannot parse as having no numbers (the caller's parse reports it)", () => {
+      expect(xvAnswerUnknownNumbers("not json", input)).toEqual([]);
+      expect(xvAnswerUnknownNumbers(JSON.stringify({ headline: "2026 में 5 घायल" }), input)).toEqual(["2026", "5"]);
+    });
   });
 
   it("waits while Ollama is down or the model is not pulled", async () => {

@@ -94,13 +94,55 @@ function inside(root: string, ...parts: string[]): string | null {
 
 type HttpErrorOf = XvRouteOptions["httpError"];
 
+/** "attachment" under a file's own name: an ASCII stand-in, and the real name (Hindi and all) as UTF-8 */
+export function xvAttachment(name: string): string {
+  const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const utf8 = encodeURIComponent(Buffer.from(name, "utf8").toString("utf8")).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${utf8}`;
+}
+
+/**
+ * A file's size on the share. A hung share answers nothing at all, and every stat waiting on it holds one of Node's few
+ * file threads (4 by default, shared with the rest of the API: files, DNS, password hashing). So at most SHARE_STATS run
+ * at once; the others wait here, holding nothing, and give up after SHARE_WAIT_MS.
+ */
+const SHARE_STATS = 2;
+const SHARE_WAIT_MS = 10_000;
+export function xvGate(limit: number, waitMs: number) {
+  let running = 0;
+  const queue: (() => void)[] = [];
+  return <T>(call: () => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      let started = false;
+      const start = () => {
+        started = true;
+        running += 1;
+        call()
+          .then(resolve, reject)
+          // The place is given back only when the call itself ends, however long after the caller gave up
+          .finally(() => {
+            clearTimeout(timer);
+            running -= 1;
+            queue.shift()?.();
+          });
+      };
+      const timer = setTimeout(() => {
+        if (!started) queue.splice(queue.indexOf(start), 1);
+        reject(new Error("timeout"));
+      }, waitMs);
+      if (running < limit) start();
+      else queue.push(start);
+    });
+}
+const shareStat = xvGate(SHARE_STATS, SHARE_WAIT_MS);
+
 /** Sends a file, honouring one "bytes=a-b" range so the player can seek */
-async function sendFile(reply: FastifyReply, httpError: HttpErrorOf, path: string | null, type: string, range: string | undefined) {
+async function sendFile(reply: FastifyReply, httpError: HttpErrorOf, path: string | null, type: string, range: string | undefined, onShare = false) {
   if (!path) throw httpError(404, "not_found", "No such file.");
   let size: number;
   try {
-    // A hung share answers nothing at all: give up after 10 s rather than hold the request
-    size = (await Promise.race([stat(path), new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 10_000))])).size;
+    // Posters and stills are on this PC: a hung share must not hold them up
+    size = (await (onShare ? shareStat(() => stat(path)) : stat(path))).size;
   } catch {
     throw httpError(404, "not_found", "The file is not on the share any more (renamed or moved). Reload the list.");
   }
@@ -133,8 +175,8 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
   const composer = opts.composer ?? new XvComposer(videoDir, undefined, undefined, undefined, (message) => app.log.warn(message));
   composer.directory();
   const compose = (input: ReturnType<typeof xvComposeInput>) => (input ? composer.compose(input) : null);
-  const wire = (row: XvListedClip, evidence: Parameters<typeof xvWireClip>[1], withTranscript: boolean) =>
-    xvWireClip(row, evidence, withTranscript, compose(xvComposeInput(row.clip, row.screenHeadline, row.screenResult)));
+  const wire = (row: XvListedClip, evidence: Parameters<typeof xvWireClip>[1], withTranscript: boolean, viewerId: string | null) =>
+    xvWireClip(row, evidence, withTranscript, compose(xvComposeInput(row.clip, row.screenHeadline, row.screenResult)), viewerId);
 
   // One day folder's videos, all of them (x-marked or not). Without `day`: today's (IST) only, never yesterday's.
   app.get(
@@ -144,7 +186,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
         querystring: Type.Object({
           day: Type.Optional(Type.String({ pattern: DAY_PATTERN })),
           status: Type.Optional(Type.String({ maxLength: 80 })),
-          limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 1000 })),
+          limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 5000 })),
         }),
       },
     },
@@ -160,7 +202,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
         statuses: statuses.length ? (statuses as XvClipStatus[]) : ["seen", "reading", "new", "failed"],
         limit: req.query.limit,
       });
-      return { day, clips: rows.map((r) => wire(r, null, false)) };
+      return { day, clips: rows.map((r) => wire(r, null, false, user.userId ?? null)) };
     },
   );
 
@@ -190,7 +232,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
     const user = viewer(req);
     const found = await xvGetClip(db, user.orgId, req.params.id);
     if (!found) throw httpError(404, "not_found", "No such clip.");
-    return { clip: wire(found, found.evidence, true) };
+    return { clip: wire(found, found.evidence, true, user.userId ?? null) };
   });
 
   // ─── step 6: the desk's actions. Each answers with the clip as the desk now shows it. ───
@@ -203,10 +245,10 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
     const by: XvActor = { id: user.userId ?? null, name: user.userName ?? null };
     return { user, found, by };
   };
-  const fresh = async (orgId: string, id: string) => {
-    const found = await xvGetClip(db, orgId, id);
+  const fresh = async (user: { orgId: string; userId?: string | null }, id: string) => {
+    const found = await xvGetClip(db, user.orgId, id);
     if (!found) throw httpError(404, "not_found", "No such clip.");
-    return { clip: wire(found, found.evidence, false) };
+    return { clip: wire(found, found.evidence, false, user.userId ?? null) };
   };
 
   /** Why a clip cannot take a new decision, draft or hold: one stands already, or the share says it was posted by hand */
@@ -236,22 +278,22 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
     const no = decided(found);
     if (no) throw no;
     await xvSaveDraft(db, user.orgId, req.params.id, d, by);
-    return fresh(user.orgId, req.params.id);
+    return fresh(user, req.params.id);
   });
   app.delete("/xvideos/clips/:id/draft", { schema: { params: Id } }, async (req) => {
     const { user, by } = await target(req, req.params.id, "draft.edit");
     await xvSaveDraft(db, user.orgId, req.params.id, null, by);
-    return fresh(user.orgId, req.params.id);
+    return fresh(user, req.params.id);
   });
 
-  // Hold ("I'm on this one") or let go; anyone may take a hold over, the desk shows who holds it. A decided clip
-  // cannot be held.
-  app.post("/xvideos/clips/:id/hold", { schema: { params: Id, body: Type.Object({ held: Type.Boolean() }, { additionalProperties: false }) } }, async (req) => {
+  // Hold ("I'm on this one") or let go; anyone may take a hold over (takeOver), the desk shows who holds it. Without
+  // takeOver another editor's standing hold stays, and the answer says who has it. A decided clip cannot be held.
+  app.post("/xvideos/clips/:id/hold", { schema: { params: Id, body: Type.Object({ held: Type.Boolean(), takeOver: Type.Optional(Type.Boolean()) }, { additionalProperties: false }) } }, async (req) => {
     const { user, found, by } = await target(req, req.params.id, "draft.edit");
     const no = req.body.held ? decided(found) : null;
     if (no) throw no;
-    await xvSetHold(db, user.orgId, req.params.id, req.body.held, by);
-    return fresh(user.orgId, req.params.id);
+    await xvSetHold(db, user.orgId, req.params.id, req.body.held, by, { takeOver: req.body.takeOver });
+    return fresh(user, req.params.id);
   });
 
   // Copy & Mark Posted: the text the editor copied to X
@@ -280,7 +322,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
       if (!(await xvDecide(db, user.orgId, req.params.id, { action: "posted", text: b.text, title: b.title ?? null, hashtags: b.hashtags ?? [], mentions: b.mentions ?? [] }, by))) {
         throw await lost(user.orgId, req.params.id);
       }
-      return fresh(user.orgId, req.params.id);
+      return fresh(user, req.params.id);
     },
   );
 
@@ -290,7 +332,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
     const out = await xvUndoDecision(db, user.orgId, req.params.id, "posted", by, { postId: req.body.postId, withinS: XV_UNDO_S });
     if (out === "none") throw httpError(409, "conflict", "That post is not standing (already undone, or a newer one replaced it).");
     if (out === "too_late") throw httpError(409, "conflict", `A post can be undone for ${XV_UNDO_S / 60} minutes only; delete it on X and mark the clip again if needed.`);
-    return fresh(user.orgId, req.params.id);
+    return fresh(user, req.params.id);
   });
 
   app.post(
@@ -303,7 +345,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
       if (!(await xvDecide(db, user.orgId, req.params.id, { action: "rejected", reason: req.body.reason.trim() }, by))) {
         throw await lost(user.orgId, req.params.id);
       }
-      return fresh(user.orgId, req.params.id);
+      return fresh(user, req.params.id);
     },
   );
 
@@ -311,15 +353,17 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
   app.post("/xvideos/clips/:id/restore", { schema: { params: Id } }, async (req) => {
     const { user, by } = await target(req, req.params.id, "draft.reject");
     if ((await xvUndoDecision(db, user.orgId, req.params.id, "rejected", by)) === "none") throw httpError(409, "conflict", "This clip is not rejected.");
-    return fresh(user.orgId, req.params.id);
+    return fresh(user, req.params.id);
   });
 
-  app.get("/xvideos/clips/:id/video", { schema: { params: Id } }, async (req, reply) => {
+  // ?download=1: saved as a file under the share's name, so "Download clip" never plays it over the desk
+  app.get("/xvideos/clips/:id/video", { schema: { params: Id, querystring: Type.Object({ download: Type.Optional(Type.String({ maxLength: 1 })) }) } }, async (req, reply) => {
     const user = viewer(req);
     const found = await xvGetClip(db, user.orgId, req.params.id);
     if (!found) throw httpError(404, "not_found", "No such clip.");
     const path = inside(shareRoot, ...found.clip.folder, found.clip.fileName);
-    return sendFile(reply, httpError, path, VIDEO_TYPES[extname(path ?? "").toLowerCase()] ?? "application/octet-stream", req.headers.range);
+    if (req.query.download === "1") reply.header("content-disposition", xvAttachment(found.clip.fileName));
+    return sendFile(reply, httpError, path, VIDEO_TYPES[extname(path ?? "").toLowerCase()] ?? "application/octet-stream", req.headers.range, true);
   });
 
   app.get("/xvideos/clips/:id/poster", { schema: { params: Id } }, async (req, reply) => {

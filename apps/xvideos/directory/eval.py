@@ -29,7 +29,9 @@ def js_pattern(p: str) -> str:
     """campaigns.json holds JavaScript patterns (the composer runs them with the u flag); Python's re has no \\p{...}.
     Only letters, marks and digits are used: map them to classes that cover Latin, Devanagari and digits."""
     # The nukta goes, as in the title it is matched against (predict() strips it there)
-    return p.replace(r"\p{L}", r"A-Za-zऀ-ॿ").replace(r"\p{M}", r"ऀ-ॿ").replace(r"\p{N}", r"0-9०-९").replace("़", "")
+    # Letters and marks without the danda (U+0964, U+0965), which ends a word
+    word = r"\u0900-\u0963\u0966-\u097F"
+    return p.replace(r"\p{L}", "A-Za-z" + word).replace(r"\p{M}", word).replace(r"\p{N}", r"0-9०-९").replace("़", "")
 
 
 def has(term: str, text: str) -> bool:
@@ -37,7 +39,8 @@ def has(term: str, text: str) -> bool:
     if not term:
         return False
     if re.search(r"[ऀ-ॿ]", term):
-        return re.search(rf"(?<![ऀ-ॿ]){re.escape(term)}(?![ऀ-ॿ])", text) is not None
+        # The danda (U+0964, U+0965) is inside the block but ends a word
+        return re.search(rf"(?<![\u0900-\u0963\u0966-\u097F]){re.escape(term)}(?![\u0900-\u0963\u0966-\u097F])", text) is not None
     return re.search(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", text, re.I) is not None
 
 

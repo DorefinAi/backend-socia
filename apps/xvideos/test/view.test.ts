@@ -1,7 +1,7 @@
 import type { XvClipRow, XvEvidence } from "../src/db/schema";
 import { describe, expect, it } from "vitest";
 import { xvGroupDays } from "../src/api/routes";
-import { xvWireClip } from "../src/api/view";
+import { XV_HOLD_MS, xvWireClip } from "../src/api/view";
 
 const clip = (over: Partial<XvClipRow> = {}): XvClipRow => ({
   id: "11111111-1111-4111-8111-111111111111",
@@ -106,7 +106,28 @@ describe("xvWireClip", () => {
     expect(rejected).toMatchObject({ status: "rejected", rejectedReason: "Not news" });
     expect(rejected.postedAt).toBeUndefined();
     const draft = { title: "t", brandOn: true, hashtags: [], mentions: [], trim: { start: 0, end: 10 } };
-    const held = xvWireClip({ clip: clip({ done: false }), screenHeadline: null, decision: null, desk: { draft, heldByName: "Ravi", heldAt: at, updatedAt: at } }, null, false);
+    const now = new Date();
+    const held = xvWireClip({ clip: clip({ done: false }), screenHeadline: null, decision: null, desk: { draft, heldByName: "Ravi", heldAt: now, updatedAt: at } }, null, false);
     expect(held).toMatchObject({ status: "new", heldBy: "Ravi", draft, draftSavedAt: at.toISOString() });
+    expect(held.heldByMe).toBeUndefined();
+  });
+
+  it("says whether the holder is the one asking, and forgets a hold that was not refreshed", () => {
+    const desk = (heldAt: Date) => ({ draft: null, heldBy: "u1", heldByName: "Ravi", heldAt, updatedAt: heldAt });
+    const wire = (heldAt: Date, viewer: string) => xvWireClip({ clip: clip({ done: false }), screenHeadline: null, decision: null, desk: desk(heldAt) }, null, false, null, viewer);
+    expect(wire(new Date(), "u1")).toMatchObject({ heldBy: "Ravi", heldByMe: true });
+    expect(wire(new Date(), "u2").heldByMe).toBeUndefined();
+    expect(wire(new Date(Date.now() - XV_HOLD_MS - 1000), "u2").heldBy).toBeUndefined();
+  });
+
+  it("tells the desk why there is no headline, and what to check, only for a clip with no heading of its own", () => {
+    const result = (extra: object) => ({ model: "m", tookS: 1, tokensOut: 1, placeHindi: "", district: "", state: "", topicHashtags: [], linesUsed: [], dropped: [], usedSpeech: false, ...extra });
+    const wire = (heading: string | null, screenHeadline: string | null, extra: object) =>
+      xvWireClip({ clip: clip({ heading }), screenHeadline, screenResult: result(extra), decision: null, desk: null }, null, false);
+    expect(wire(null, null, { rejected: "no headline bar on the video: write it by hand" }).headlineNote).toBe("no headline bar on the video: write it by hand");
+    // A model's rejected headline is never shown through the note
+    expect(wire(null, null, { rejected: "about the clip, not the news: एंकर ने कहा" }).headlineNote).toBe("The model's headline was not usable: write it by hand");
+    expect(wire(null, "हेडलाइन", { warnings: ["Check the day: आज", 5] }).headlineWarnings).toEqual(["Check the day: आज"]);
+    expect(wire("फ़ाइल की अपनी हेडिंग", "हेडलाइन", { warnings: ["Check the day: आज"] }).headlineWarnings).toBeUndefined();
   });
 });

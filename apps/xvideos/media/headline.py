@@ -4,7 +4,7 @@ Moved in from the trial script x_headline.py (trials 4-5, 27 Nov 2026), screen p
 (fixes A and C) and the model's headline are the worker's (src/headline/), which sees the day's other clips.
 
 Per clip
-  1. ffmpeg: one frame every 3 s over the first 75 s, scaled to 1280 wide.
+  1. ffmpeg: one frame every 3 s over the first 150 s, scaled to 1280 wide.
   2. Frames grouped by the picture of the red headline bar (one group per bar line).
   3. PaddleOCR 3.x on the GPU, fixed screen regions only: the bar in every frame, the place tag and the right panel once
      per group.
@@ -37,7 +37,10 @@ os.environ.setdefault("PADDLE_PDX_CACHE_HOME", str(MODELS / "paddle"))
 
 from PIL import Image, ImageChops, ImageStat  # noqa: E402
 
-HEAD_S, STEP_S = 75, 3                       # first 75 s, a frame every 3 s
+# First 150 s, a frame every 3 s. 75 s was too short (29 Nov 2026, 129 clips over 80 s): many clips open with a long
+# BREAKING NEWS animation and the bar's real lines come later; 150 s found 0.594 of the desk's headline words on the bar
+# vs 0.510 at 75 s, 300 s no more (0.594), for ~1 s more per read.
+HEAD_S, STEP_S = 150, 3
 BAR_DIFF = 6.0                               # bar picture difference (0-255) that counts as a new line
 # Boxes as fractions of a 16:9 frame (x0, y0, x1, y1), calibrated 27 Nov 2026 on the First India template.
 BAR_HASH_BOX = (0.05, 0.065, 0.82, 0.155)    # bar text only: no logo, no animated flare above the bar

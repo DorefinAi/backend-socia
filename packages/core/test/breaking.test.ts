@@ -104,6 +104,29 @@ describe("breaking file names", () => {
     expect(text).not.toMatch(/SCROLL|BTN_/i);
   });
 
+  it("drops a \"RAJEEV_BIG\" line typed above the file-name line (owner, 30 Nov 2026)", () => {
+    const name = "BTN_RAJ_BREAKING_1345_30NOV_NDR_RAJEEV_BIG.txt";
+    const { s, d, text } = post(name);
+    expect(s.headline).toBe("सरकारी जमीन पर अतिक्रमण को लेकर हाईकोर्ट का अहम आदेश");
+    expect(s.district).toBe("Jodhpur");
+    expect(s.points[0]).toBe("डूंगरपुर में सार्वजनिक भूमि पर अवैध कब्जे का मामला");
+    expect(s.needsCheck).toEqual([]);
+    expect(d.bodyText.split("\n")[0]).toBe("#Jodhpur: सरकारी जमीन पर अतिक्रमण को लेकर हाईकोर्ट का अहम आदेश");
+    expect(text).not.toMatch(/RAJEEV_BIG|BTN_/i);
+  });
+
+  it("keeps a Latin first line that is not the file name's own words", () => {
+    const name = "BTN_RJ_BREAKING_2001_29NOV_mh_CONTROL_Vikas_big_cm_full.txt";
+    // An English headline above the file-name line, and a code-like line whose words are not in the file name
+    for (const first of ["Run for zero hunger....!", "TIME_ONLY"]) {
+      const s = parseBreaking(`${first}\n\n${name.replace(/\.txt$/, "")}\n\nवेदांता पिंकसिटी हाफ मैराथन 2026 में दौड़े हजारों लोग\n`, name, book);
+      expect(s.headline).toBe(first);
+    }
+    // The file name's words, but no file-name line after them: the line stays
+    const s = parseBreaking(`Vikas_big\nवेदांता पिंकसिटी हाफ मैराथन 2026 में दौड़े हजारों लोग\n`, name, book);
+    expect(s.headline).toBe("Vikas_big");
+  });
+
   it("reads the tags in any order and case", () => {
     expect(fileTags("BTN_RAJ_BREAKING_1303_29OCT_NDR_Reporter_BIG_FULL.txt", book.codes)).toMatchObject({
       big: true, full: true, update: false, desk: "NDR", reporter: "REPORTER", date: "29OCT", districtCode: null,

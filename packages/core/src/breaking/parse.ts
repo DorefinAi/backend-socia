@@ -82,6 +82,22 @@ export interface BreakingStory {
 }
 
 const DEVANAGARI = /[ऀ-ॿ]/;
+
+/** The file name typed as line 1 (Latin, underscores); a name typed with a stray Hindi letter still counts */
+const isFileNameLine = (line: string): boolean =>
+  !DEVANAGARI.test(line.replace(/^[ऀ-ॿ]\s*/u, "")) && /_/.test(line) && /btn|breaking|nat_|_rj_|_raj_/i.test(line);
+
+/**
+ * "RAJEEV_BIG" typed above the file-name line (owner, 30 Nov 2026): the end of the file name on a line of its own.
+ * Latin letters and underscores only, and every word of it is a word of the file name, so an English headline
+ * ("Run for zero hunger !", "WELCOME BACK !") is never taken for it.
+ */
+function isFileNameEcho(line: string, fileName: string): boolean {
+  if (!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+$/.test(line)) return false;
+  const base = fileName.split(/[\\/]/).pop() ?? fileName;
+  const nameWords = new Set(base.toUpperCase().replace(/\.txt$/i, "").split(/[_\s.-]+/));
+  return line.toUpperCase().split("_").every((w) => nameWords.has(w));
+}
 /** Leftovers from Word/Notepad: zero-width spaces, word joiners, BOM. ZWJ/ZWNJ stay: they shape Devanagari conjuncts */
 const INVISIBLE = /[\u200B\u2060\uFEFF]/g;
 
@@ -682,8 +698,13 @@ export function parseBreaking(text: string, fileName: string, book: PlaceBook): 
    * datelines, the "बर्थ-डे" label and the place words before the headline. Every other word must reach the story.
    */
   const removed: string[] = [];
-  // Line 1 repeats the file name (Latin, underscores); a name typed with a stray Hindi letter still counts
-  if (lines[0] && !DEVANAGARI.test(lines[0].replace(/^[ऀ-ॿ]\s*/u, "")) && /_/.test(lines[0]) && /btn|breaking|nat_|_rj_|_raj_/i.test(lines[0])) {
+  // "RAJEEV_BIG" above the file-name line: it goes with it
+  if (lines.length > 1 && isFileNameEcho(lines[0]!, fileName) && isFileNameLine(lines[1]!)) {
+    removed.push(lines[0]!);
+    lines = lines.slice(1);
+  }
+  // Line 1 repeats the file name
+  if (lines[0] && isFileNameLine(lines[0])) {
     removed.push(lines[0]);
     lines = lines.slice(1);
   }

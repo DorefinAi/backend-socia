@@ -106,7 +106,16 @@ const QueueFilters = {
   update: Type.Optional(Type.Boolean()),
   desk: Type.Optional(Type.String({ pattern: "^[A-Za-z]{2,10}$" })),
   needsCheck: Type.Optional(Type.Boolean()),
+  /**
+   * true: leave out the plain Breaking files (layout "breaking" without BIG in the file name). The desk shows BIG
+   * Breaking only (owner, 29 Nov 2026); everything else (Web Scraper, Samvadia) stays.
+   */
+  hidePlain: Type.Optional(Type.Boolean()),
 };
+
+/** The plain Breaking files left out (QueueFilters.hidePlain), on the joined stories row; NULL layout is not breaking */
+export const notPlainBreaking = (): SQL =>
+  sql`NOT (${stories.layout} IS NOT DISTINCT FROM 'breaking' AND (${stories.fileTags}->>'big') IS DISTINCT FROM 'true')`;
 
 /** `day` ("YYYY-MM-DD", an India calendar day, not in the future) as [start, end); anything else is a 400 bad_day */
 export function parseQueueDay(value: string | undefined, now = new Date()): { start: Date; end: Date } | null {
@@ -131,7 +140,7 @@ function postedInWindow(days: number): SQL {
 }
 
 /** WHERE parts for the filters, on the joined stories row */
-function filterWhere(q: { district?: string; big?: boolean; update?: boolean; desk?: string; needsCheck?: boolean }): (SQL | undefined)[] {
+function filterWhere(q: { district?: string; big?: boolean; update?: boolean; desk?: string; needsCheck?: boolean; hidePlain?: boolean }): (SQL | undefined)[] {
   // Compared as text: a hand-edited or malformed value never makes the cast fail the whole query
   const flag = (key: "big" | "update", on: boolean) => (on ? sql`(${stories.fileTags}->>${key}) = 'true'` : sql`(${stories.fileTags}->>${key}) IS DISTINCT FROM 'true'`);
   return [
@@ -145,6 +154,7 @@ function filterWhere(q: { district?: string; big?: boolean; update?: boolean; de
       : q.needsCheck
         ? sql`cardinality(array_remove(${stories.needsCheck}, ${NOT_A_CHECK})) > 0`
         : sql`cardinality(array_remove(${stories.needsCheck}, ${NOT_A_CHECK})) = 0`,
+    q.hidePlain ? notPlainBreaking() : undefined,
   ];
 }
 
@@ -414,8 +424,11 @@ export const deskRoutes: FastifyPluginAsyncTypebox<AppDeps> = async (app, { db, 
     return out;
   }
 
-  /** Numbers for the filter dropdowns over a whole view (no paging); the posted view counts today (IST) only */
-  app.get("/x/queue/facets", { schema: { querystring: Type.Object({ view: Type.Optional(ViewName) }) }, onSend: etagOnSend }, async (req) => {
+  /**
+   * Numbers for the filter dropdowns over a whole view (no paging); the posted view counts today (IST) only.
+   * `hidePlain` leaves out the plain Breaking files, as the queue's own filter (owner, 29 Nov 2026).
+   */
+  app.get("/x/queue/facets", { schema: { querystring: Type.Object({ view: Type.Optional(ViewName), hidePlain: QueueFilters.hidePlain }) }, onSend: etagOnSend }, async (req) => {
     const { user } = guard(req);
     const viewName = (req.query.view ?? "inbox") as QueueViewName;
     const scope = and(
@@ -423,6 +436,7 @@ export const deskRoutes: FastifyPluginAsyncTypebox<AppDeps> = async (app, { db, 
       eq(postDrafts.platform, "x"),
       inArray(postDrafts.status, [...QUEUE_VIEWS[viewName]]),
       viewName === "posted" ? postedInWindow(1) : undefined,
+      ...filterWhere({ hidePlain: req.query.hidePlain }),
     );
     const desk = sql<string | null>`${stories.fileTags}->>'desk'`;
     // The desk's headline numbers are for stories received today (IST); the full view stays in `total`
@@ -719,8 +733,12 @@ export const deskRoutes: FastifyPluginAsyncTypebox<AppDeps> = async (app, { db, 
 
   app.get("/caps", async (req) => ({ x: await capUsage(db, guard(req).user.orgId) }));
 
-  /** Tab badges and dashboard tiles: drafts per status and per queue view, posts today, the cap. */
-  app.get("/x/counts", { onSend: etagOnSend }, async (req) => {
+  /**
+   * Tab badges and dashboard tiles: drafts per status and per queue view, posts today, the cap. `hidePlain` leaves the
+   * plain Breaking files out of the draft counts (owner, 29 Nov 2026); publishedToday and the cap stay every post that
+   * went out on X today (the X volume).
+   */
+  app.get("/x/counts", { schema: { querystring: Type.Object({ hidePlain: QueueFilters.hidePlain }) }, onSend: etagOnSend }, async (req) => {
     const { user } = guard(req);
     const rows = await db
       .select({
@@ -728,7 +746,8 @@ export const deskRoutes: FastifyPluginAsyncTypebox<AppDeps> = async (app, { db, 
         n: count(),
       })
       .from(postDrafts)
-      .where(and(eq(postDrafts.orgId, user.orgId), eq(postDrafts.platform, "x")))
+      .innerJoin(stories, eq(stories.id, postDrafts.storyId))
+      .where(and(eq(postDrafts.orgId, user.orgId), eq(postDrafts.platform, "x"), req.query.hidePlain ? notPlainBreaking() : undefined))
       .groupBy(sql`1`);
     const byStatus = Object.fromEntries(DRAFT_STATUSES.map((s) => [s, 0])) as Record<string, number>;
     for (const r of rows) byStatus[r.status] = (byStatus[r.status] ?? 0) + Number(r.n);

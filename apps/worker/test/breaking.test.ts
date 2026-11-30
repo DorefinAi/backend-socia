@@ -869,6 +869,22 @@ describe("BreakingShareSource (no database)", () => {
     expect(drafts).toHaveLength(1);
   }, 60_000);
 
+  it("ingests a BIG SCROLL file as a BIG breaking story; a plain SCROLL file never (owner, 29 Nov 2026)", async () => {
+    const ingest = ingestFor();
+    expect(await settle(ingest)).toBe(0);
+    const big = "BTN_RJ_SCROLL_3_29NOV_MS_CONTROL_Tok5_big.txt";
+    await put("29_OCTOBER_2026", big, fixture(big));
+    await put("29_OCTOBER_2026", "BTN_RJ_SCROLL_7_29NOV_MS_CONTROL_Tok5.txt", fixture(big));
+    expect(await settle(ingest)).toBe(1);
+    const all = await h.db.select().from(stories);
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ layout: "breaking", status: "composed", headline: "निवाई में मुस्लिम मंसूरी तेली समाज की बैठक हुई" });
+    expect(all[0]!.fileTags).toMatchObject({ big: true, district: "Tonk" });
+    const drafts = await h.db.select().from(postDrafts);
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]!.bodyText).not.toMatch(/SCROLL|BTN_/i);
+  }, 60_000);
+
   it("skips what was there at first start, then ingests, parses and composes new files", async () => {
     await put("29_OCTOBER_2026", "BTN_RJ_BREAKING_2198_28OCT_mh_CONTROL_AJM3_big.txt", fixture("BTN_RJ_BREAKING_2198_28OCT_mh_CONTROL_AJM3_big.txt"), clock - 60_000);
     const ingest = ingestFor();

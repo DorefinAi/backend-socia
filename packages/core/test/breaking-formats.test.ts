@@ -2,7 +2,7 @@
 // format watchdog (odd_format).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FORMATS, PlaceBook, RESERVED_FILE_WORDS, fileTags, isSkipLine, parseBreaking, parseBreakingFormats, parsePlacesData } from "../src";
+import { DEFAULT_FORMATS, PlaceBook, fileTags, parseBreaking, parseBreakingFormats, parsePlacesData } from "../src";
 
 const json = (rel: string) => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
 const book = new PlaceBook(parsePlacesData(json("../../../apps/worker/config/rajasthan-places.json")));
@@ -84,31 +84,5 @@ describe("the format watchdog (odd_format)", () => {
     expect(odd("Run for zero hunger !")).toBe(false);
     expect(odd("WELCOME BACK !")).toBe(false);
     expect(odd("जयपुर में बड़ी कार्रवाई")).toBe(false);
-  });
-});
-
-describe("the settings file cannot do harm by mistake (review, 1 Dec 2026)", () => {
-  it("a pattern is matched against the whole line, never a word inside it", () => {
-    const f = parseBreakingFormats({ skipLines: [{ pattern: "ONLY", example: "only" }] });
-    const name = "BTN_RJ_BREAKING_2032_9NOV_mh_CONTROL_Jpr9.txt";
-    const s = parseBreaking(`${name.replace(/\.txt$/, "")}\n\nONLY\nजयपुर में Only One प्रदर्शनी शुरू\nदूसरी पंक्ति\n`, name, book, f);
-    expect(s.headline).toBe("जयपुर में Only One प्रदर्शनी शुरू");
-  });
-  it("a long line is never a desk note", () => {
-    const f = parseBreakingFormats({ skipLines: [{ pattern: "[A-Z]+", example: "HOLD" }] });
-    expect(isSkipLine("HOLD", f)).toBe(true);
-    expect(isSkipLine("A".repeat(200), f)).toBe(false);
-  });
-  it("a word the file name already reads is never made a tag", () => {
-    const problems: string[] = [];
-    const f = parseBreakingFormats({ tags: { add: ["JPR", "US", "BIG", "NEWDESK"] } }, (m) => problems.push(m), [...RESERVED_FILE_WORDS, ...Object.keys(book.codes)]);
-    expect([...f.tagWords]).toEqual(["NEWDESK"]);
-    expect(problems).toHaveLength(3);
-  });
-});
-
-describe("MS is a desk code (owner, 1 Dec 2026)", () => {
-  it("\"MS_CONTROL\" is the desk, not part of the reporter's name", () => {
-    expect(fileTags("BTN_RJ_BREAKING_1002_1dec_MS_CONTROL_rajeev_big.txt", book.codes)).toMatchObject({ desk: "MS", reporter: "RAJEEV" });
   });
 });

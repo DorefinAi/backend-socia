@@ -243,10 +243,8 @@ export const BREAKING_CUT = "...";
  *     composeBreaking, ending in #Jaipur), and line 1 never names its city twice — a headline that opens with line 1's town
  *     takes the tag in place of the word ("#Bundi #नैनवां में…"), one that opens with line 1's district moves the
  *     district tag to the tag line, as the desk writes both. One place decision (headingPlace) for line 1 and the card.
- * b10: a line 2 of fewer than LINE2_MIN_WORDS words takes more whole points (or list items) until it has LINE2_FILL_WORDS,
- *     within the post's room under 280 (owner, 1 Dec 2026: "परिसीमन के बाद..." went out with 9 words of line 2).
  */
-export const BREAKING_FORMAT = "b10";
+export const BREAKING_FORMAT = "b9";
 
 /**
  * The head office: offered (one click, never applied) to a story that names no place. The 23 Nov fallback that PUT
@@ -489,54 +487,6 @@ export function plainHeadline(line1: string): string {
 const LIST_MIN_ITEMS = 3;
 /** Where a list on one line breaks into items: a comma (not one between two digits, "1,50,000"), "،" or ";" */
 const LIST_BREAK = /\s*(?:[،;]|,(?!\d)|(?<!\d),)\s*/u;
-/** Owner, 1 Dec 2026: line 2 is filled only when it came out shorter than this many words... */
-export const LINE2_MIN_WORDS = 15;
-/** ...and then up to at least this many ("it should at least take 16–18 words") */
-export const LINE2_FILL_WORDS = 16;
-/** Words as a reader counts them: split on spaces and list commas ("नीमका थाना,डीग-भरतपुर" is three) */
-export const line2Words = (s: string): number => s.split(/[\s,،;]+/u).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-
-/**
- * A line 2 under LINE2_MIN_WORDS words (b10): the points from the top again, whole, a list point by its items, until the
- * line has LINE2_FILL_WORDS words, as long as it fits `room` with its dots. Never a cut inside a point or an item. The
- * line as it was when nothing longer fits.
- */
-export function fillLine2(points: string[], dots: string, room: number, line: string): string {
-  if (!line || line2Words(line) >= LINE2_MIN_WORDS) return line;
-  const parts = points.map(trimPoint).filter(Boolean);
-  const dotLen = xLen(dots);
-  let taken = "";
-  let done = false;
-  let usedAll = true;
-  outer: for (const [pi, p] of parts.entries()) {
-    const whole = taken ? `${taken}, ${p}` : p;
-    if (xLen(whole) + (pi === parts.length - 1 ? 0 : dotLen) <= room) {
-      taken = whole;
-      if (line2Words(taken) >= LINE2_FILL_WORDS) {
-        done = true;
-        usedAll = pi === parts.length - 1;
-        break;
-      }
-      continue;
-    }
-    // The point does not fit whole: a list point gives its items, whole, while they fit
-    const items = p.split(LIST_BREAK).filter(Boolean);
-    usedAll = false;
-    if (items.length >= LIST_MIN_ITEMS) {
-      for (const item of items) {
-        const next = taken ? `${taken}, ${item}` : item;
-        if (xLen(next) + dotLen > room) break outer;
-        taken = next;
-        if (line2Words(taken) >= LINE2_FILL_WORDS) break outer;
-      }
-    }
-    break;
-  }
-  if (!done && usedAll && taken) return line2Words(taken) > line2Words(line) ? taken : line;
-  const out = taken ? taken + dots : "";
-  return out && line2Words(out) > line2Words(line) && xLen(out) <= room ? out : line;
-}
-
 export function crispPoints(points: string[], dots: string, max = BREAKING_BODY_MAX, room = max): string {
   const parts = points.map(trimPoint).filter(Boolean);
   if (!parts.length || max <= 0) return "";
@@ -1127,11 +1077,7 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
     // Line 2 the desk's length whatever the headline (100–130), shorter only when the post's limit leaves less room,
     // and dropped under the floor (crispPoints)
     const avail = room - xLen(line1) - 2;
-    const dots = breakingDots(plainHeadline(line1));
-    // b10 (owner, 1 Dec 2026): a line 2 under 15 words takes more whole points, up to 16 words, inside the room X's 280
-    // leaves with every tag-line item on: a longer line 2 never pushes a handle off the post (P2)
-    const xAvail = Math.min(avail, xLimit - xLen(assemblePostText("x", hashtags, mentions)) + 1 - xLen(line1) - 2);
-    const crisp = cutHead ? "" : fillLine2(story.points, dots, xAvail, crispPoints(story.points, dots, Math.min(bodyMax, avail), avail));
+    const crisp = cutHead ? "" : crispPoints(story.points, breakingDots(plainHeadline(line1)), Math.min(bodyMax, avail), avail);
     // P8 (owner, 25 Nov 2026): a file of a headline and one short line keeps that line ("सतीश पूनिया ने की अमित शाह से मुलाकात" /
     // "भाजपा मुख्यालय में आज की मुलाकात"): the floor drops a CUT stub ("आमजन...."), never the whole of the points when they fit
     const whole = story.points.map(trimPoint).filter(Boolean).join(", ");

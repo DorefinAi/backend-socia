@@ -412,7 +412,7 @@ describe("composeBreaking", () => {
     expect(d.hashtagSuggestions).toContain("#RajasthanPolice");
     expect(text).not.toContain("#RajasthanPolice");
     expect(text).toContain("तलवारे और डंडे लेकर आए बदमाशों ने किया हमला, दादाबाड़ी");
-    expect(d.composeVersion).toBe("b10.0");
+    expect(d.composeVersion).toBe("b9.0");
   });
 
   it("adds the Hindi town tag and ends line 2 on a whole point, within the desk's 130, with 3 or 4 dots (27 Nov 2026)", () => {

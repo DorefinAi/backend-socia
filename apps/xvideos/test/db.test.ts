@@ -3,6 +3,9 @@
 // meet a real clip, and are removed before and after; a real Refresh request waiting in the table is put back.
 // Run with the X Videos worker stopped: a running watcher would mark the 1999 test month gone mid-test.
 
+import { promises as fsp } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { TypeBoxValidatorCompiler, type TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import { createDb, type Db } from "@socia/db";
 import { sql } from "drizzle-orm";
@@ -37,7 +40,9 @@ import {
 import type { XvHeadlineResult, XvScreenRead } from "../src/db/schema";
 import { xvWireClip } from "../src/api/view";
 import { runXvMigrations, XV_LIVE_DB } from "../src/db/migrate";
-import { xvToday } from "../src/share/rules";
+import { xvFingerprint, xvToday } from "../src/share/rules";
+import { XvRenameStep } from "../src/worker/rename";
+import { XvShareReader } from "../src/worker/share";
 
 // Only when asked for by its own two settings, never from the app's .env: it runs the migrations, and while it runs it
 // takes the org's waiting scan requests and puts them back (a crash in between would lose them). Use a test database:
@@ -291,6 +296,123 @@ describe.skipIf(!url || !orgId)("X Videos database (test copy)", () => {
   });
 
   // Step 6: the desk's drafts, holds and decisions, in the queries and through the routes
+  describe("renaming a posted video, on real files in a folder of this PC", () => {
+    const EDITOR = "11111111-1111-4111-8111-111111111111";
+    const quiet = { info: () => undefined, warn: () => undefined, error: () => undefined } as never;
+    let root: string;
+    const dayParts = [...MONTH, "20-01-1999", "Convert 1 pm"];
+    const folder = () => join(root, ...dayParts);
+    const apps: { close: () => Promise<unknown> }[] = [];
+
+    beforeAll(async () => {
+      root = await fsp.mkdtemp(join(tmpdir(), "xv-rename-"));
+      await fsp.mkdir(folder(), { recursive: true });
+    });
+    afterAll(async () => {
+      for (const a of apps) await a.close();
+      if (root) await fsp.rm(root, { recursive: true, force: true });
+    });
+
+    const api = async (renameFiles: boolean) => {
+      const app = Fastify().withTypeProvider<TypeBoxTypeProvider>();
+      app.setValidatorCompiler(TypeBoxValidatorCompiler);
+      await app.register(xvideosRoutes, {
+        db,
+        viewer: () => ({ orgId, userId: EDITOR, userName: "Asha" }),
+        httpError: (status, code, message) => Object.assign(new Error(message), { statusCode: status, code }),
+        shareRoot: root,
+        cacheDir: root,
+        renameFiles,
+      });
+      apps.push(app);
+      return app;
+    };
+
+    /** A video in the folder, on the desk and ready, as the watcher would have recorded it */
+    const onDesk = async (name: string, bytes: string) => {
+      await fsp.writeFile(join(folder(), name), bytes);
+      const info = await fsp.stat(join(folder(), name));
+      await xvRecordScan(db, orgId, [
+        { folder: dayParts, fileName: name, size: info.size, mtime: info.mtime, fingerprint: xvFingerprint(info.size, info.mtime), picked: false, done: false, title: name, day: "1999-01-20", heading: null },
+      ]);
+      // Only the sample in the 1999 folder: the test database also holds real videos, some under the same names
+      const found = (await db.execute<{ id: string }>(sql`select id from xvideos.clip where org_id = ${orgId} and folder[1] = '1999' and file_name = ${name}`)).rows[0]!;
+      await db.execute(sql`update xvideos.clip set status = 'new' where id = ${found.id}`);
+      await db.execute(sql`update xvideos.clip_job set status = 'done' where clip_id = ${found.id}`);
+      return found.id;
+    };
+    const job = async (id: string) =>
+      (await db.execute<{ status: string; error: string | null; in_s: number }>(sql`select status, error, extract(epoch from next_attempt_at - now())::int as in_s from xvideos.clip_job where clip_id = ${id} and step = 'rename'`)).rows[0];
+    const row = async (id: string) =>
+      (await db.execute<{ file_name: string; status: string; done: boolean }>(sql`select file_name, status, done from xvideos.clip where id = ${id}`)).rows[0]!;
+    const due = (id: string) => db.execute(sql`update xvideos.clip_job set next_attempt_at = now() - interval '1 second' where clip_id = ${id} and step = 'rename'`);
+    const posted = (app: Awaited<ReturnType<typeof api>>, id: string, title: string) =>
+      app.inject({ method: "POST", url: `/xvideos/clips/${id}/posted`, payload: { text: `${title} #FINVideo`, title } });
+
+    it("queues nothing and touches no file while renaming is off", async () => {
+      const id = await onDesk("off.mp4", "OFF-BYTES-1");
+      expect((await posted(await api(false), id, "बंद रहने पर कुछ नहीं बदलता")).statusCode).toBe(200);
+      expect(await job(id)).toBeUndefined();
+      expect(await fsp.readdir(folder())).toContain("off.mp4");
+    });
+
+    it("renames after the post and the download, keeps the contents, and serves the video under its new name", async () => {
+      const bytes = "VIDEO-BYTES-ORIGINAL-22";
+      const id = await onDesk("x...jaipur.mp4", bytes);
+      const app = await api(true);
+      const res = await posted(app, id, "जयपुर में आग | Jaipur News");
+      expect([res.statusCode, res.json().clip.status]).toEqual([200, "posted"]);
+      // Waiting, and the clip stays on the desk as it was
+      expect((await job(id))!.status).toBe("pending");
+      expect((await job(id))!.in_s).toBeGreaterThan(500);
+      expect((await row(id)).status).toBe("new");
+
+      const download = await app.inject({ method: "GET", url: `/xvideos/clips/${id}/video?download=1` });
+      expect(download.body).toBe(bytes);
+      expect(decodeURIComponent(String(download.headers["content-disposition"]))).toContain("x...jaipur.mp4");
+      await expect.poll(async () => (await job(id))!.in_s).toBeLessThanOrEqual(15);
+      expect(await fsp.readdir(folder())).toContain("x...jaipur.mp4");
+
+      await due(id);
+      expect(await new XvRenameStep(db, new XvShareReader(root), quiet).tick()).toBe(true);
+      const name = "X_Done_जयपुर में आग  Jaipur News.mp4";
+      expect(await fsp.readdir(folder())).toContain(name);
+      expect(await fsp.readdir(folder())).not.toContain("x...jaipur.mp4");
+      expect(await fsp.readFile(join(folder(), name), "utf8")).toBe(bytes);
+      expect(await row(id)).toEqual({ file_name: name, status: "new", done: true });
+      expect((await job(id))!.status).toBe("done");
+      const again = await app.inject({ method: "GET", url: `/xvideos/clips/${id}/video?download=1` });
+      expect(again.body).toBe(bytes);
+      expect((await app.inject({ method: "GET", url: `/xvideos/clips/${id}` })).json().clip.status).toBe("posted");
+    });
+
+    it("tries again later when the rename is refused, with the post standing and the file as it was", async () => {
+      const id = await onDesk("busy.mp4", "BUSY-BYTES-333333333");
+      await posted(await api(true), id, "खुली हुई फाइल बाद में बदलेगी");
+      await due(id);
+      const refused = () => Promise.reject(Object.assign(new Error("busy"), { code: "EBUSY" }));
+      await new XvRenameStep(db, new XvShareReader(root), quiet, refused).tick();
+      expect(await job(id)).toMatchObject({ status: "pending", error: "rename: EBUSY" });
+      expect((await job(id))!.in_s).toBeGreaterThan(30);
+      expect(await row(id)).toEqual({ file_name: "busy.mp4", status: "new", done: false });
+      expect((await db.execute(sql`select 1 from xvideos.clip_post where clip_id = ${id} and action = 'posted' and undone_at is null`)).rows).toHaveLength(1);
+      // The next try goes through
+      await due(id);
+      await new XvRenameStep(db, new XvShareReader(root), quiet).tick();
+      expect((await row(id)).file_name).toBe("X_Done_खुली हुई फाइल बाद में बदलेगी.mp4");
+    });
+
+    it("leaves another file that took the old name alone", async () => {
+      const id = await onDesk("swap.mp4", "FIRST-VIDEO-44444444444");
+      await posted(await api(true), id, "यह नाम अब किसी और फाइल का है");
+      await fsp.writeFile(join(folder(), "swap.mp4"), "A DIFFERENT VIDEO, LONGER THAN THE FIRST");
+      await due(id);
+      await new XvRenameStep(db, new XvShareReader(root), quiet).tick();
+      expect(await fsp.readFile(join(folder(), "swap.mp4"), "utf8")).toBe("A DIFFERENT VIDEO, LONGER THAN THE FIRST");
+      expect((await job(id))!.status).toBe("pending");
+    });
+  });
+
   describe("step 6: drafts, holds, posted, undo, reject, restore", () => {
     const D6 = "1999-01-06";
     const OTHER_ORG = "00000000-0000-4000-8000-0000000000ff";

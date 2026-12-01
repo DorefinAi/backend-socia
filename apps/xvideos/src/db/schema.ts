@@ -15,9 +15,10 @@ export type XvClipStatus = (typeof XV_CLIP_STATUSES)[number];
 
 /**
  * The steps of a clip, in order: probe always; read (speech, cuts, stills) only with XVIDEOS_SPEECH=on; headline (the
- * screen read and the model's headline, README §4.2) only when the file's name holds no heading
+ * screen read and the model's headline, README §4.2) only when the file's name holds no heading; rename after a post,
+ * only with XVIDEOS_RENAME=on
  */
-export const XV_STEPS = ["probe", "read", "headline"] as const;
+export const XV_STEPS = ["probe", "read", "headline", "rename"] as const;
 export type XvStep = (typeof XV_STEPS)[number];
 
 export const XV_JOB_STATUSES = ["pending", "running", "done", "failed"] as const;

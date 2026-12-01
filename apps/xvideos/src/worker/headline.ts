@@ -39,6 +39,7 @@ import { XvModelDown, xvHeadlinePrompt, xvHeadlineProblem, xvParseModelAnswer, t
 import { xvPromptInput } from "../headline/numbers";
 import { xvHeadlineChecks, xvWriteByHand } from "../headline/checks";
 import { XV_KEEP_DAYS, xvToday } from "../share/rules";
+import { xvNeedsReading } from "./steps";
 import { XvMediaDown, type XvMediaClient } from "./read";
 import type { XvProgrammeStore } from "./programmes";
 import type { XvShareReader } from "./share";
@@ -99,10 +100,10 @@ export class XvHeadlineStep {
     const job = await xvClaimJob(this.db, "headline", LEASE_S);
     if (!job) return false;
     const clip = job.clip;
-    if (clip.heading) {
-      // The desk renamed the file with its heading while it waited
+    if (!xvNeedsReading(clip)) {
+      // The desk renamed the file with its heading (or a long English name) while it waited
       await xvFinishJob(this.db, job, null);
-      this.log.info({ clip: job.clipId, file: clip.fileName }, "x videos headline skipped: the file's name holds one now");
+      this.log.info({ clip: job.clipId, file: clip.fileName }, "x videos headline skipped: the file's name needs none now");
       return true;
     }
     const path = this.share.pathOf(clip.folder, clip.fileName);

@@ -10,7 +10,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { Type, type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import type { Db } from "@socia/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { xvDecide, xvGetClip, xvListClips, xvListDays, xvRequestScan, xvSaveDraft, xvSetHold, xvUndoDecision, type XvActor, type XvDayCount, type XvListedClip } from "../db/clips";
+import { xvDecide, xvDownloadFinished, xvDownloadStarted, xvGetClip, xvListClips, xvListDays, xvRequestScan, xvSaveDraft, xvSetHold, xvUndoDecision, type XvActor, type XvDayCount, type XvListedClip } from "../db/clips";
 import { xvLearnedDir } from "../worker/learn";
 import { XV_CLIP_STATUSES, type XvClipStatus } from "../db/schema";
 import { xvDayDate, xvToday } from "../share/rules";
@@ -47,6 +47,8 @@ export interface XvRouteOptions {
   httpError: (status: number, code: string, message: string) => Error;
   /** The video share (read only) and the local cache; default XVIDEOS_SHARE / XVIDEOS_CACHE */
   shareRoot?: string;
+  /** Rename posted videos on the share (default: XVIDEOS_RENAME=on) */
+  renameFiles?: boolean;
   cacheDir?: string;
   /** The composer of step 5; default: the directory in apps/xvideos/directory and apps/worker/config */
   composer?: XvComposer;
@@ -166,6 +168,8 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
   const shareRoot = opts.shareRoot ?? process.env.XVIDEOS_SHARE ?? "";
   const cacheDir = opts.cacheDir ?? process.env.XVIDEOS_CACHE ?? "";
   if (!shareRoot || !cacheDir) throw new Error("X Videos routes need XVIDEOS_SHARE and XVIDEOS_CACHE");
+  // Renaming posted videos on the share is off unless asked for (the worker's rename role does it)
+  const renameFiles = opts.renameFiles ?? process.env.XVIDEOS_RENAME === "on";
 
   // Step 5: the post around each headline, from the directory (reloaded when its files change, cached per clip state):
   // the one learn builds from the desk's posts (<XVIDEOS_CACHE>/directory) once it exists, else the committed one.
@@ -319,7 +323,7 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
       if (no) throw no;
       if (found.clip.status === "gone") throw httpError(409, "conflict", "The file has left the share; it can no longer be posted.");
       const b = req.body;
-      if (!(await xvDecide(db, user.orgId, req.params.id, { action: "posted", text: b.text, title: b.title ?? null, hashtags: b.hashtags ?? [], mentions: b.mentions ?? [] }, by))) {
+      if (!(await xvDecide(db, user.orgId, req.params.id, { action: "posted", text: b.text, title: b.title ?? null, hashtags: b.hashtags ?? [], mentions: b.mentions ?? [] }, by, { rename: renameFiles }))) {
         throw await lost(user.orgId, req.params.id);
       }
       return fresh(user, req.params.id);
@@ -362,7 +366,16 @@ export const xvideosRoutes: FastifyPluginAsyncTypebox<XvRouteOptions> = async (a
     const found = await xvGetClip(db, user.orgId, req.params.id);
     if (!found) throw httpError(404, "not_found", "No such clip.");
     const path = inside(shareRoot, ...found.clip.folder, found.clip.fileName);
-    if (req.query.download === "1") reply.header("content-disposition", xvAttachment(found.clip.fileName));
+    if (req.query.download === "1") {
+      reply.header("content-disposition", xvAttachment(found.clip.fileName));
+      // The whole file: a posted video's rename waits until it has been sent
+      if (renameFiles && !req.headers.range) {
+        await xvDownloadStarted(db, req.params.id);
+        reply.raw.once("finish", () => {
+          xvDownloadFinished(db, req.params.id).catch((err: unknown) => req.log.error({ err }, "x videos: the finished download was not noted"));
+        });
+      }
+    }
     return sendFile(reply, httpError, path, VIDEO_TYPES[extname(path ?? "").toLowerCase()] ?? "application/octet-stream", req.headers.range, true);
   });
 

@@ -3,11 +3,17 @@
 // the caller never takes clips off the desk on a partial scan.
 
 import { promises as fsp } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { xvDayDate, xvIsVideo, xvMatchFolder, type XvMonth } from "../share/rules";
+import { xvCanCheckWhole, xvMp4Whole } from "../share/whole";
 
 /** A share call slower than this counts as the share being down */
 export const XV_SHARE_TIMEOUT_MS = 20_000;
+/**
+ * File checks that may hang at once. Each holds one of Node's file threads until the share answers (if it ever does);
+ * past this the share is treated as down, before nothing is left for the other reads
+ */
+const MAX_STUCK_CHECKS = 4;
 /**
  * Folders under a day folder are walked this deep. The desk's own folders follow no pattern ("Convert 3 pm to\New
  * folder\…"); the limit only stops a folder loop.
@@ -19,11 +25,25 @@ const STAT_CONCURRENCY = 8;
 export interface XvShareFs {
   readdir: (path: string) => Promise<{ name: string; isDirectory(): boolean; isFile(): boolean }[]>;
   stat: (path: string) => Promise<{ size: number; mtime: Date }>;
+  /** Whether the MP4 at `path`, `size` bytes long, has all its boxes (xvMp4Whole) */
+  isWhole: (path: string, size: number) => Promise<boolean>;
 }
 
 const realFs: XvShareFs = {
   readdir: (path) => fsp.readdir(path, { withFileTypes: true }),
   stat: (path) => fsp.stat(path),
+  async isWhole(path, size) {
+    const file = await fsp.open(path, "r");
+    try {
+      return await xvMp4Whole(size, async (at, length) => {
+        const buffer = Buffer.alloc(length);
+        const { bytesRead } = await file.read(buffer, 0, length, at);
+        return buffer.subarray(0, bytesRead);
+      });
+    } finally {
+      await file.close();
+    }
+  },
 };
 
 export interface XvFoundFile {
@@ -38,6 +58,8 @@ export interface XvDayListing {
   files: XvFoundFile[];
   /** Every folder under the day was listed and every file stated: safe to mark the missing ones gone */
   complete: boolean;
+  /** Full paths of the folders that could not be listed and the files that could not be stated this time */
+  unread: string[];
 }
 
 export interface XvMonthListing {
@@ -66,6 +88,9 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 export class XvShareReader {
+  /** Files whose check timed out and has still not come back */
+  private readonly stuck = new Set<string>();
+
   constructor(
     readonly root: string,
     private readonly fs: XvShareFs = realFs,
@@ -91,7 +116,7 @@ export class XvShareReader {
       const days = (await this.readdir([year, name]))
         .filter((e) => e.isDirectory())
         .flatMap((e) => {
-          const day = xvDayDate(e.name);
+          const day = xvDayDate(e.name, month);
           return day ? [{ folder: [year, name, e.name] as [string, string, string], name: e.name, day }] : [];
         })
         .sort((a, b) => b.day.localeCompare(a.day));
@@ -108,7 +133,7 @@ export class XvShareReader {
    */
   async listDay(dayFolder: readonly string[]): Promise<XvDayListing> {
     const found: { folder: string[]; name: string }[] = [];
-    let complete = true;
+    const unread: string[] = [];
     const walk = async (parts: string[], depth: number): Promise<void> => {
       let entries;
       try {
@@ -119,7 +144,7 @@ export class XvShareReader {
           throw new XvShareUnreachable(codeOf(err));
         }
         // A folder inside the day that cannot be read, or was renamed mid-scan: nothing may be marked gone this time
-        complete = false;
+        unread.push(join(this.root, ...parts));
         return;
       }
       for (const e of entries) {
@@ -138,10 +163,38 @@ export class XvShareReader {
         // A file listed but gone by its stat was most likely renamed (x → x…done) between the two calls: incomplete, so
         // the clip is not taken off the desk while the new name settles
         if (s.status === "fulfilled") files.push({ folder: f.folder, fileName: f.name, size: s.value.size, mtime: s.value.mtime });
-        else complete = false;
+        else unread.push(this.pathOf(f.folder, f.name));
       });
     }
-    return { files, complete };
+    return { files, complete: !unread.length, unread };
+  }
+
+  /**
+   * Whether the file at `path` has finished arriving, as far as it can be told: false while an MP4 is missing a part, or
+   * cannot be opened (still held by whatever writes it); true for a type that cannot be checked. A check that hangs on
+   * one file is false too, and is not started again until it comes back, so the other videos carry on. Throws
+   * XvShareUnreachable when its folder cannot be listed either (the share hangs, so a scan does not wait it out file by
+   * file), or when too many checks are hanging.
+   */
+  async isWhole(path: string, size: number): Promise<boolean> {
+    if (!xvCanCheckWhole(path)) return true;
+    if (this.stuck.has(path)) return false;
+    if (this.stuck.size >= MAX_STUCK_CHECKS) throw new XvShareUnreachable("ETIMEDOUT");
+    const check = this.fs.isWhole(path, size);
+    try {
+      return await withTimeout(check, this.timeoutMs);
+    } catch (err) {
+      if (codeOf(err) !== "ETIMEDOUT") return false;
+      this.stuck.add(path);
+      const done = () => void this.stuck.delete(path);
+      check.then(done, done);
+      try {
+        await withTimeout(this.fs.readdir(dirname(path)), this.timeoutMs);
+      } catch (listError) {
+        throw new XvShareUnreachable(codeOf(listError));
+      }
+      return false;
+    }
   }
 
   /** The file's full path on the share */

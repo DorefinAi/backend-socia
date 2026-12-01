@@ -1,5 +1,6 @@
+import { xvOneCopyEach } from "../src/db/clips";
 import { describe, expect, it } from "vitest";
-import { xvDayDate, xvDayFolders, xvFingerprint, xvHeading, xvIsVideo, xvMarks, xvMatchFolder, xvMonthOf, xvScanMonths, xvToday } from "../src/share/rules";
+import { xvDayDate, xvDayFolders, xvFingerprint, xvHeading, xvIsVideo, xvMarks, xvMatchFolder, xvMonthNames, xvMonthOf, xvScanMonths, xvToday } from "../src/share/rules";
 
 describe("xvMarks: names as the desk writes them on the share", () => {
   const cases: [string, boolean, boolean, string][] = [
@@ -39,9 +40,10 @@ describe("xvHeading: the posted title when the name is one", () => {
     ["X......GEHLOT...done.mp4", null],
     ["x...done....JAIPUR POLICE.mp4", null],
     ["X...JDR Hadsa.mp4", null],
-    ["murti meena Bite.mp4", null],
+    // Over 15 characters, so the name is the caption as it is, Hindi or not (owner, 1 Dec 2026)
+    ["murti meena Bite.mp4", "murti meena Bite"],
     ["------------chomu.mp4", null],
-    ["1oSqE_Rs5J0e_NKA.mp4", null],
+    ["1oSqE_Rs5J0e_NKA.mp4", "1oSqE_Rs5J0e_NKA"],
     // Hindi but too short: a name, not a headline
     ["x...अशोक गहलोत.mp4", null],
   ];
@@ -57,9 +59,9 @@ describe("xvHeading: the posted title when the name is one", () => {
     expect(xvHeading(`${words}   Kota News.mp4`)).toBe(`${words} | Kota News`);
   });
 
-  it("keeps a done mark at the end out of the heading, and needs Hindi", () => {
+  it("keeps a done mark at the end out of the heading; a long English name is one too", () => {
     expect(xvHeading("X......पंचायत चुनाव में भाजपा और कांग्रेस के बीच मुकाबला  Kota News...done.mp4")).toBe("पंचायत चुनाव में भाजपा और कांग्रेस के बीच मुकाबला | Kota News");
-    expect(xvHeading("Road accident on the Jaipur Delhi highway today.mp4")).toBeNull();
+    expect(xvHeading("Road accident on the Jaipur Delhi highway today.mp4")).toBe("Road accident on the Jaipur Delhi highway today");
   });
 });
 
@@ -86,9 +88,21 @@ describe("share folders", () => {
   });
   it("reads a day folder's date, and nothing else", () => {
     expect(xvDayDate("27-11-2026")).toBe("2026-11-27");
+    // A day named by its month ("01 December") takes the year from the month folder it sits in, and must be its month
+    const dec = { year: "2026", month: "December" };
+    expect(["01 December", " 1 DECEMBER ", "01 December 2026", "01-12-2026"].map((n) => xvDayDate(n, dec))).toEqual(Array(4).fill("2026-12-01"));
+    expect(xvDayDate("01 October", { year: "2026", month: "October 2026" })).toBe("2026-10-01");
+    expect(["01 October", "01 December 2025", "32 December", "01 Dec", "December", "01 December old"].map((n) => xvDayDate(n, dec))).toEqual(Array(6).fill(null));
+    // Without a month folder to take the year from, only a full date is a day
+    expect(xvDayDate("01 December")).toBeNull();
+    // The share names a month with its year ("NOVEMBER 2026") or without ("December"): both are looked for
+    expect(xvMonthNames({ year: "2026", month: "DECEMBER 2026" })).toEqual([
+      { year: "2026", month: "DECEMBER 2026" },
+      { year: "2026", month: "DECEMBER" },
+    ]);
     expect(xvDayDate(" 7-11-2026 ")).toBe("2026-11-07");
     expect(xvDayDate("27.11.2026")).toBe("2026-11-27");
-    expect(["31-02-2026", "Convert 3 pm", "2026-11-27", "27-11-26"].map(xvDayDate)).toEqual([null, null, null, null]);
+    expect(["31-02-2026", "Convert 3 pm", "2026-11-27", "27-11-26"].map((n) => xvDayDate(n))).toEqual([null, null, null, null]);
   });
   it("matches the month folder without case", () => {
     expect(xvMatchFolder(["August 2026", "NOVEMBER 2026", "logo2"], "AUGUST 2026")).toBe("August 2026");
@@ -100,5 +114,20 @@ describe("share folders", () => {
   });
   it("fingerprints by size and time", () => {
     expect(xvFingerprint(123, new Date(5000))).toBe("123:5000");
+  });
+});
+
+describe("copies of one video in a day", () => {
+  const copy = (fileName: string, picked: boolean, done: boolean, day = "2026-12-01") => ({
+    folder: ["2026", "December", "01 December"], fileName, size: 1, mtime: new Date(1), fingerprint: "1:1", picked, done, title: "", day, heading: null,
+  });
+  const winner = (...files: ReturnType<typeof copy>[]) => xvOneCopyEach(files).map((f) => f.fileName);
+
+  it("is one clip: done wins, then picked, else the one listed first; another day keeps its own", () => {
+    expect(winner(copy("done", true, true), copy("picked", true, false), copy("plain", false, false))).toEqual(["done"]);
+    expect(winner(copy("plain", false, false), copy("tail done", false, true), copy("picked", true, false))).toEqual(["tail done"]);
+    expect(winner(copy("plain", false, false), copy("picked", true, false))).toEqual(["picked"]);
+    expect(winner(copy("first", true, false), copy("second", true, false))).toEqual(["first"]);
+    expect(winner(copy("a", false, false), copy("b", false, false, "2026-12-02"))).toEqual(["a", "b"]);
   });
 });

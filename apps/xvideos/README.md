@@ -73,6 +73,7 @@ or unsupported name, title, day or event. The desk's headline is a suggestion; a
 ```
  share (read only)
   \\10.1.1.20\fin_data\EXPORT FOR YOUTUBE\<year>\<MONTH year>\<dd-mm-yyyy>\<any inner folders>\<file>.mp4
+  also  ...\<year>\<Month>\<dd Month>\...          (e.g. 2026\December\01 December, any letter case)
         │
         ▼
  1 watch ──► 2 probe ──► 3 title from the file name ──┬── heading found ─────────────┐
@@ -315,6 +316,29 @@ database.
 
 - The desk shows **every video in the day folder**, at any depth; the `x` mark is shown, not used as a filter (27 Nov 2026).
 - A file not on the share is gone: not shown, not archived. A video in two day folders shows in both (27 Nov 2026).
+- Folder names (1 Dec 2026): a month folder with or without its year; a day folder as a full date, or named by its
+  month (`01 December`), which is read only inside that month. Both month names are looked for. Two-digit years
+  (`28-11-26`) and short month names (`01 Dec`) are not read.
+- A video is taken only once whole (1 Dec 2026, after a paused copy showed up in parts): an unchanged size and time for
+  10 s and, for MP4 / MOV / M4V, every box present up to the end of the file, with the index (`moov`). One that fails
+  stays off the desk and is named in the log after 10 minutes. One file whose check hangs is skipped while its folder
+  still lists (the share counts as down when it does not, or when 4 checks hang at once). `.mpg` and `.mkv` cannot be checked: 2 minutes without a
+  change instead, which a longer pause would still get past. Also not caught: a copy that reserves its full size first
+  with the index at the front.
+- What a name means (1 Dec 2026). More than 15 characters, Hindi or English (or 5+ words with 8+ Devanagari letters):
+  the name is the caption, unchanged (no label added, `|` for a double space); nothing is read from the video. Anything
+  shorter: read and written by the model as before.
+  `done` written without the x first ("Done---…", "xx...done…") counts as done. The desk's notes before a title, set
+  apart by dots or dashes, leave the caption and show as two words: htwa / hata diya "Marked removed", galat "Marked
+  wrong", nahi lagani "Don't post", pahle lga chuke / lgai hui "Already used". They warn; they do not block.
+- Renaming (1 Dec 2026), only with `XVIDEOS_RENAME=on` (off by default; the one write to the share): after Copy & Mark
+  Posted the video alone becomes `X_Done_<line 1 of the caption>`, 15 s after its download has been sent, or after 10
+  minutes if none is asked for. `|` is written as two spaces, the characters Windows bans as one space, and the name is
+  cut at a word to keep the whole path under 260. A taken name gets " (2)"; no file is ever written over; files beside
+  the video are left. A rename that fails is tried again (every minute, later every 5, for 4 days); the post stands.
+  The desk offers no Undo after a post.
+- Copies of one video (same size and modified time) in one day, also across its two month folders, are one clip: a copy
+  marked done wins, then one marked x.
 - Today walked every 30 s, the month every 10 min, plus a Refresh button: fewer share reads, so fewer chances of a hang
   (27 Nov 2026). A share that stops answering stops the walk at once and is logged as down.
 - Share root: `\\10.1.1.20\fin_data\EXPORT FOR YOUTUBE`.

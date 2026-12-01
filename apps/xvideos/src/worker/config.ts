@@ -1,6 +1,6 @@
 // X Videos worker settings (apps/xvideos/.env). Its own process: nothing here is read by the X post desk's worker.
 
-export const XV_ROLES = ["watch", "probe", "read", "headline", "learn"] as const;
+export const XV_ROLES = ["watch", "probe", "read", "headline", "rename", "learn"] as const;
 export type XvRole = (typeof XV_ROLES)[number];
 
 export interface XvWorkerConfig {
@@ -14,12 +14,17 @@ export interface XvWorkerConfig {
    * read (the headline role: the media service and Ollama)
    */
   headline: boolean;
+  /**
+   * XVIDEOS_RENAME=on: after Copy & Mark Posted the video's file on the share is renamed X_Done_<caption> (the rename
+   * role; the API reads the same setting to queue it). Off by default: otherwise the share is only read.
+   */
+  rename: boolean;
   databaseUrl: string;
   /** XVIDEOS_LIVE_DB=yes: may run on the live database "socia" (only once X Videos is moved over) */
   allowLiveDb: boolean;
   orgId: string;
   roles: XvRole[];
-  /** The video share root, read only: \\10.1.1.20\fin_data\EXPORT FOR YOUTUBE */
+  /** The video share root, only read unless `rename` is on: \\10.1.1.20\fin_data\EXPORT FOR YOUTUBE */
   shareRoot: string;
   /** Local folder for posters, frames and evidence files (never the share) */
   cacheDir: string;
@@ -56,18 +61,21 @@ function num(name: string, fallback: number, min: number): number {
 export function loadXvConfig(): XvWorkerConfig {
   const speech = process.env.XVIDEOS_SPEECH === "on";
   const headline = (process.env.XVIDEOS_HEADLINE ?? "on") !== "off";
-  const fallback = ["watch", "probe", ...(speech ? ["read"] : []), ...(headline ? ["headline"] : []), "learn"].join(",");
+  const rename = process.env.XVIDEOS_RENAME === "on";
+  const fallback = ["watch", "probe", ...(speech ? ["read"] : []), ...(headline ? ["headline"] : []), ...(rename ? ["rename"] : []), "learn"].join(",");
   const roles = (process.env.XVIDEOS_ROLES ?? fallback).split(",").map((r) => r.trim()).filter(Boolean);
   const bad = roles.filter((r) => !XV_ROLES.includes(r as XvRole));
   if (bad.length || !roles.length) throw new Error(`XVIDEOS_ROLES must list some of: ${XV_ROLES.join(", ")} (got "${roles.join(",")}")`);
   if (roles.includes("read") && !speech) throw new Error("The read role (speech) needs XVIDEOS_SPEECH=on");
   if (roles.includes("headline") && !headline) throw new Error("The headline role needs XVIDEOS_HEADLINE on (it is off)");
+  if (roles.includes("rename") && !rename) throw new Error("The rename role writes to the share: it needs XVIDEOS_RENAME=on");
   const databaseUrl = need("DATABASE_URL");
   return {
     // The database's real name is checked on the server at start (main.ts), not read from the URL
     allowLiveDb: process.env.XVIDEOS_LIVE_DB === "yes",
     speech,
     headline,
+    rename,
     databaseUrl,
     orgId: need("ORG_ID"),
     roles: roles as XvRole[],

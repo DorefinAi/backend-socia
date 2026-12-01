@@ -4,6 +4,7 @@
 // read (step 4). Place, channel label, tags and mentions are composed around it from the directory (step 5,
 // src/compose): on = in the post as drafted, off = offered.
 
+import { xvNote } from "../share/rules";
 import type { XvComposeInput, XvComposed } from "../compose/compose";
 import { XV_HOLD_SECONDS, type XvListedClip } from "../db/clips";
 import type { XvClipRow, XvDeskDraft, XvEvidence, XvHeadlineResult } from "../db/schema";
@@ -35,6 +36,8 @@ export interface XvWireClip {
    * and screen text); null: nothing yet (the screen read is still to come, or found nothing)
    */
   headlineSource: "file_name" | "screen" | null;
+  /** Two English words for the desk's note in the file name ("Marked wrong"), when it has one */
+  fileNote?: string;
   /** Why the screen read offers no headline ("... write it by hand"); absent otherwise */
   headlineNote?: string;
   /** What the editor is asked to check in a headline from the screen read (src/headline/checks.ts) */
@@ -157,6 +160,8 @@ export function xvWireClip(row: Pick<XvListedClip, "clip" | "screenHeadline"> & 
     done: clip.done,
     headlineSource: clip.heading ? "file_name" : screenHeadline ? "screen" : null,
     ...headlineAdvice(clip.heading, screenHeadline, row.screenResult ?? null),
+    // The desk's own note in the file name ("Marked wrong"): shown as a warning
+    fileNote: xvNote(clip.fileName) ?? undefined,
     gone: clip.status === "gone",
     receivedAt: clip.mtime.toISOString(),
     duration: clip.durationS ?? 0,

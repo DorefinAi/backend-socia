@@ -256,6 +256,15 @@ function findPlace(text: string, dir: XvDirectory): { district: string | null; o
   return { district: null, outside: dir.otherStates.test(text) };
 }
 
+/** The heading's own ending: "… | Jaipur News", or "… | Jodhpur | Rajasthan News"; "" when it has none */
+function ownLabel(headline: string, dir: XvDirectory): string {
+  const parts = headline.split(SUFFIX).slice(1).map((p) => p.trim()).filter(Boolean);
+  const last = parts.at(-1) ?? "";
+  const city = parts.at(-2);
+  const twoPart = /^Rajasthan News$/i.test(last) && !!city && city.split(/\s+/).length <= 2 && dir.places.some((p) => p.terms.test(plain(city)));
+  return twoPart ? `${city} | ${last}` : last;
+}
+
 export function xvCompose(input: XvComposeInput, dir: XvDirectory): XvComposed {
   const text = plain(input.headline);
   let { district, outside } = findPlace(text, dir);
@@ -268,8 +277,9 @@ export function xvCompose(input: XvComposeInput, dir: XvDirectory): XvComposed {
   }
   const region = outside && !district ? "india" : "rajasthan";
 
-  // The file name's own ending wins; else the district, the state outside Rajasthan, or Rajasthan
-  const own = input.headline.split(SUFFIX).slice(1).join(" | ").trim();
+  // The file name's own ending wins; else the district, the state outside Rajasthan, or Rajasthan. The ending is the
+  // last part (with the city before "Rajasthan News"), never the parts of the heading before it
+  const own = ownLabel(input.headline, dir);
   const outsideState = modelState && modelState.toLowerCase() !== "rajasthan" ? modelState : "India";
   const channelLabel = /News$/i.test(own) ? own : region === "india" ? `${outsideState} News` : district ? `${district} News` : "Rajasthan News";
 

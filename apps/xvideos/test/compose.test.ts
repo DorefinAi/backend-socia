@@ -107,6 +107,10 @@ describe("the composer", () => {
   it("no place: Rajasthan News; the file name's own ending is kept", () => {
     expect(compose("प्रदेश में नए नियम लागू", { day: null }).channelLabel).toBe("Rajasthan News");
     expect(compose("नई भर्ती का ऐलान | Jodhpur | Rajasthan News").channelLabel).toBe("Jodhpur | Rajasthan News");
+    // Only the ending is the label, never a part of the heading before it (names of 1 Dec 2026)
+    expect(compose("ACB Trap खैरवाड़ा डिस्कॉम का | UDC ट्रैप | Rajsamand News").channelLabel).toBe("Rajsamand News");
+    expect(compose("पेयजल परियोजनाओं में देरी बर्दाश्त नहीं | के सख्त निर्देश | Jaipur News").channelLabel).toBe("Jaipur News");
+    expect(compose("नई भर्ती का ऐलान | बड़ी खबर | Rajasthan News").channelLabel).toBe("Rajasthan News");
   });
 
   it("a reporter's handle only from the file's own name, even when another list has the handle", () => {

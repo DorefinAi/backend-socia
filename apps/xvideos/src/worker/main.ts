@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { readdirSync } from "node:fs";
 import { xvNextSteps } from "./steps";
 import { XvProbeStep } from "./probe";
+import { XvRenameStep } from "./rename";
 import { XvProgrammeStore } from "./programmes";
 import { XvMediaClient, XvReadStep } from "./read";
 import { XvShareReader } from "./share";
@@ -72,6 +73,10 @@ if (config.roles.includes("headline")) {
   const headline = new XvHeadlineStep(db, config.orgId, share, media, new XvModelClient(config.ollamaUrl, config.headlineModel), headlineLog, undefined, programmes, () => places.directory());
   loops.start({ name: "xv-headline", tick: () => headline.tick(), idleMs: 3000, log });
 }
+if (config.roles.includes("rename")) {
+  const rename = new XvRenameStep(db, share, log.child({ role: "rename" }));
+  loops.start({ name: "xv-rename", tick: () => rename.tick(), idleMs: 5000, log });
+}
 if (config.roles.includes("learn")) {
   const dir = (p: string) => fileURLToPath(new URL(`../../directory/${p}`, import.meta.url));
   // The breaking desk's directory files build.py reads keywords from: a change there rebuilds the learned directory too
@@ -85,7 +90,7 @@ if (config.roles.includes("learn")) {
   );
   loops.start({ name: "xv-learn", tick: () => learn.tick(), idleMs: 60_000, log });
 }
-log.info({ roles: config.roles, speech: config.speech, headline: config.headline, db: dbName }, "x videos worker started");
+log.info({ roles: config.roles, speech: config.speech, headline: config.headline, renameOnShare: config.rename, db: dbName }, "x videos worker started");
 
 let stopping = false;
 const stop = async (signal: string) => {

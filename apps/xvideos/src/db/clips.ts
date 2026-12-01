@@ -34,7 +34,7 @@ export const XV_MAX_ATTEMPTS = 3;
  * that step adds (the headline: the editor writes one). Any other step failing fails the clip. An optional step must be
  * a clip's last (nothing is queued after it when it fails).
  */
-export const XV_OPTIONAL_STEPS: readonly XvStep[] = ["headline"];
+export const XV_OPTIONAL_STEPS: readonly XvStep[] = ["headline", "rename"];
 const optional = (step: XvStep) => XV_OPTIONAL_STEPS.includes(step);
 /** The optional steps as an SQL list of bound values; ('') when there are none, so `in` stays valid */
 const OPTIONAL_SQL = sql`(${sql.join((XV_OPTIONAL_STEPS.length ? XV_OPTIONAL_STEPS : [""]).map((x) => sql`${x}`), sql`, `)})`;
@@ -70,20 +70,31 @@ export interface XvSeenFile {
   heading: string | null;
 }
 
+/** Which of two copies of one video says more about it: marked done first, then picked for X */
+export const xvCopyRank = (f: { picked: boolean; done: boolean }): number => (f.done ? 2 : 0) + (f.picked ? 1 : 0);
+
 /**
- * Records the settled files of one scan. A fingerprint the day already has is updated in place (the desk renamed it:
- * x → x…done, or moved it to another folder of the day) and comes back from `gone`; a new one is inserted. Every clip
- * with no probe job gets one and turns `reading`. Two files of one day with one fingerprint (a copy in a second folder)
- * are one clip: the picked one wins, else the last listed. Returns how many clips were new and how many were queued.
+ * Two files of one day with one fingerprint (a copy in a second folder) are one clip: the one marked done wins, so a
+ * copy without the mark never makes a posted video look unposted; then the picked one; else the one listed first.
  */
-export async function xvRecordScan(db: Db, orgId: string, files: readonly XvSeenFile[]): Promise<{ inserted: number; queued: number }> {
+export function xvOneCopyEach(files: readonly XvSeenFile[]): XvSeenFile[] {
   const byFp = new Map<string, XvSeenFile>();
   for (const f of files) {
     const key = `${f.day}/${f.fingerprint}`;
     const had = byFp.get(key);
-    if (!had || f.picked || !had.picked) byFp.set(key, f);
+    if (!had || xvCopyRank(f) > xvCopyRank(had)) byFp.set(key, f);
   }
-  const unique = [...byFp.values()];
+  return [...byFp.values()];
+}
+
+/**
+ * Records the settled files of one scan. A fingerprint the day already has is updated in place (the desk renamed it:
+ * x → x…done, or moved it to another folder of the day) and comes back from `gone`; a new one is inserted. Every clip
+ * with no probe job gets one and turns `reading`. Copies of one video count once (xvOneCopyEach), so a day's copies must
+ * come in one call. Returns how many clips were new and how many were queued.
+ */
+export async function xvRecordScan(db: Db, orgId: string, files: readonly XvSeenFile[]): Promise<{ inserted: number; queued: number }> {
+  const unique = xvOneCopyEach(files);
   if (!unique.length) return { inserted: 0, queued: 0 };
   return db.transaction(async (tx) => {
     let inserted = 0;
@@ -538,7 +549,7 @@ export interface XvDecisionInput {
  * decides, so two editors acting at once cannot both post) or the clip is not the org's. Either decision lets the hold
  * go (the draft itself stays as saved).
  */
-export async function xvDecide(db: Db, orgId: string, clipId: string, d: XvDecisionInput, by: XvActor): Promise<XvPostRow | null> {
+export async function xvDecide(db: Db, orgId: string, clipId: string, d: XvDecisionInput, by: XvActor, opts: { rename?: boolean } = {}): Promise<XvPostRow | null> {
   return db.transaction(async (tx) => {
     const [mine] = await tx.select({ id: xvClips.id }).from(xvClips).where(and(eq(xvClips.id, clipId), eq(xvClips.orgId, orgId)));
     if (!mine) return null;
@@ -559,8 +570,59 @@ export async function xvDecide(db: Db, orgId: string, clipId: string, d: XvDecis
       .onConflictDoNothing({ target: xvPosts.clipId, where: sql`undone_at is null` })
       .returning();
     if (row) await tx.update(xvDrafts).set({ heldBy: null, heldByName: null, heldAt: null }).where(eq(xvDrafts.clipId, clipId));
+    // The file's rename, in the same transaction as the post. It waits for the download (xvDownloadFinished); if none is
+    // asked for, it goes after XV_RENAME_WAIT_S. The clip stays as it is on the desk, so this is not queueStep
+    if (row && d.action === "posted" && opts.rename) {
+      const when = sql`now() + make_interval(secs => ${XV_RENAME_WAIT_S})`;
+      await tx
+        .insert(xvJobs)
+        .values({ clipId, step: "rename", nextAttemptAt: when })
+        .onConflictDoUpdate({ target: [xvJobs.clipId, xvJobs.step], set: { status: "pending", attempts: 0, leaseUntil: null, error: null, nextAttemptAt: when, createdAt: sql`now()`, updatedAt: sql`now()` } });
+    }
     return row ?? null;
   });
+}
+
+/** A posted video's rename waits this long for its download to be asked for */
+export const XV_RENAME_WAIT_S = 10 * 60;
+/** While a download is being sent, the rename waits this long at most (a download that breaks off never reports back) */
+export const XV_RENAME_DOWNLOADING_S = 30 * 60;
+/** And this long after the whole file has been sent */
+export const XV_RENAME_AFTER_DOWNLOAD_S = 15;
+
+const waitingRename = (clipId: string) => and(eq(xvJobs.clipId, clipId), eq(xvJobs.step, "rename"), eq(xvJobs.status, "pending"));
+
+/** The video's download has begun: its rename waits for it, so the file is not moved from under it */
+export async function xvDownloadStarted(db: Db, clipId: string): Promise<void> {
+  await db
+    .update(xvJobs)
+    .set({ nextAttemptAt: sql`greatest(${xvJobs.nextAttemptAt}, now() + make_interval(secs => ${XV_RENAME_DOWNLOADING_S}))`, updatedAt: sql`now()` })
+    .where(waitingRename(clipId));
+}
+
+/** The whole file has been sent: the rename can go */
+export async function xvDownloadFinished(db: Db, clipId: string): Promise<void> {
+  await db
+    .update(xvJobs)
+    .set({ nextAttemptAt: sql`now() + make_interval(secs => ${XV_RENAME_AFTER_DOWNLOAD_S})`, updatedAt: sql`now()` })
+    .where(waitingRename(clipId));
+}
+
+/** The clip's standing "posted" decision, or null */
+export async function xvStandingPost(db: Db, clipId: string): Promise<XvPostRow | null> {
+  const [row] = await db
+    .select()
+    .from(xvPosts)
+    .where(and(eq(xvPosts.clipId, clipId), eq(xvPosts.action, "posted"), sql`${xvPosts.undoneAt} is null`));
+  return row ?? null;
+}
+
+/** The renamed file, kept at once so the desk and the download point at it before the next scan sees it */
+export async function xvSaveRename(ex: Executor, clipId: string, f: { fileName: string; heading: string | null; title: string }): Promise<void> {
+  await ex
+    .update(xvClips)
+    .set({ ...f, picked: true, done: true, updatedAt: sql`now()` })
+    .where(eq(xvClips.id, clipId));
 }
 
 /**

@@ -916,7 +916,7 @@ describe("BreakingShareSource (no database)", () => {
     // Every story carries our reporter now (owner, 20 Nov 2026), a crime story too, so the unknown name is raised
     // for the desk; it is still stored, which is what lets an editor's own edit teach it.
     expect((draft!.handlePick as { warnings: string[] }).warnings.join(" ")).toMatch(/reporter list/);
-    expect(draft!.composeVersion.startsWith("b9.")).toBe(true);
+    expect(draft!.composeVersion.startsWith("b10.")).toBe(true);
     // b9: the footer and the post's city go on by themselves; this org has no topic rules, so nothing is offered
     expect(draft!.hashtags).toEqual(["#RajasthanWithFirstIndia", "#Kota"]);
     expect(draft!.hashtagSuggestions).toEqual([]);

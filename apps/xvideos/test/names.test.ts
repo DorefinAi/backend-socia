@@ -42,6 +42,21 @@ describe("the desk's notes at the start of a name", () => {
   });
 });
 
+describe("marks that would otherwise leave a posted video showing as not posted", () => {
+  it("reads the x and done marks written after a note", () => {
+    expect(xvMarks("galat.......X....done...JAIPUR POLICE ACTION ON MAFIA.mp4")).toEqual({ picked: true, done: true, title: "JAIPUR POLICE ACTION ON MAFIA" });
+    expect(xvMarks("htwa di....done....ACB action on officer.mp4")).toMatchObject({ done: true, title: "ACB action on officer" });
+    expect(xvMarks("galat.......X.....KOTA.mp4")).toEqual({ picked: true, done: false, title: "KOTA" });
+    expect(xvNote("galat.......X....done...JAIPUR POLICE.mp4")).toBe("Marked wrong");
+  });
+
+  it("reads a done typed straight onto a capital letter after the x mark, and only then", () => {
+    const name = "x..donePM मोदी ने सांसद से की मुलाकात.mp4";
+    expect([xvMarks(name).done, xvHeading(name)]).toEqual([true, "PM मोदी ने सांसद से की मुलाकात"]);
+    expect(["x...donkey fair.mp4", "x..Doneshwar mandir.mp4", "x..doneshwar.mp4", "donePM visit.mp4"].map((n) => xvMarks(n).done)).toEqual([false, false, false, false]);
+  });
+});
+
 describe("which names are the caption, and which ask the AI", () => {
   const next = xvNextSteps({ speech: true, headline: true });
   const run = (name: string) => {

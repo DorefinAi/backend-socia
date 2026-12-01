@@ -22,6 +22,8 @@ const X_MARK = /^x[.\s,_-]+/i;
  * letters ("x..doneकांग्रेस…", "x......done......", but not "x...donkey fair")
  */
 const DONE_MARK = /^x[.\s,_-]+d[a-z]{0,2}one(?![a-z])/i;
+/** The same with the title typed straight on, told apart by its capital ("x..donePM …"). Case matters here */
+const DONE_BEFORE_CAPITAL = /^[xX][.\s,_-]+done(?=[A-Z])/;
 /**
  * Posted, written without the x mark first or not right after it ("Done---…", "done.....", "....x..done…", "xx...done…",
  * "DOne X...."): at the start, spelled out, then a mark, a space, Hindi or the end ("Drone", "Doneshwar" are not)
@@ -158,7 +160,7 @@ function unmarked(fileName: string): { picked: boolean; done: boolean; note: str
   const ext = XV_VIDEO_EXTENSIONS.find((e) => fileName.toLowerCase().endsWith(e));
   const base = ext ? fileName.slice(0, -ext.length) : fileName;
   const picked = X_MARK.exec(base);
-  const done = picked ? DONE_MARK.exec(base) : null;
+  const done = picked ? (DONE_MARK.exec(base) ?? DONE_BEFORE_CAPITAL.exec(base)) : null;
   let rest = done ? base.slice(done[0].length) : picked ? base.slice(picked[0].length) : base;
   const tail = picked && !done ? DONE_TAIL.exec(rest) : null;
   if (tail) rest = rest.slice(0, tail.index);
@@ -178,8 +180,12 @@ function unmarked(fileName: string): { picked: boolean; done: boolean; note: str
   for (const [re, label] of NOTES) {
     const found = re.exec(rest);
     if (!found) continue;
+    // The x and done marks can follow the note ("galat.....X....done...…"): read what is left the same way
+    const after = unmarked(trimMarks(rest.slice(found[0].length)));
     note = label;
-    rest = trimMarks(rest.slice(found[0].length));
+    rest = after.rest;
+    isPicked ||= after.picked;
+    isDone ||= after.done;
     break;
   }
   return { picked: isPicked, done: isDone, note, rest };

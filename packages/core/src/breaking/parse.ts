@@ -5,7 +5,6 @@
 
 import { fold } from "../fold";
 import { fileTags, fromNationalDesk, isNationalFlash, type FileTags } from "./filename";
-import { DEFAULT_FORMATS, isSkipLine, type BreakingFormats } from "./formats";
 import type { DistrictInfo, Place, PlaceBook } from "./places";
 import { openingPlaceLength, placeMatchKey, placeWordInCompound } from "./place-match";
 import { RAJASTHAN_DISTRICTS } from "../rajasthan";
@@ -33,11 +32,6 @@ export const NEEDS_CHECK = [
   "no_city",
   /** A national story (#FirstIndiaNews) carrying no city: no Rajasthan city is added, the state tag is offered (P3). Set by the composer */
   "national_story",
-  /**
-   * The headline does not look like one (owner, 1 Dec 2026: catch a new file format the day it arrives): it is only a
-   * place ("जयपुर।"), a code with underscores ("RAJEEV_BIG") or a piece of the file name. The desk checks the post
-   */
-  "odd_format",
 ] as const;
 /** Set by the ingest stage, not the parser: they survive a re-parse */
 export const STICKY_CHECKS: readonly NeedsCheck[] = ["resaved", "update_of_posted"];
@@ -477,15 +471,6 @@ function located(place: Place, town: string | null, hint: string | null): Locate
 
 /** The place line, when line 0 is one; null when it is already the headline. */
 function placeLine(book: PlaceBook, line: string, hint: string | null): Located | "byline" | null {
-  // "जयपुर।" (owner, 1 Dec 2026: the control room's flight files end the dateline with a danda or a full stop): a KNOWN
-  // place only, never one unknown word ("हादसा।" is a sentence)
-  const stop = /^(.*?)\s*[।.]+$/u.exec(line.trim());
-  if (stop) {
-    const bare = stop[1]!;
-    if (!bare || words(bare) > 4 || /[:।?!]/.test(bare) || PLACE_BYLINE.test(bare) || BYLINE.test(bare)) return null;
-    const news = PLACE_NEWS.exec(bare);
-    return resolvePlace(book, news ? news[1]! : bare, hint, false);
-  }
   if (words(line) > 9 || /[:।?!]/.test(line)) return null;
   // Owner, 17 Nov 2026: a line is taken off the top only when it is a dateline (a place). Anything else stays in
   // the story as the desk wrote it, so no words of the file are lost. A byline is not taken off: the desk posts it
@@ -698,21 +683,8 @@ export function isRajasthanStory(book: PlaceBook, district: string | null | unde
   return place ? place.rajasthan : !nationalWithoutPlace(tags, text, book, reporterDistricts);
 }
 
-/**
- * The format watchdog (odd_format): a headline that is only a known place ("जयपुर।"), a code with underscores
- * ("RAJEEV_BIG"), or carries a piece of the file name ("BTN_", "_BIG", "BREAKING_"). English headlines ("Run for zero
- * hunger !") are not odd: they are words, not codes.
- */
-function oddHeadline(book: PlaceBook, headline: string, hint: string | null): boolean {
-  const h = headline.trim();
-  if (/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+[\s.!।]*$/.test(h)) return true;
-  if (/(?:^|[\s_])btn_|breaking_|_big(?:_|\b)|_control(?:_|\b)/i.test(h)) return true;
-  const bare = h.replace(/[\s।.!:,-]+$/u, "");
-  return words(bare) <= 3 && !!bare && resolvePlace(book, bare, hint, false) !== null && !/\s(?:में|से|के|की|का|पर|को)\s/u.test(` ${bare} `);
-}
-
-export function parseBreaking(text: string, fileName: string, book: PlaceBook, formats: BreakingFormats = DEFAULT_FORMATS): BreakingStory {
-  const tags = fileTags(fileName, book.codes, formats);
+export function parseBreaking(text: string, fileName: string, book: PlaceBook): BreakingStory {
+  const tags = fileTags(fileName, book.codes);
   const hint = tags.district;
   const needsCheck: NeedsCheck[] = [];
   const flag = (c: NeedsCheck) => {
@@ -751,11 +723,9 @@ export function parseBreaking(text: string, fileName: string, book: PlaceBook, f
     lines = repeated ? lines.slice(1) : [rest, ...lines.slice(1)];
   }
 
-  // The built-in desk notes, and the settings file's lines to skip ("2 TIME BIG ONLY": breaking-formats.json)
-  const isNote = (l: string) => isDeskNote(l) || isSkipLine(l, formats);
-  const notes = lines.filter(isNote);
+  const notes = lines.filter(isDeskNote);
   for (const l of notes) removed.push(l);
-  lines = lines.filter((l) => !isNote(l));
+  lines = lines.filter((l) => !isDeskNote(l));
   if (notes.length) flag("desk_note");
 
   // A line ending in a comma or "और / एवं / तथा / व" goes on with the next one
@@ -907,7 +877,6 @@ export function parseBreaking(text: string, fileName: string, book: PlaceBook, f
 
   if (!headline) flag("no_headline");
   if (!DEVANAGARI.test([headline, ...points].join(" "))) flag("no_hindi");
-  if (headline && oddHeadline(book, headline, hint)) flag("odd_format");
 
   // The town the desk wrote (dateline or headline prefix) is kept, with or without a district (owner, 17 Nov 2026: a word
   // of the file is never dropped; before, "मासलपुर" with no district went nowhere). no_district still asks the desk to look

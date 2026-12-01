@@ -2,7 +2,6 @@
 // shift code (NDR, VKS, AM), the reporter, the date. Names are typed by hand, so every part is optional,
 // any case, and in any order: BTN_RAJ_BREAKING_1303_29OCT_NDR_Bhanwar_BIG_FULL,
 // btn_rj_breaking_29Oct_vks_1501_control_KTA4_big_breaking_full, BTN_RJ_BREAKING_6006_29OCT_US_CONTROL_Ashvini_dl_big.
-import { DEFAULT_FORMATS, type BreakingFormats } from "./formats";
 
 export interface FileTags {
   /** As written, without its number: "JPR" */
@@ -23,11 +22,6 @@ export interface FileTags {
   /** Other known codes (KARARI, NWS, MJSM, ...) */
   other: string[];
   /**
-   * The tags the desk shows on the story (owner, 1 Dec 2026): `other` without the hidden ones (FLASH, BLAST), in the
-   * file's order. Absent on stories ingested before this field existed (the desk then leaves out the default hidden ones).
-   */
-  labels?: string[];
-  /**
    * A token shaped like a district code with a clip number ("XYZ9") that the places file does not carry.
    * Logged, never guessed at: an unmapped code is silent data loss — the story loses the district its
    * file name states and nothing says why. Absent on stories ingested before this field existed.
@@ -46,7 +40,6 @@ export function asFileTags(value: unknown): FileTags | null {
     exclusive: bool(v.exclusive), photo: bool(v.photo), web: bool(v.web), tv: bool(v.tv), desk: str(v.desk), reporter: str(v.reporter),
     date: str(v.date), other: Array.isArray(v.other) ? v.other.filter((x): x is string => typeof x === "string") : [],
     unknownCode: str(v.unknownCode),
-    ...(Array.isArray(v.labels) && { labels: v.labels.filter((x): x is string => typeof x === "string") }),
   };
 }
 
@@ -87,7 +80,7 @@ function tokens(fileName: string): string[] {
  * `codes` maps file-name district codes to districts ("JDR" → "Jodhpur"); it comes from the places data
  * (PlaceBook.codes). DL is Delhi, always.
  */
-export function fileTags(fileName: string, codes: Record<string, string>, formats: BreakingFormats = DEFAULT_FORMATS): FileTags {
+export function fileTags(fileName: string, codes: Record<string, string>): FileTags {
   const tags: FileTags = {
     districtCode: null, district: null, big: false, full: false, update: false, exclusive: false, photo: false, web: false, tv: false,
     desk: null, reporter: null, date: null, other: [], unknownCode: null,
@@ -109,8 +102,7 @@ export function fileTags(fileName: string, codes: Record<string, string>, format
       continue;
     }
     if (/^\d+$/.test(t) || TIME.test(t)) continue;
-    // The settings file's tag words too (breaking-formats.json): a new desk tag is never read as a reporter's name
-    if (OTHER.has(t) || formats.tagWords.has(t)) {
+    if (OTHER.has(t)) {
       if (!tags.other.includes(t)) tags.other.push(t);
       continue;
     }
@@ -135,7 +127,6 @@ export function fileTags(fileName: string, codes: Record<string, string>, format
     if (/^[A-Z]{2,}$/.test(t)) name.push(t);
   }
   tags.reporter = name.length ? name.join(" ") : null;
-  tags.labels = tags.other.filter((t) => !formats.hiddenTags.has(t));
   return tags;
 }
 

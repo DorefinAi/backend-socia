@@ -7,9 +7,9 @@
 // stops the desk. Whether each file is readable goes to /ingest/status, from the pipeline's process only.
 
 import {
-  DEFAULT_FORMATS, DataFileRejected, EMPTY_BEAT_RULES, EMPTY_HANDLE_RULES, EMPTY_NORMALISER, EMPTY_PARTY_RULES, EMPTY_REPORTER_RULES, EMPTY_SUBJECT_RULES, EMPTY_SUGGEST_RULES, PlaceBook,
-  isPriorHandleType, mergeHandleTypes, parseBeatHandles, parseHandleRules, parseBreakingFormats, parseHashtagNormalise, parsePartyHandles, parsePlacesData, parseReporterHandles, parseSubjectHandles, parseSuggestRules,
-  type BeatRules, type BreakingFormats, type HandleRules, type HandleType, type PartyRules, type ReporterRules, type SubjectRules, type SuggestRules, type TagNormaliser,
+  DataFileRejected, EMPTY_BEAT_RULES, EMPTY_HANDLE_RULES, EMPTY_NORMALISER, EMPTY_PARTY_RULES, EMPTY_REPORTER_RULES, EMPTY_SUBJECT_RULES, EMPTY_SUGGEST_RULES, PlaceBook,
+  isPriorHandleType, mergeHandleTypes, parseBeatHandles, parseHandleRules, parseHashtagNormalise, parsePartyHandles, parsePlacesData, parseReporterHandles, parseSubjectHandles, parseSuggestRules,
+  type BeatRules, type HandleRules, type HandleType, type PartyRules, type ReporterRules, type SubjectRules, type SuggestRules, type TagNormaliser,
 } from "@socia/core";
 import type { DataFileStatus } from "@socia/db";
 import { readFileSync } from "node:fs";
@@ -26,8 +26,6 @@ export const REPORTER_HANDLES_FILE = fileURLToPath(new URL("../config/reporter-h
 export const PARTY_HANDLES_FILE = fileURLToPath(new URL("../config/party-handles.json", import.meta.url));
 export const HASHTAG_NORMALISE_FILE = fileURLToPath(new URL("../config/hashtag-normalise.json", import.meta.url));
 export const CAMPAIGNS_FILE = fileURLToPath(new URL("../config/campaigns.json", import.meta.url));
-/** File-name tags and lines to skip that the desk adds without a code change (owner, 1 Dec 2026) */
-export const BREAKING_FORMATS_FILE = fileURLToPath(new URL("../config/breaking-formats.json", import.meta.url));
 export const BEAT_HANDLES_FILE = fileURLToPath(new URL("../config/beat-handles.json", import.meta.url));
 
 /** A data file the pipeline needs is not readable: retry later, do not fail the story */
@@ -228,8 +226,6 @@ export interface PhaseOneData {
   normalise: JsonDataFile<TagNormaliser>;
   /** Campaign and keyword tags offered to the desk */
   campaigns: JsonDataFile<SuggestRules>;
-  /** File-name tag words, the tags the desk never shows, and desk-note lines to take off (breaking-formats.json) */
-  formats: JsonDataFile<BreakingFormats>;
   /** Desk-declared reporter beats and the handles each offers when its keywords match (reporter-prior brief §3.3) */
   beats: JsonDataFile<BeatRules>;
 }
@@ -336,7 +332,7 @@ export async function startDataFiles(opts: { pipeline: boolean; maintenance: boo
  */
 export async function reloadDataFiles(data: PhaseOneData, all: boolean): Promise<void> {
   for (const f of inLoadOrder(data)) await f.get().catch(() => undefined);
-  if (all) for (const f of [data.places, data.normalise, data.campaigns, data.formats]) await f.get().catch(() => undefined);
+  if (all) for (const f of [data.places, data.normalise, data.campaigns]) await f.get().catch(() => undefined);
 }
 
 /** The nightly prior candidates cannot be built today: the snapshot run fails and is tried again in an hour (R4) */
@@ -410,7 +406,5 @@ export function phaseOneData(log: Logger, onStatus?: OnDataStatus, env = process
     normalise: new JsonDataFile("normalise", env.HASHTAG_NORMALISE_FILE ?? HASHTAG_NORMALISE_FILE, (j, problem) => parseHashtagNormalise(j, problem, placeTags(places, placesPath)), log, EMPTY_NORMALISER, onStatus),
     // No campaigns file: no campaign or keyword tags offered
     campaigns: new JsonDataFile("campaigns", env.CAMPAIGNS_FILE ?? CAMPAIGNS_FILE, (j, problem) => parseSuggestRules(j, problem), log, EMPTY_SUGGEST_RULES, onStatus),
-    // No formats file (or a broken one at start): the built-in tags and desk notes only, FLASH and BLAST hidden
-    formats: new JsonDataFile("formats", env.BREAKING_FORMATS_FILE ?? BREAKING_FORMATS_FILE, (j, problem) => parseBreakingFormats(j, problem), log, DEFAULT_FORMATS, onStatus),
   };
 }

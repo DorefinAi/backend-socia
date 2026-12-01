@@ -2,7 +2,6 @@
 export * from "./places";
 export * from "./place-match";
 export * from "./filename";
-export * from "./formats";
 export * from "./decode";
 export * from "./parse";
 export * from "./handles";

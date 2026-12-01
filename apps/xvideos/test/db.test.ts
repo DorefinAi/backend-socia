@@ -260,8 +260,11 @@ describe.skipIf(!url || !orgId)("X Videos database (test copy)", () => {
     });
 
     it("a defer counts the try only when asked", async () => {
+      await db.execute(sql`update xvideos.clip set status = 'reading' where id = ${id.b5}`);
       await xvDeferJob(db, await hold("b5", "headline", LEASE, 2), 60, "down");
       expect((await job("b5", "headline"))?.attempts).toBe(1);
+      // The headline waits; the clip does not
+      expect((await clipOf("b5"))?.status).toBe("new");
       await xvDeferJob(db, await hold("b5", "headline", LEASE, 2), 60, "file missing", { countTry: true });
       expect((await job("b5", "headline"))?.attempts).toBe(2);
     });

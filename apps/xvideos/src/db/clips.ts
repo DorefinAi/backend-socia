@@ -145,7 +145,7 @@ async function queueStep(tx: Executor, clipIds: readonly string[], step: XvStep)
 
 /**
  * A clip still `seen` that already has jobs (it came back from `gone`) takes the state its jobs say: failed,
- * ready (`new`, every step done; an optional step may have failed) or `reading`
+ * ready (`new`, every required step done, whatever an optional one is doing) or `reading`
  */
 async function restoreStatus(tx: Executor, clipIds: readonly string[]): Promise<void> {
   for (const part of chunks(clipIds)) {
@@ -154,7 +154,7 @@ async function restoreStatus(tx: Executor, clipIds: readonly string[]): Promise<
       from (
         select clip_id,
           case when bool_or(status = 'failed' and step not in ${OPTIONAL_SQL}) then 'failed'
-               when bool_and(status = 'done' or (status = 'failed' and step in ${OPTIONAL_SQL})) then 'new'
+               when bool_and(status = 'done' or step in ${OPTIONAL_SQL}) then 'new'
                else 'reading' end as state
         from xvideos.clip_job where clip_id in ${part} group by clip_id
       ) j
@@ -337,18 +337,28 @@ export async function xvFailJob(db: Db, job: Pick<XvClaimedJob, "id" | "clipId" 
  * Gives the job back for a later try: without counting it (the media service is down or busy), or, with `countTry`,
  * counting it so a wait that never ends runs out of tries (a file missing from the share)
  */
-export async function xvDeferJob(db: Db, job: Pick<XvClaimedJob, "id" | "leaseUntil">, seconds: number, reason: string, opts: { countTry?: boolean } = {}): Promise<void> {
-  await db
-    .update(xvJobs)
-    .set({
-      status: "pending",
-      attempts: opts.countTry ? sql`${xvJobs.attempts}` : sql`greatest(${xvJobs.attempts} - 1, 0)`,
-      leaseUntil: null,
-      error: reason.slice(0, 500),
-      nextAttemptAt: sql`now() + make_interval(secs => ${seconds})`,
-      updatedAt: sql`now()`,
-    })
-    .where(holds(job));
+export async function xvDeferJob(db: Db, job: Pick<XvClaimedJob, "id" | "clipId" | "step" | "leaseUntil">, seconds: number, reason: string, opts: { countTry?: boolean } = {}): Promise<void> {
+  await db.transaction(async (tx) => {
+    const rows = await tx
+      .update(xvJobs)
+      .set({
+        status: "pending",
+        attempts: opts.countTry ? sql`${xvJobs.attempts}` : sql`greatest(${xvJobs.attempts} - 1, 0)`,
+        leaseUntil: null,
+        error: reason.slice(0, 500),
+        nextAttemptAt: sql`now() + make_interval(secs => ${seconds})`,
+        updatedAt: sql`now()`,
+      })
+      .where(holds(job))
+      .returning({ id: xvJobs.id });
+    // As after a failed try: an optional step never keeps a clip waiting, however long the service stays down
+    if (rows.length && optional(job.step)) {
+      await tx
+        .update(xvClips)
+        .set({ status: "new", progress: null, updatedAt: sql`now()` })
+        .where(and(eq(xvClips.id, job.clipId), sql`${xvClips.status} <> 'gone'`));
+    }
+  });
 }
 
 export interface XvProbe {

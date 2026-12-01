@@ -7,7 +7,7 @@
 // stops the desk. Whether each file is readable goes to /ingest/status, from the pipeline's process only.
 
 import {
-  DEFAULT_FORMATS, DataFileRejected, EMPTY_BEAT_RULES, EMPTY_HANDLE_RULES, EMPTY_NORMALISER, EMPTY_PARTY_RULES, EMPTY_REPORTER_RULES, EMPTY_SUBJECT_RULES, EMPTY_SUGGEST_RULES, PlaceBook,
+  DEFAULT_FORMATS, DataFileRejected, RESERVED_FILE_WORDS, EMPTY_BEAT_RULES, EMPTY_HANDLE_RULES, EMPTY_NORMALISER, EMPTY_PARTY_RULES, EMPTY_REPORTER_RULES, EMPTY_SUBJECT_RULES, EMPTY_SUGGEST_RULES, PlaceBook,
   isPriorHandleType, mergeHandleTypes, parseBeatHandles, parseHandleRules, parseBreakingFormats, parseHashtagNormalise, parsePartyHandles, parsePlacesData, parseReporterHandles, parseSubjectHandles, parseSuggestRules,
   type BeatRules, type BreakingFormats, type HandleRules, type HandleType, type PartyRules, type ReporterRules, type SubjectRules, type SuggestRules, type TagNormaliser,
 } from "@socia/core";
@@ -411,6 +411,9 @@ export function phaseOneData(log: Logger, onStatus?: OnDataStatus, env = process
     // No campaigns file: no campaign or keyword tags offered
     campaigns: new JsonDataFile("campaigns", env.CAMPAIGNS_FILE ?? CAMPAIGNS_FILE, (j, problem) => parseSuggestRules(j, problem), log, EMPTY_SUGGEST_RULES, onStatus),
     // No formats file (or a broken one at start): the built-in tags and desk notes only, FLASH and BLAST hidden
-    formats: new JsonDataFile("formats", env.BREAKING_FORMATS_FILE ?? BREAKING_FORMATS_FILE, (j, problem) => parseBreakingFormats(j, problem), log, DEFAULT_FORMATS, onStatus),
+    // A word the file name already reads (desk code, flag, a district code of the places file) is never made a tag;
+    // parsed again when the places file changes
+    formats: new JsonDataFile("formats", env.BREAKING_FORMATS_FILE ?? BREAKING_FORMATS_FILE, (j, problem) =>
+      parseBreakingFormats(j, problem, [...RESERVED_FILE_WORDS, ...Object.keys(places.loaded()?.codes ?? {})]), log, DEFAULT_FORMATS, onStatus, [places]),
   };
 }

@@ -50,7 +50,8 @@ export function asFileTags(value: unknown): FileTags | null {
   };
 }
 
-export const DESK_CODES = ["VKS", "KS", "BPS", "NDR", "AM", "US", "VG", "MH", "YN", "RT", "VT"] as const;
+// MS (owner, 1 Dec 2026): the "MS_CONTROL" desk, read as part of the reporter's name before ("MS RAJEEV", 83 files that day)
+export const DESK_CODES = ["VKS", "KS", "BPS", "NDR", "AM", "US", "VG", "MH", "YN", "RT", "VT", "MS"] as const;
 const DESKS = new Set<string>(DESK_CODES);
 
 /** Codes that are neither a flag, a desk nor a name (NAT FLASH / NAT FASH: the national flash, never a reporter) */
@@ -63,6 +64,12 @@ const FLAGS: Record<string, keyof Pick<FileTags, "big" | "full" | "update" | "ex
   BIG: "big", FULL: "full", FULLSCREEN: "full", UPDATE: "update", UPDATED: "update", UPDT: "update", EXCLUSIVE: "exclusive", EXCL: "exclusive",
   PHOTO: "photo", PHOTOS: "photo", WEB: "web", TV: "tv",
 };
+
+/**
+ * Words the file name already gives a meaning (desk codes, flags, the file's kind, Delhi): breaking-formats.json may not
+ * make one of them a tag, or the meaning would be lost on every file (the district codes are checked by the worker)
+ */
+export const RESERVED_FILE_WORDS: ReadonlySet<string> = new Set([...DESK_CODES, ...Object.keys(FLAGS), ...NOISE, "DL"]);
 
 const MONTHS = "JANUARY|JANUARAY|JAN|FEBRUARY|FEB|MARCH|MAR|APRIL|APR|MAY|JUNE|JUN|JULY|JUL|AUGUST|AUG|SEPTEMBER|SEPT|SEP|SPET|OCTOBER|OCT|NOVEMBER|NOV|DECEMBER|DEC";
 const DATE = new RegExp(`^\\d{1,2}(?:${MONTHS})(?:\\d{2,4})?$`);

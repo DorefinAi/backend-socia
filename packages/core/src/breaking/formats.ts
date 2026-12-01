@@ -21,13 +21,17 @@ export const DEFAULT_FORMATS: BreakingFormats = { tagWords: new Set(), hiddenTag
 const TAG_WORD = /^[A-Z][A-Z0-9]{1,15}$/;
 /** A desk note is short: a pattern may never take off a line longer than this, whatever it matches */
 export const SKIP_LINE_MAX_WORDS = 12;
+/** ...nor one longer than this many characters (a long line is never a note, and a slow pattern never sees one) */
+export const SKIP_LINE_MAX_CHARS = 120;
 
 /**
  * The settings file, checked. A bad entry is reported through `problem` and left out alone; the rest loads.
  * A skip-line pattern must match its own `example` and must not match an empty line, so a typo cannot take every
  * line of every story off.
  */
-export function parseBreakingFormats(json: unknown, problem: (msg: string) => void = () => undefined): BreakingFormats {
+export function parseBreakingFormats(json: unknown, problem: (msg: string) => void = () => undefined, reserved: Iterable<string> = []): BreakingFormats {
+  // Words the file name already reads (desk codes, flags, district codes): never made a tag (review, 1 Dec 2026)
+  const taken = new Set([...reserved].map((w) => w.toUpperCase()));
   const root = (json && typeof json === "object" && !Array.isArray(json) ? json : {}) as Record<string, unknown>;
   const tags = (root.tags && typeof root.tags === "object" ? root.tags : {}) as Record<string, unknown>;
   const words = (key: string): Set<string> => {
@@ -40,7 +44,8 @@ export function parseBreakingFormats(json: unknown, problem: (msg: string) => vo
     }
     for (const w of list) {
       const word = typeof w === "string" ? w.trim().toUpperCase() : "";
-      if (TAG_WORD.test(word)) out.add(word);
+      if (key === "add" && taken.has(word)) problem(`tags.add: "${word}" already means something in a file name (a desk, flag or district code); left out`);
+      else if (TAG_WORD.test(word)) out.add(word);
       else problem(`tags.${key}: "${String(w)}" is not a file-name word (letters and digits, starting with a letter, 2 to 16 long)`);
     }
     return out;
@@ -60,7 +65,8 @@ export function parseBreakingFormats(json: unknown, problem: (msg: string) => vo
     }
     let re: RegExp;
     try {
-      re = new RegExp(pattern, "iu");
+      // The whole line, always: "ONLY" alone must never take off every line that contains the word (review, 1 Dec 2026)
+      re = new RegExp(`^(?:${pattern})$`, "iu");
     } catch (err) {
       problem(`skipLines[${i}]: the pattern does not compile (${(err as Error).message})`);
       continue;
@@ -80,6 +86,7 @@ export function parseBreakingFormats(json: unknown, problem: (msg: string) => vo
 
 /** Whether a settings-file pattern takes `line` off as a desk note */
 export function isSkipLine(line: string, formats: BreakingFormats): boolean {
-  if (!formats.skipLines.length || line.split(/\s+/).filter(Boolean).length > SKIP_LINE_MAX_WORDS) return false;
-  return formats.skipLines.some((re) => re.test(line.trim()));
+  const l = line.trim();
+  if (!formats.skipLines.length || l.length > SKIP_LINE_MAX_CHARS || l.split(/\s+/).filter(Boolean).length > SKIP_LINE_MAX_WORDS) return false;
+  return formats.skipLines.some((re) => re.test(l));
 }

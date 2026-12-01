@@ -100,7 +100,8 @@ export async function convertNext(db: Db, storage: Storage, stageLog: Logger, da
       const unicode = text.normalize("NFC");
       const result = { sourceText: text, charset, encoding: "unicode", unicode, confidence: conversionConfidence(unicode) };
       if (!data) throw new Error("Breaking stories need the places file (convert started without it)");
-      const b = parseBreaking(result.unicode, file!.fileName, (await data.places.get()).value);
+      // The settings file's tag words and lines to skip (breaking-formats.json) too
+      const b = parseBreaking(result.unicode, file!.fileName, (await data.places.get()).value, (await data.formats.get()).value);
       // "resaved" / "update_of_posted" were set by the ingest stage and outlive the re-parse
       const cols = breakingColumns(b, story.needsCheck.filter((c) => (STICKY_CHECKS as readonly string[]).includes(c)));
       // An empty file cannot become a post: it fails (the ingest status counts it) and nothing crashes

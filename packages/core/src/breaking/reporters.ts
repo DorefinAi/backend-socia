@@ -66,6 +66,11 @@ export interface ReporterHandleEntry {
     always?: boolean;
     /** Handles tagged on every Rajasthan post of this reporter, not offered (owner, 26 Nov 2026: @ml_vikas's @RajGovOfficial) */
     handles_always?: string[];
+    /**
+     * The desk rule applies when the reporter's name is one word of the file name's reporter part, not only all of it
+     * (owner, 2 Dec 2026: @rituraj9999's "Rituraj_Tour", "Rituraj_Visitor", "shivendra_Rituraj" files lost their "#Jaipur:")
+     */
+    any_file_word?: boolean;
   };
   /** A bureau reporter whatever `districts` lists: the file code is never the story's district (ReporterMatch.bureau) */
   bureau?: boolean;
@@ -123,6 +128,8 @@ export interface ReporterProfile {
   districtAlways: boolean;
   /** Handles without the @, tagged on every Rajasthan post (policy.handles_always) */
   handlesAlways: string[];
+  /** The desk rule holds when the name is one word of a longer file-name token (policy.any_file_word) */
+  anyFileWord: boolean;
   prior: { n: number; handles: Record<string, number>; hashtags: Record<string, number>; source: string | null } | null;
 }
 
@@ -259,6 +266,7 @@ function parseProfile(e: ReporterHandleEntry, handle: string, name: string, wher
     districtWhenMissing,
     districtAlways: e.policy?.always === true && districtWhenMissing !== null,
     handlesAlways,
+    anyFileWord: e.policy?.any_file_word === true && districtWhenMissing !== null,
     prior,
   };
 }
@@ -405,15 +413,16 @@ export function parseReporterHandles(json: unknown, problem: (message: string) =
     const entryProblems: string[] = [];
     for (const k of FILE_LEVEL_KEYS) if (k in e) entryProblems.push(`"${k}" belongs at the top of the file, not inside an entry`);
     const pol = (e as { policy?: unknown }).policy;
-    const p = pol as { district_when_missing?: unknown; always?: unknown; handles_always?: unknown } | null;
+    const p = pol as { district_when_missing?: unknown; always?: unknown; handles_always?: unknown; any_file_word?: unknown } | null;
     if (
       pol !== undefined &&
       (!p || typeof p !== "object" || Array.isArray(p) ||
         (p.district_when_missing !== undefined && typeof p.district_when_missing !== "string") ||
         (p.always !== undefined && typeof p.always !== "boolean") ||
+        (p.any_file_word !== undefined && typeof p.any_file_word !== "boolean") ||
         (p.handles_always !== undefined && (!Array.isArray(p.handles_always) || p.handles_always.some((h) => typeof h !== "string"))))
     ) {
-      entryProblems.push(`"policy" must be { "district_when_missing": "<District>", "always"?: true|false, "handles_always"?: ["@handle"] }`);
+      entryProblems.push(`"policy" must be { "district_when_missing": "<District>", "always"?: true|false, "handles_always"?: ["@handle"], "any_file_word"?: true|false }`);
     }
     const bureau = (e as { bureau?: unknown }).bureau;
     if (bureau !== undefined && typeof bureau !== "boolean") entryProblems.push(`"bureau" must be true or false`);

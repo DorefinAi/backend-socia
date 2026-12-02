@@ -18,7 +18,7 @@ import { pickCategoryTags } from "./categories";
 import { pickHandlesExplained, type HandlePick, type HandleRules } from "./handles";
 import { EMPTY_DESK_HANDLE_RULES, type DeskHandleRules } from "./desk-handles";
 import { EMPTY_PARTY_RULES, partyOfLeader, type PartyRules } from "./parties";
-import { EMPTY_REPORTER_RULES, pickReporter, reporterDistrict, reporterProfile, type ReporterMatch, type ReporterRules } from "./reporters";
+import { EMPTY_REPORTER_RULES, pickReporter, pickReporters, reporterDistrict, reporterProfile, type ReporterMatch, type ReporterRules } from "./reporters";
 import { EMPTY_BEAT_RULES, reporterPrior, type BeatRules } from "./prior";
 import { officeSuggestions } from "./offices";
 import { stateCapitalStory } from "./capital";
@@ -114,9 +114,13 @@ export function cardHeadlineOf(
   book: PlaceBook,
   line1: string,
   labels: readonly string[] = HEADLINE_LABEL_WORDS,
-  opts: { keepRepeatedPlace?: boolean } = {},
+  opts: { keepRepeatedPlace?: boolean; spellings?: readonly string[] } = {},
 ): { text: string; place: string | null } {
   const line = line1.normalize("NFC").replace(/\s+/g, " ").trim();
+  // Owner, 2 Dec 2026: the card writes a town as the copy spells it ("छोटी सादड़ी"), not as its hashtag ("#छोटीसादड़ी"): a
+  // hashtag cannot hold the space, the card can
+  const spelled = (name: string) =>
+    opts.spellings?.map((x) => x.normalize("NFC").trim()).find((x) => /\s/.test(x) && isDevanagari(x) && placeMatchKey(x) === placeMatchKey(name)) ?? name;
   const strip = (t: string) => t.replace(/#(?=[\p{L}\p{M}\p{N}_])/gu, "").replace(/\s+/g, " ").trim();
   const isPlace = (t: string) => tagPlace(book, t) !== null || deskPlaceTag(book, t, true, labels);
   const m = CARD_LEAD_RUN.exec(line);
@@ -124,7 +128,7 @@ export function cardHeadlineOf(
     const run = [...m[1]!.matchAll(new RegExp(CARD_TAG, "gu"))].map((x) => x[0].slice(1));
     const last = run.filter(isPlace).at(-1);
     if (last) {
-      const place = cardTagName(book, last);
+      const place = spelled(cardTagName(book, last));
       const rest = strip(line.slice(m[0].length));
       // The headline already opens with that place ("#Chittorgarh #रावतभाटा: रावतभाटा की सियासत…"): the desk's card shows it
       // once, no "रावतभाटा:" in front (owner, 25 Nov 2026; all 5 such X cards of 23–24 Nov). The caption keeps its tags.
@@ -141,11 +145,17 @@ export function cardHeadlineOf(
   if (inline) {
     const run = [...inline[1]!.matchAll(new RegExp(CARD_TAG, "gu"))].map((x) => x[0].slice(1));
     if (run.length > 1 && run.every(isPlace)) {
-      const place = run.at(-1)!;
+      const place = spelled(run.at(-1)!);
       return { text: `${place} ${strip(line.slice(inline[0].length))}`.trim(), place };
     }
   }
   return { text: strip(line), place: null };
+}
+
+/** The headline's opening two or three words, as candidate spellings of a town written with a space ("छोटी सादड़ी में…") */
+function townSpellingsIn(headline: string): string[] {
+  const w = headline.normalize("NFC").trim().split(/\s+/);
+  return [w.slice(0, 2).join(" "), w.slice(0, 3).join(" ")];
 }
 
 /** R8: a place's name as the card shows it: a national one with its spaces ("UttarPradesh" → "Uttar Pradesh") */
@@ -821,7 +831,11 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
   // blocks it — a stated district, a place written before the headline's colon ("आकोला: ..."), a place hashtag
   // anywhere in the copy ("#Delhi"), the desk's own tag run; a place the gazetteer finds in the text does not
   // (user decision, 13 Nov). A video headline never takes a leading tag: there it is offered instead.
-  const profile = reporterProfile(reporters, reporter);
+  // policy.any_file_word (owner, 2 Dec 2026, @rituraj9999): a file named "Rituraj_Tour" or "shivendra_Rituraj" matches no
+  // reporter whole; the reporter whose name is one of its words and whose entry says so still brings his desk rule. Only
+  // the desk rule and its policy: the story's district and every other reporter rule stay as they were
+  const profile = reporterProfile(reporters, reporter)
+    ?? (reporter ? null : pickReporters(story.reporterToken, reporters).matches.map((m) => reporterProfile(reporters, m)).find((p) => p?.anyFileWord) ?? null);
   const policyWarnings: string[] = [];
   const policyDistrict = profile?.districtWhenMissing ? book.district(profile.districtWhenMissing) : null;
   if (profile?.districtWhenMissing && !policyDistrict) {
@@ -1077,7 +1091,10 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
   // front (the old D1 "Kota:" before "कोटा ग्रामीण की…" broke 94 of 98 such cards). Decided here, once, with line 1.
   const fullLine1 = inlineLine ?? `${tags.length && !deskRun ? `${tags.join(" ")}: ` : ""}${leadHeadline}`;
   // policy.always: the card is "Jaipur: …" every time, even over a headline opening with जयपुर (owner, 26 Nov 2026)
-  const cardText = cardHeadlineOf(book, fullLine1, headlineLabels, { keepRepeatedPlace: !!alwaysPolicy && placement === "lead" });
+  const cardText = cardHeadlineOf(book, fullLine1, headlineLabels, {
+    keepRepeatedPlace: !!alwaysPolicy && placement === "lead",
+    spellings: [story.town ?? "", headlineTown?.hi ?? "", ...townSpellingsIn(headline)],
+  });
   const headingPlace: HeadingPlace = {
     tags: [...written],
     district: placement === "copy" || placement === "none" ? null : (cityInfo?.name ?? null),

@@ -476,9 +476,9 @@ describe("Step 4: rituraj's '#Jaipur:' when the post names no district", () => {
     // 17 Nov 2026 (owner, from 16 Nov's hand-added #Jaipur): Dinesh Dangi, Aishwarya, Satya. 23 Nov 2026 (SOCIA_HEADING_GAPS_AND_PLAN
     // step 4): Nirmal, Naresh and Dinesh Kasana (#Jaipur, replacing 15 Nov Q2), Ashvini (#Delhi)
     expect(policies).toEqual({ rituraj9999: "Jaipur", parmarshivendra: "Jaipur", vyaskamalkant: "Jaipur", yogesh2727sh1: "Jaipur", bhanwar_83: "Kota", dineshdangi84: "Jaipur", aishwaryam99: "Jaipur", satyatv99_news: "Jaipur", Nirmaltiwaribki: "Jaipur", naresh_jsharma: "Jaipur", DineshKasana15: "Jaipur", ashvinigokul: "Delhi", ml_vikas: "Jaipur" }); // Satya: @satyatv99_news (owner, 20 Nov 2026)
-    // 26 Nov 2026 (owner): Vikas only, always "#Jaipur:" and always @RajGovOfficial
+    // 26 Nov 2026 (owner): Vikas, always "#Jaipur:" and always @RajGovOfficial; 2 Dec 2026 (owner): Rituraj, always "#Jaipur:"
     const always = [...reporters.profiles!.values()].filter((p) => p.districtAlways || p.handlesAlways.length).map((p) => [p.handle, p.districtAlways, p.handlesAlways]);
-    expect(always).toEqual([["ml_vikas", true, ["RajGovOfficial"]]]);
+    expect(always).toEqual([["rituraj9999", true, []], ["ml_vikas", true, ["RajGovOfficial"]]]);
     expect(reporterProfile(reporters, reporters.byToken.get("RITURAJ"))?.districtWhenMissing).toBe("Jaipur");
   });
 });

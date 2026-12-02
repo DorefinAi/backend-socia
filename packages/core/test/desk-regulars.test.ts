@@ -65,7 +65,8 @@ describe("P7: @RajCMO when the CM is named", () => {
 describe("P7: #Jaipur offered on a state-capital story", () => {
   const capitalOffer = (d: BreakingDraft) => d.hashtagSuggestionItems.find((t) => t.source === "district.capital");
   it("'मुख्य सचिव वी.श्रीनिवास पहुंचे लोकभवन' (23 Nov, no city): #Jaipur offered first, not applied", () => {
-    const d = draft("BTN_RJ_BREAKING_2109_23NOV_mh_CONTROL_naresh_rituraj_big.txt", [
+    // 2 Dec 2026: Rituraj is now "always #Jaipur:" (rituraj-jaipur.test.ts), so this offer is shown on a two-reporter file without him
+    const d = draft("BTN_RJ_BREAKING_2109_23NOV_mh_CONTROL_naresh_satya_big.txt", [
       "मुख्य सचिव वी.श्रीनिवास पहुंचे लोकभवन", "राज्यपाल हरिभाऊ बागडे से कर रहे मुलाकात", "दोनों के बीच हो रही शिष्टाचार भेंट",
     ], "2026-11-23T05:45:16Z");
     expect(d.bodyText).not.toMatch(/#Jaipur/);

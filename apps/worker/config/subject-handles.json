@@ -1924,6 +1924,26 @@
       "note": "Linked from official site/portal (https://www.adani.com/jaipur-airport) | X profile name 'Jaipur International Airport', bio: \"Welcome to the official handle of Jaipur International Airport.\", badge: blue badge"
     },
     {
+      "handle": "@Jaipur_Airport",
+      "handle_type": "institution",
+      "kind": "institution",
+      "title": "Jaipur International Airport (Adani-operated): flight stories, offered",
+      "names_hi": [],
+      "names_en": [],
+      "keywords_hi": [
+        "जयपुर आने वाली Flight",
+        "जयपुर आने वाली फ्लाइट",
+        "जयपुर जाने वाली Flight",
+        "जयपुर जाने वाली फ्लाइट"
+      ],
+      "keywords_en": [],
+      "suggest_only": true,
+      "verified": true,
+      "source": "https://www.adani.com/jaipur-airport",
+      "checkedAt": "2026-12-02",
+      "note": "Owner, 2 Dec 2026: the control room's flight-delay copy ('Indigo की लखनऊ से जयपुर आने वाली Flight No. 6E-7114 हुई लेट') names no 'जयपुर एयरपोर्ट', and the desk typed @Jaipur_Airport by hand on 7 of them (30 Nov-1 Dec). It tagged the airport on 8 of the 20 such posts of 15 Nov-2 Dec, so these phrases OFFER it (one click); 'जयपुर एयरपोर्ट' in the entry above still tags it (kept 39 of 39)."
+    },
+    {
       "handle": "@aiims_jodhpur",
       "handle_type": "institution",
       "kind": "institution",
@@ -2488,23 +2508,26 @@
     {
       "handle": "@Swachh_Jaipur",
       "handle_type": "district",
-      "kind": "department",
-      "title": "नगर निगम जयपुर, स्वच्छता",
+      "kind": "institution",
+      "title": "Nagar Nigam Jaipur (नगर निगम जयपुर)",
       "names_hi": [
-        "नगर निगम जयपुर"
+        "जयपुर नगर निगम",
+        "नगर निगम जयपुर",
+        "ग्रेटर नगर निगम",
+        "हेरिटेज नगर निगम"
       ],
       "names_en": [
-        "Swachh Jaipur"
+        "Nagar Nigam Jaipur",
+        "Jaipur Nagar Nigam"
       ],
-      "keywords_hi": [
-        "सफाई",
-        "कचरा"
-      ],
+      "keywords_hi": [],
       "keywords_en": [],
-      "verified": false,
-      "source": "@1stIndiaNews timeline (1,002 published posts, 30 Oct and 9–10 Nov 2026)",
-      "evidence": 1,
-      "note": "Taken from the desk's own published output, corroborated by 1 post(s). Not yet checked against an official source the way the rest of this file is — upgrade the source line when it is."
+      "suggest_only": true,
+      "verified": true,
+      "source": "https://api.fxtwitter.com/Swachh_Jaipur",
+      "checkedAt": "2026-12-02",
+      "evidence": 7,
+      "note": "Owner, 2 Dec 2026: X profile name 'Nagar Nigam Jaipur', bio 'Official Handle of the Nagar Nigam Jaipur | नगर निगम जयपुर', location Lalkothi, Jaipur (no badge). The desk typed it by hand on 6 Nagar Nigam posts on 1 Dec (Bharat's), and used it on 5 of the 16 posts of 15 Nov-2 Dec naming the corporation, so it is OFFERED (one click), never tagged by itself. Kind 'institution' so the offer is made on a name alone (a 'department' needs an acting verb). The single words 'सफाई' and 'कचरा' were dropped (Q7). Not the same account as @swacchhjaipur below."
     },
     {
       "handle": "@BSF_India",

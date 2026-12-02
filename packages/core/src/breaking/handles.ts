@@ -266,6 +266,26 @@ const POLICE_HQ = /पुलिस\s*मुख्यालय|डीजीपी
 const DGP = /डीजीपी|DGP/u;
 const CM_SUBJECT = /(?:मुख्यमंत्री|सीएम|CM)\s*(?:श्री\s*)?भजनलाल|भजनलाल\s*शर्मा/u;
 /**
+ * Owner, 2 Dec 2026: an incident about the district-level election (जिला प्रमुख, उप जिला प्रमुख, a जिला परिषद or पंचायत
+ * समिति member: "सदस्य का अपहरण", "नामांकन के दौरान हंगामा"). The desk removed the district police on all 16 such posts of
+ * 15 Nov–2 Dec and put the collector on most. Both are offered, neither tagged. Polling-day copy (मतदान, मतगणना, प्रधान
+ * चुनाव में हंगामा) is not this: the desk kept the police on all 17 of those. Not a former holder (electionRow)
+ */
+const ELECTION_ROW = /(?:उप\s*)?जिला\s*प्रमुख|जिला\s*परिषद\s*(?:सदस्य|चुनाव|वार्ड)|पंचायत\s*समिति\s*सदस्य/u;
+/** A former holder ("पूर्व उप जिला प्रमुख के बेटे पर हमला", "पूर्व जिला परिषद सदस्य की हत्या"): a crime story, not the election */
+const FORMER_ELECTION_HOLDER = /पूर्व\s*(?:उप\s*)?(?:जिला\s*प्रमुख|जिला\s*परिषद\s*सदस्य|पंचायत\s*समिति\s*सदस्य)/gu;
+/** Polling or counting day: the desk kept the police on all of these ("जिला प्रमुख चुनाव की मतगणना के दौरान हंगामा") */
+const POLLING_DAY = /मतदान|मतगणना|वोटिंग/u;
+/** A district-level election story, as ELECTION_ROW and the two guards above read it */
+function electionRow(text: string): boolean {
+  const t = text.replace(FORMER_ELECTION_HOLDER, " ");
+  return ELECTION_ROW.test(t) && !POLLING_DAY.test(text);
+}
+/** Police HQ in the headline or first point, acting or not ("राजस्थान पुलिस और NSG के बीच समन्वय", "DGP राजीव शर्मा से मुलाकात") */
+const STATE_POLICE_NAMED = /राजस्थान\s*पुलिस(?!\s*अकादमी)|पुलिस\s*मुख्यालय|डीजीपी|(?<![A-Za-z])DGP(?![A-Za-z])/u;
+/** Another state's or a former DGP ("पंजाब के DGP", "पूर्व डीजीपी"): not Rajasthan Police HQ */
+const OTHER_DGP = /(?:पूर्व|रिटायर्ड|सेवानिवृत्त|पंजाब|हरियाणा|गुजरात|मध्यप्रदेश|मध्य\s*प्रदेश|उत्तर\s*प्रदेश|यूपी|एमपी|दिल्ली|बिहार|महाराष्ट्र|हिमाचल|उत्तराखंड|जम्मू|कश्मीर|असम|बंगाल|केरल|कर्नाटक|तमिलनाडु|तेलंगाना|आंध्र|ओडिशा|झारखंड|छत्तीसगढ़|गोवा)\s*(?:के|की|का)?\s*(?:DGP|डीजीपी)/gu;
+/**
  * The state government DECIDING: "राज्य सरकार ने", "...का फैसला", "...के आदेश"; never "राज्य सरकार के
  * खिलाफ धरना". Kept as a precise test rather than letting the `government` class tag @RajGovOfficial on
  * its own: the class fires on any departmental word, and the handle's 83 posts were all the secretariat,
@@ -794,6 +814,12 @@ export function pickHandlesExplained(story: HandlePickInput, rules: HandleRules,
   if (story.rajasthan && (CM_SUBJECT.test(all) || (subjects.count > 0 && subjects.gazetteer.find(all).some((m) => rules.state.cm.some((h) => h.toLowerCase() === String(m.entry.data.handle).toLowerCase()) && !subjectExcluded(m, all))))) {
     for (const h of rules.state.cm) suggested.push({ handle: h, reason: "cm", detail: "the CM is named in the copy: offered" });
   }
+  // Police HQ named in the headline or first point (owner, 2 Dec 2026: the desk typed @PoliceRajasthan by hand on 11 of the
+  // 29 such posts of 15 Nov–2 Dec, so it is offered, never tagged by this). A tag from policeHqActs still stands
+  if (story.rajasthan && STATE_POLICE_NAMED.test(`${head}
+${story.points[0] ?? ""}`.replace(OTHER_DGP, " "))) {
+    for (const h of rules.state.police) suggested.push({ handle: h, reason: "state_police", detail: "Rajasthan Police HQ is named: offered" });
+  }
   // A collector the file marks offer_on_local (@DmChittorgarh), on the district's local copy with no byline, not crime
   if (story.rajasthan && local?.offerLocal && cls !== "incident" && !rep.matches.length) {
     for (const h of local.offerLocal) suggested.push({ handle: h, reason: "collector", detail: `the desk adds the ${district} collector to its local stories: offered` });
@@ -884,8 +910,16 @@ export function pickHandlesExplained(story: HandlePickInput, rules: HandleRules,
     // exception is the guard that predates this patch: when the only officer the copy names as acting
     // belongs to ANOTHER district, ours are not the force in the story.
     const acting = agentsActing(all, story.elsewhere);
-    if (!(acting.elsewhere.has("police") && !acting.ours.has("police"))) addDistrictPolice(true);
-    if (policeHqActs(head)) add(rules.state.police, "state_police", true);
+    const electionStory = electionRow(`${head}
+${story.points[0] ?? ""}`);
+    if (electionStory) {
+      // Offered, never tagged: the force (or both forces) and the collector
+      const c = policeChoice();
+      for (const h of c ? (c.handle ? [c.handle] : c.offer) : []) suggested.push({ handle: h, reason: "police", detail: "a district-level election story: the district police offered" });
+      if (local?.collector[0]) suggested.push({ handle: local.collector[0], reason: "collector", detail: "a district-level election story: the collector offered" });
+      policeOffered = true;
+    } else if (!(acting.elsewhere.has("police") && !acting.ours.has("police"))) addDistrictPolice(true);
+    if (policeHqActs(head.replace(OTHER_DGP, " "))) add(rules.state.police, "state_police", true);
     // A police subject in subject-handles.json that is acting (another force, a railway police unit)
     namedSubjects(head, true);
     if (!picks.length && !policeOffered) namedSubjects(body, false);
@@ -955,7 +989,7 @@ export function pickHandlesExplained(story: HandlePickInput, rules: HandleRules,
     if (headActs.has("police") || bodyActs.has("police") || forceNamed) addDistrictPolice(headActs.has("police") || forceNamed);
     if (headActs.has("collector") || bodyActs.has("collector")) add(local?.collector, "collector", headActs.has("collector"));
     // Police headquarters is a state institution: "DGP ने ली अधिकारियों की बैठक" tagged @PoliceRajasthan
-    if (policeHqActs(head)) add(rules.state.police, "state_police", true);
+    if (policeHqActs(head.replace(OTHER_DGP, " "))) add(rules.state.police, "state_police", true);
     // @RajGovOfficial only where the state government is the one deciding
     if (GOVT.test(head)) add(rules.state.government, "government", true);
     else if (GOVT.test(body)) add(rules.state.government, "government", false);

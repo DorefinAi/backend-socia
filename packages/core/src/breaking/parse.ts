@@ -6,7 +6,7 @@
 import { fold } from "../fold";
 import { fileTags, fromNationalDesk, isNationalFlash, type FileTags } from "./filename";
 import { DEFAULT_FORMATS, isSkipLine, type BreakingFormats } from "./formats";
-import type { DistrictInfo, Place, PlaceBook } from "./places";
+import { isNationalCity, type DistrictInfo, type Place, type PlaceBook } from "./places";
 import { openingPlaceLength, placeMatchKey, placeWordInCompound } from "./place-match";
 import { RAJASTHAN_DISTRICTS } from "../rajasthan";
 
@@ -249,7 +249,7 @@ const FOR = new Set(["लिए", "लिये"].map(fold));
 // "अजमेर-जयपुर", "अजमेर - जयपुर" and the space-separated pair "अजमेर जयपुर" before the route word
 const NAME_RUN = String.raw`(?<![\p{L}\p{M}])[\p{L}\p{M}]+(?:\s*[-–—]\s*[\p{L}\p{M}]+)*(?:\s+[\p{L}\p{M}]+)?`;
 const ROUTE_OR_BUILDING = new RegExp(
-  String.raw`${NAME_RUN}\s+(?:नेशनल\s+|राष्ट्रीय\s+|मेगा\s+)?(?:हाईवे|हाइवे|राजमार्ग|मार्ग|रोड|एक्सप्रेसवे|एक्सप्रेस\s*वे|हाउस|भवन)(?![\p{L}\p{M}])`,
+  String.raw`${NAME_RUN}\s+(?:नेशनल\s+|राष्ट्रीय\s+|मेगा\s+)?(?:हाईवे|हाइवे|राजमार्ग|मार्ग|रोड|एक्सप्रेसवे|एक्सप्रेस[\s-]*वे|हाउस|भवन)(?![\p{L}\p{M}])`,
   "gu",
 );
 export const withoutRoutesAndBuildings = (text: string): string => text.normalize("NFC").replace(ROUTE_OR_BUILDING, " ");
@@ -511,6 +511,16 @@ function bylinePlace(book: PlaceBook, line: string, hint: string | null): Locate
 
 /** "मेड़तासिटी : पंच व सरपंच के चुनाव कल" → the place, and the headline without it */
 function headlinePrefix(book: PlaceBook, headline: string, hint: string | null): { place: Located; rest: string } | null {
+  // "दिल्लीः DRDO भवन में…", "नई दिल्लीः …": a visarga typed for the colon, after a KNOWN place only ("अतः", "पुनः" are
+  // words), up to three words, before any colon later in the headline ("दिल्लीः मंत्री ने कहा: …"): the desk posted it
+  // "#Delhi: DRDO भवन में…" (30 Nov 2026)
+  const v = /^([^:：ः]{2,30}?)ः\s+(.+)$/u.exec(headline);
+  if (v && words(v[1]!) <= 3) {
+    // A Rajasthan place or a city outside ("मुंबईः"); a state stays in the headline and is offered (P3: "गुजरातः जामनगर में…")
+    const place = resolvePlace(book, v[1]!, hint, false);
+    const d = place?.district;
+    if (place && d && (d.rajasthan || isNationalCity(d))) return { place, rest: v[2]! };
+  }
   const m = /^([^:：]{2,30}?)\s*[:：]\s*[-–]?\s*(.+)$/u.exec(headline);
   // Hashtags are hashtagPrefix()'s; ones it turned down ("#BJP #Kota", "#Kota #भाजपा") are not glued into a town
   // A party is not a place: "भाजपा: ...", "BJP: ..." stay in the headline, and the party check sees them
@@ -614,6 +624,10 @@ function rajasthanReporter(tags: FileTags, book: PlaceBook, reporterDistricts: r
 export function nationalWithoutPlace(tags: FileTags | null | undefined, text: StoryText, book: PlaceBook, reporterDistricts?: readonly string[]): boolean {
   if (!tags) return false;
   const lines = storyLines(text);
+  // "प्रदेश" keeps a story Rajasthan's below; an ambiguous one ("बिहार प्रदेश कांग्रेस") only on a file no reporter filed or a
+  // Rajasthan reporter's (owner, 2 Dec 2026: "check the reporter"; the composer offers #FirstIndiaNews on it)
+  const stateKind = stateWordKind(book, lines);
+  const stateWord = stateKind === "rajasthan" || (stateKind === "ambiguous" && (!tags.reporter || (tags.tv && !reporterDistricts?.length) || rajasthanReporter(tags, book, reporterDistricts)));
   // The NWS desk's files are national, as before 25 Nov (the desk posts them #FirstIndiaNews, its Rajasthan columns too): a
   // Rajasthan place in the headline or first points gives the parser a district before this is asked
   if (tags.other.includes("NWS") && !isNationalFlash(tags)) return true;
@@ -632,14 +646,44 @@ export function nationalWithoutPlace(tags: FileTags | null | undefined, text: St
   // नरेंद्र मोदी, गृह मंत्री अमित शाह…" went out #Jaipur on 23 Nov)
   const head = lines[0] ?? "";
   if (UNION_LEADER.test(head)) return true;
-  if (UNION_BODY.test(head) && !rajasthanReporter(tags, book, reporterDistricts)) return true;
+  // Not on a file under a Rajasthan district code, nor one about "प्रदेश" (owner, 2 Dec 2026: with the union ministers no
+  // longer Rajasthan's leaders, "केंद्रीय मंत्री शेखावत भाजपा प्रदेश कार्यालय में" and NGR9's "मेड़तासिटी : केंद्रीय मंत्री…"
+  // stay Rajasthan's)
+  if (UNION_BODY.test(head) && !rajasthanReporter(tags, book, reporterDistricts) && !book.district(tags.district)?.rajasthan && !stateWord) return true;
   if (isNationalFlash(tags)) {
     // The flash keeps its own rule 2 on the whole text (17 Nov 2026)
     if (placeInText(book, lines.join(" । "), null)?.national) return true;
     if (reporterDistricts?.length && reporterDistricts.every((d) => book.district(d)?.rajasthan === false)) return true;
     return !tags.reporter;
   }
+  // Owner, 2 Dec 2026: a file no reporter filed (the TV desk's, MJSM's social posts) with nothing of Rajasthan's in it is
+  // national when its text names a place outside Rajasthan anywhere (वेणुगोपाल in the Lok Sabha, "कांग्रेस MP को दिल्ली आने
+  // नहीं दे रहे", a Delhi live link). One naming no place at all stays Rajasthan, and so does one under a Rajasthan district
+  // code (a Jaipur or Dholpur desk's file) or about "प्रदेश" (the desk's word for Rajasthan: "प्रदेश के कई इलाकों में बदला मौसम")
+  if (!tags.reporter && !book.district(tags.district)?.rajasthan && !stateWord && placeInText(book, lines.join(" । "), null)?.national) return true;
+  // Parliament (owner, 2 Dec 2026; the desk's own edits of 30 Nov–2 Dec: Chirag Paswan in the Lok Sabha, the vote on the
+  // परिसीमन बिल, the Rajya Sabha's turn, all changed to #FirstIndiaNews by hand): the Lok Sabha, the Rajya Sabha or the
+  // संसद in the headline or the first point, with nothing of Rajasthan's in the story, is national: on a file of the TV
+  // desk, MJSM or a Delhi reporter (Ashvini's letter to the Speaker). A Rajasthan reporter's own angle stays Rajasthan's
+  // (the desk kept Jaipur's Rahul Gandhi and the CM's reaction #Jaipur, adding @INCRajasthan), and so does "प्रदेश"
+  // ("BJP प्रदेश मुख्यालय के बाहर आतिशबाजी")
+  // A TV file's unknown token ("TV_WEB_DB") is no reporter
+  const tvDesk = tags.tv && !reporterDistricts?.length;
+  if (parliamentStory(lines) && (tvDesk || !rajasthanReporter(tags, book, reporterDistricts)) && !stateWord) return true;
+  // MJSM (the social-media desk: a leader's post) with nothing of Rajasthan's in it is national, place or not: Rajnath Singh's,
+  // Amit Shah's, Priyanka Gandhi's posts. A Rajasthan leader's post, or one naming Rajasthan, returned above
+  // Not one about "प्रदेश" or under a Rajasthan district code (owner, 2 Dec 2026)
+  if (tags.other.includes("MJSM") && !tags.reporter && !stateWord && !book.district(tags.district)?.rajasthan) return true;
   return fromNationalDesk(tags);
+}
+
+/**
+ * The Lok Sabha, the Rajya Sabha, the संसद or the परिसीमन बिल in the headline or the first point: the House at work, not a
+ * title ("लोकसभा अध्यक्ष ओम बिरला वडनगर प्रवास पर", "राज्यसभा सांसद"), an election or a seat, nor "संसदीय कार्य मंत्री" (the state's)
+ */
+const PARLIAMENT = /(?<![\p{L}\p{M}])(?:लोकसभा|लोक\s+सभा|राज्यसभा|राज्य\s+सभा|संसद)(?![\p{L}\p{M}])(?!\s*(?:अध्यक्ष|स्पीकर|सांसद|सदस्य|सभापति|उपसभापति|उपाध्यक्ष|चुनाव|सीट|क्षेत्र|प्रत्याशी|उम्मीदवार))|परिसीमन\s*(?:बिल|विधेयक)|डिलिमिटेशन\s*बिल/u;
+export function parliamentStory(text: StoryText): boolean {
+  return PARLIAMENT.test(storyLines(text).slice(0, 2).join(" । "));
 }
 
 /** A story's text: its lines (headline first, then the points), or the old joined form ("headline । point\npoint") */
@@ -658,10 +702,13 @@ const RAJASTHAN_HOUSE = /(?:बीकानेर|जोधपुर|जयप�
 const RAJASTHAN_INSTITUTION = /(?<![A-Za-z])(?:ACB|RPSC|RSSB|RSMSSB|RAS)(?![A-Za-z])|एसीबी|आरपीएससी|सचिवालय/u;
 /**
  * Rajasthan's leaders as a story's subject (subject-handles.json: the state government, the Speaker and opposition, the
- * party chiefs, the state's own MPs and union ministers): their trips to Delhi or Punjab are still Rajasthan news
+ * party chiefs, the state's own MPs): their trips to Delhi or Punjab are still Rajasthan news. Not the Lok Sabha Speaker
+ * or the union ministers (ओम बिरला; "अर्जुन राम मेघवाल", "गजेंद्र सिंह शेखावत", "मंत्री मेघवाल"): owner, 2 Dec 2026, at a
+ * national event they are national news; a Rajasthan place or leader beside them still makes the story Rajasthan's. The
+ * state's own Meghwals and Shekhawats ("गोविंद राम मेघवाल") still count
  */
 const RAJASTHAN_LEADER =
-  /गहलोत|सचिन\s+पायलट|भजनलाल|भजन\s+लाल|डोटासरा|जूली|राठौड़|वसुंधरा|वसुन्धरा|बेनीवाल|पूनिया|दीया\s+कुमारी|दिया\s+कुमारी|किरोड़ी|बैरवा|खींवसर|दिलावर|देवनानी|बागडे|मेघवाल|ओम\s+बिरला|ओम\s+बिड़ला|शेखावत|श्रीनिवास(?![\p{L}\p{M}])|खर्रा|गोदारा|जोगाराम|(?<![\p{L}\p{M}])रोत(?![\p{L}\p{M}])/u;
+  /गहलोत|सचिन\s+पायलट|भजनलाल|भजन\s+लाल|डोटासरा|जूली|राठौड़|राठोड|राज्यवर्धन|वसुंधरा|वसुन्धरा|बेनीवाल|पूनिया|दीया\s+कुमारी|दिया\s+कुमारी|किरोड़ी|बैरवा|खींवसर|दिलावर|देवनानी|बागडे|(?<!(?:मंत्री|अर्जुन|अर्जुनराम|अर्जुन\s+राम)\s*)मेघवाल|(?<!(?:मंत्री|गजेंद्र|गजेन्द्र|गजेंद्र\s+सिंह|गजेन्द्र\s+सिंह)\s*)शेखावत|श्रीनिवास(?![\p{L}\p{M}])|खर्रा|सुमित\s+गोदारा|जोगाराम|(?<![\p{L}\p{M}])रोत(?![\p{L}\p{M}])/u;
 
 /**
  * Anything of Rajasthan's in the story: "राजस्थान", a Rajasthan district or town anywhere (route names included: "कालाडेरा
@@ -695,7 +742,55 @@ function outsideInLead(book: PlaceBook, lines: readonly string[]): boolean {
  */
 export function isRajasthanStory(book: PlaceBook, district: string | null | undefined, tags: FileTags | null | undefined, text: StoryText, reporterDistricts?: readonly string[]): boolean {
   const place = book.district(district);
-  return place ? place.rajasthan : !nationalWithoutPlace(tags, text, book, reporterDistricts);
+  if (!place) return !nationalWithoutPlace(tags, text, book, reporterDistricts);
+  if (place.rajasthan) return true;
+  // Owner, 2 Dec 2026: a place outside Rajasthan (Delhi from a "dl" file code or a dateline) does not make a story national
+  // when it is plainly Rajasthan's: the CM's Delhi visit is #RajasthanWithFirstIndia with or without "dl" in the file name.
+  // The national desk's files and the national flash keep their own rules
+  return !fromNationalDesk(tags) && strongRajasthanSignal(book, storyLines(text));
+}
+
+/** "प्रदेश" on its own, the desk's word for Rajasthan; not "उत्तर प्रदेश", "मध्य प्रदेश", "हिमाचल प्रदेश" */
+/** "प्रदेश" right after another state's word, joined by a space or a hyphen: never Rajasthan's ("मध्य प्रदेश", "उत्तर-प्रदेश") */
+const OTHER_STATE_BEFORE = /(?:उत्तर|मध्य|हिमाचल|अरुणाचल|आंध्र|आन्ध्र)[\s-]*$/u;
+/** "प्रदेश" after a word that leaves it open: a union territory, another state named before it, "देश-प्रदेश" */
+const AMBIGUOUS_BEFORE = /(?:शासित|देश)[\s-]*$/u;
+/**
+ * "प्रदेश" in a story (owner, 2 Dec 2026): "rajasthan" when it is the desk's word for Rajasthan ("प्रदेश के कई इलाकों में",
+ * "भाजपा प्रदेश कार्यालय"); "ambiguous" when every one is qualified by something else ("केंद्र शासित प्रदेश", "बिहार प्रदेश
+ * कांग्रेस", "देश-प्रदेश"): then the reporter decides the brand, and a Rajasthan post offers #FirstIndiaNews; null when none
+ * (or only another state's: "मध्य प्रदेश", "उत्तर-प्रदेश")
+ */
+export function stateWordKind(book: PlaceBook, text: StoryText): "rajasthan" | "ambiguous" | null {
+  const all = storyLines(text).join(" । ");
+  let ambiguous = false;
+  for (const m of all.matchAll(/प्रदेश(?![\p{L}\p{M}])/gu)) {
+    const before = all.slice(0, m.index);
+    // Inside a word ("मध्यप्रदेश"): not the state word
+    if (/[\p{L}\p{M}]$/u.test(before)) continue;
+    if (OTHER_STATE_BEFORE.test(before)) continue;
+    const prev = /([\p{L}\p{M}]+)[\s-]*$/u.exec(before)?.[1] ?? "";
+    const place = prev ? book.lookup(prev) : null;
+    if (AMBIGUOUS_BEFORE.test(before) || (place && place.kind === "national")) {
+      ambiguous = true;
+      continue;
+    }
+    return "rajasthan";
+  }
+  return ambiguous ? "ambiguous" : null;
+}
+
+/**
+ * Plainly Rajasthan's, strong enough to outweigh a stated place outside the state (owner, 2 Dec 2026): "राजस्थान", one of its
+ * houses in Delhi, its institutions, one of its leaders as the subject, or a Rajasthan DISTRICT named in the headline or the
+ * first point. Not a town anywhere in the text (Tonk's "अलीगढ़" is not Uttar Pradesh's) nor a bare "विधानसभा" ("एक देश, एक चुनाव")
+ */
+function strongRajasthanSignal(book: PlaceBook, lines: readonly string[]): boolean {
+  const all = lines.join(" । ");
+  if (/राजस्थान/u.test(all) || RAJASTHAN_HOUSE.test(all) || RAJASTHAN_INSTITUTION.test(all)) return true;
+  const lead = lines.slice(0, 2).join(" । ");
+  if (RAJASTHAN_LEADER.test(lead)) return true;
+  return book.find(withoutRoutesAndBuildings(lead)).some((m) => m.entry.data.kind === "district" && m.entry.data.districts.some((d) => d.rajasthan));
 }
 
 /**

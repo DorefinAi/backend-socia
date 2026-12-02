@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BRAND_RAJASTHAN, PlaceBook, assemblePostText, xLen, cardHeadlineOf, composeBreaking, isDeskNote, isRajasthanStory, parseBreaking, pickReporter, parseHandleRules, parseHashtagNormalise, parsePartyHandles, parsePlacesData,
+  BRAND_NATIONAL, BRAND_RAJASTHAN, PlaceBook, assemblePostText, xLen, cardHeadlineOf, composeBreaking, isDeskNote, isRajasthanStory, parseBreaking, pickReporter, parseHandleRules, parseHashtagNormalise, parsePartyHandles, parsePlacesData,
   parseReporterHandles, parseSubjectHandles, slotFromTags, type BreakingDraft,
 } from "../src";
 
@@ -28,8 +28,10 @@ const POINTS = ["पुलिस मौके पर पहुंची", "म�
 
 describe("P5: a merged district's desk tag", () => {
   it("Khairthal-Tijara: '#Khairthal: …', never '#KhairthalTijara #खैरथल:' (the desk's own line 1)", () => {
-    const d = draft(fileFor(null, "ALW15"), ["खैरथल से खबर", "कोटकासिम में पंचायत समिति सदस्य के अपहरण का मामला गर्माया", ...POINTS]);
-    expect(line1(d)).toBe("#Khairthal: कोटकासिम में पंचायत समिति सदस्य के अपहरण का मामला गर्माया");
+    // 2 Dec 2026: not an election row ("पंचायत समिति सदस्य के अपहरण" now offers the police and the collector, as the desk
+    // posted that very story with the collector), so the district's police are still picked here
+    const d = draft(fileFor(null, "ALW15"), ["खैरथल से खबर", "कोटकासिम में युवक के अपहरण का मामला गर्माया", ...POINTS]);
+    expect(line1(d)).toBe("#Khairthal: कोटकासिम में युवक के अपहरण का मामला गर्माया");
     expect(d.headingPlace).toMatchObject({ tags: ["#Khairthal"], district: "Khairthal-Tijara", town: null, placement: "lead" });
     // The handle lookup still keys on the district's own tag: its police are picked as before
     expect(police(d).length).toBeGreaterThan(0);
@@ -424,8 +426,11 @@ describe("Desk screenshots of 25 Nov evening: a name twice, and a national post 
   it("Rajasthan's own stay Rajasthan: a former Chief Secretary flying from Jaipur to Silchar, a union minister from Rajasthan", () => {
     const usha = worker("BTN_RJ_BREAKING_2005_25NOV_mh_CONTROL_Krishan_Murari_big.txt", ["पूर्व मुख्य सचिव उषा शर्मा आज जाएंगी सिलचर (असम)", "इंडिगो फ्लाइट 6E-748 से जयपुर से जाएंगी सिलचर (असम)"]);
     expect(usha.hashtags[0]).toBe(`#${BRAND_RAJASTHAN}`);
+    // Owner, 2 Dec 2026: a union minister alone (no Rajasthan place, no प्रदेश) is national; in Jodhpur he is Rajasthan's
     const shekhawat = worker(fileFor(null), ["केंद्रीय मंत्री गजेंद्र सिंह शेखावत ने की समीक्षा बैठक", "अधिकारियों को दिए निर्देश"]);
-    expect(shekhawat.hashtags[0]).toBe(`#${BRAND_RAJASTHAN}`);
+    expect(shekhawat.hashtags[0]).toBe(`#${BRAND_NATIONAL}`);
+    const jodhpur = worker(fileFor(null), ["केंद्रीय मंत्री गजेंद्र सिंह शेखावत ने जोधपुर में की समीक्षा बैठक", "अधिकारियों को दिए निर्देश"]);
+    expect(jodhpur.hashtags[0]).toBe(`#${BRAND_RAJASTHAN}`);
     const visit = worker(fileFor(null), ["PM मोदी का बांसवाड़ा दौरा कल", "तैयारियों का जायजा"]);
     expect(visit.hashtags[0]).toBe(`#${BRAND_RAJASTHAN}`);
   });

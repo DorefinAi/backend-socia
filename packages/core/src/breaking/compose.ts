@@ -22,7 +22,7 @@ import { EMPTY_REPORTER_RULES, pickReporter, reporterDistrict, reporterProfile, 
 import { EMPTY_BEAT_RULES, reporterPrior, type BeatRules } from "./prior";
 import { officeSuggestions } from "./offices";
 import { stateCapitalStory } from "./capital";
-import { PARTY, deskPlacePrefix, isListStory, headlineDistrictTags, inferHeadlineDistrict, isExplicitDistrict, parseBreaking, placeOfTag, withoutRoutesAndBuildings, type DistrictFrom } from "./parse";
+import { LEADER_POST, PARTY, parliamentStory, stateWordKind, deskPlacePrefix, isListStory, headlineDistrictTags, inferHeadlineDistrict, isExplicitDistrict, parseBreaking, placeOfTag, withoutRoutesAndBuildings, type DistrictFrom } from "./parse";
 import { openingPlaceLength, placeMatchKey, placeWordInCompound } from "./place-match";
 import {
   EMPTY_NORMALISER, EMPTY_SUGGEST_RULES, HASHTAG, emittable, isDevanagari, explicit, inferred, isVideoHeadline, normaliseTag, stripLinks, suggestTags, videoLabelBrand, electionOf,
@@ -785,7 +785,9 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
   // ("| Madhya Pradesh News" → national, "| Rajasthan News" → Rajasthan: videoLabelBrand, the one implementation the
   // replay reference shares, V1), then the story's own default. A place the gazetteer only finds in the text never
   // decides here (FL5).
-  const rajasthan = place ? place.rajasthan : (videoBrand(story, book) ?? story.rajasthan);
+  // A stated place outside Rajasthan gives way to the story's own judgement when that is Rajasthan (owner, 2 Dec 2026: the CM's
+  // Delhi visit filed under "dl" is #RajasthanWithFirstIndia; isRajasthanStory decides it)
+  const rajasthan = place ? place.rajasthan || story.rajasthan === true : (videoBrand(story, book) ?? story.rajasthan);
   // A word naming another district: "बूंदी SP ने" in a Jaipur story does not tag Jaipur's police
   const elsewhere = (word: string) => {
     const p = book.lookup(word);
@@ -858,6 +860,11 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
     }
   }
   const offered: TagSuggestion[] = [];
+  // Owner, 2 Dec 2026: an ambiguous "प्रदेश" ("बिहार प्रदेश कांग्रेस", "केंद्र शासित प्रदेश", "देश-प्रदेश") on a Rajasthan post: the
+  // brand stays as the reporter makes it, and the national one is offered, one click
+  if (rajasthan && !isVideoHeadline(headline) && stateWordKind(book, [headline, ...story.points]) === "ambiguous") {
+    offered.push({ tag: NATIONAL_FOOTER, source: PROPOSAL_SOURCES.brand, reason: "\"प्रदेश\" here may be another state's: #FirstIndiaNews if the story is not Rajasthan's" });
+  }
   // A video post's desk rule: offered first, never a leading tag
   if (policy?.layer === "suggest") offered.push({ tag: `#${cityTagOf(policy.district)}`, source: PROPOSAL_SOURCES.reporterPolicy, reason: `${policyReason}; a video post takes no leading tag` });
   // An inferred district (§2.8) is offered first among the suggestions and goes nowhere else
@@ -927,6 +934,8 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
   let source: HeadingSource = tags.length ? (place || !lineOne ? "desk" : "reporter_rule") : placement === "copy" ? "copy" : "none";
   let cityInfo: DistrictInfo | null = tags.length ? lineOne : null;
   let noCity = false;
+  // A city put in front by the two rules of 2 Dec 2026 below (a Rajasthan story set outside, a national Parliament story)
+  let outsideLead = false;
   const cityOffers: TagSuggestion[] = [];
   if (placement === "none") {
     const code = book.district(story.fileDistrict);
@@ -946,6 +955,20 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
     // text names no district: "डूंगरपुर में ACB कार्रवाई" under JPR is #Dungarpur (as the desk wrote it); Navin's IAS stories,
     // naming none, stay "#Jaipur:" (3 of 3 as the desk wrote them, 15–22 Nov). Measured on 1,689 posts: no other change.
     const fileCodeCity = codeConflict || (bureau && guess && CITY_FROM_COPY_TEXT) ? null : code;
+    // Owner, 2 Dec 2026: a Rajasthan story set in a city outside the state ("मुख्यमंत्री भजनलाल शर्मा का दिल्ली दौरा") leads
+    // with that city, "#Delhi: ...", as the desk writes it. Only a city the HEADLINE names, only when nothing above gave a
+    // city, and never on a leader's post ("ओम बिरला की पोस्ट" about 26/11 is not set in Mumbai); the brand stays
+    // #RajasthanWithFirstIndia
+    const outsideCity = rajasthan && !video && !legacy && !policy && !fileCodeCity && !(guess && CITY_FROM_COPY_TEXT) && !LEADER_POST.test(headline) && !/पोस्ट|नमन|संवेदना/u.test(headline)
+      ? textPlace(book, [headline], isNationalCity)
+      : null;
+    // Parliament, a national story (owner, 2 Dec 2026): "#Delhi: ..." in front, as the reporters' Parliament files went out
+    // (36 of 36 on 30 Nov–2 Dec) and as the desk fixed the TV desk's by hand ("#Delhi: लोकसभा के बाद आज राज्यसभा में…")
+    // The HEADLINE only, never a leader's post ("ओम बिरला ने किया नमन"), nor a headline naming its own place ("चेन्नई के लिए…")
+    const parliamentCity = !rajasthan && !video && !legacy && !policy && parliamentStory([headline]) && !LEADER_POST.test(headline)
+      && !/पोस्ट|नमन|संवेदना|शुभकामना/u.test(headline) && !textPlace(book, [headline])
+      ? book.district("Delhi")
+      : null;
     const pick: [DistrictInfo, HeadingSource] | null = legacy && (rajasthan || !legacy.rajasthan)
       ? [legacy, "desk"]
       : policy
@@ -955,17 +978,22 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
             ? [fileCodeCity, "file_code"]
             : guess && CITY_FROM_COPY_TEXT
               ? [guess, "inferred"]
-              : null
-          : namedCity && CITY_FROM_COPY_TEXT
-            ? [namedCity, "inferred"]
-            : null;
+              : outsideCity
+                ? [outsideCity, "inferred"]
+                : null
+          : parliamentCity
+            ? [parliamentCity, "inferred"]
+            : namedCity && CITY_FROM_COPY_TEXT
+              ? [namedCity, "inferred"]
+              : null;
     if (pick) {
       [cityInfo, source] = pick;
       const tag = `#${cityTagOf(cityInfo)}`;
       // A video post takes no leading tag. The reporter's desk rule and the file code lead line 1, as the desk wrote them
       // (Navin's JPR files went out "#Jaipur: ..."); a district from the text and a stored one of unknown
       // provenance go in the tag line
-      const lead = !video && (source === "reporter_rule" || source === "file_code");
+      outsideLead = !!cityInfo && (cityInfo === outsideCity || cityInfo === parliamentCity);
+      const lead = !video && (source === "reporter_rule" || source === "file_code" || outsideLead);
       if (lead) {
         tags = [tag];
         placement = "lead";
@@ -1004,7 +1032,8 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
   let headlineTown: { hi: string; tag: string } | null = null;
   // policy.always: "#Jaipur:" leads even a headline opening with जयपुर (owner, 26 Nov 2026: "always means always")
   // With a town tag beside it the usual rule runs, so the town is never named twice nor its tag dropped ("#Jaipur #सांगानेर में…")
-  if (placement === "lead" && tags.length && !(alwaysPolicy && tags.length === 1)) {
+  // The same for a city outside put in front on 2 Dec 2026: "#Delhi: दिल्ली में…" (owner: the city in front, not in the tag line)
+  if (placement === "lead" && tags.length && !(alwaysPolicy && tags.length === 1) && !outsideLead) {
     const last = tags.at(-1)!;
     const townOpening = last === townTag ? openingPlaceLength(headline, [story.town ?? "", townTag.slice(1), book.hashtag(townTag.slice(1))?.hi ?? ""]) : 0;
     const first = tags[0] === townTag ? null : tagPlace(book, tags[0]!.slice(1));

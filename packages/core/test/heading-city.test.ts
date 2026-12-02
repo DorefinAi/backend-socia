@@ -378,7 +378,9 @@ describe("the desk's own cases of 24 Nov 2026 (owner: no #Jaipur fallback)", () 
   });
   it("Delhi cabinet (P3, 25 Nov 2026): a national story, #FirstIndiaNews #Delhi, no #Jaipur anywhere (\"दिल्लीः\" with a visarga for the colon)", () => {
     const d = live("btn_rj_breaking_24Nov_vks_1643_control_tv_big_breaking.txt", ["दिल्लीः केंद्रीय कैबिनेट की कल बैठक होगी", "कल सुबह 11 बजे कैबिनेट की बैठक"]);
-    expect(d.hashtags).toEqual([`#${BRAND_NATIONAL}`, "#Delhi"]);
+    // 2 Dec 2026: "दिल्लीः" is the desk's place, "#Delhi:" in front, as the desk posted "दिल्लीः DRDO भवन में…" on 30 Nov
+    expect(d.hashtags[0]).toBe(`#${BRAND_NATIONAL}`);
+    expect(d.bodyText.split("\n")[0]).toBe("#Delhi: केंद्रीय कैबिनेट की कल बैठक होगी");
     expect(allTags(d)).not.toContain("Jaipur");
     expect(d.hashtagSuggestions).not.toContain("#Jaipur");
   });

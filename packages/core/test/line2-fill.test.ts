@@ -41,3 +41,22 @@ describe("line 2 of at least 16 words when it came out under 15", () => {
     expect(xLen(assemblePostText(d.bodyText, d.hashtags, d.mentions))).toBeLessThanOrEqual(280);
   });
 });
+
+describe("4 Dec 2026: line 2 is about 1.5 lines on X", () => {
+  it("the Ladnun story (10 words before) and the Shivraj Chouhan post (2.4 lines before) both land near 1.5 lines", async () => {
+    const { line2AtWidth, xLines, LINE2_LINES } = await import("../src");
+    const ladnun = line2AtWidth(["लोकसभा अध्यक्ष ओम बिरला कल राजस्थान के लाडनूं में रहेंगे", "12वें अंतरराष्ट्रीय शांति एवं अहिंसा सम्मेलन ICPNA 2026 में मुख्य अतिथि के रूप में होंगे शामिल", "जैन विश्व भारती परिसर स्थित सुधर्मा सभा में सुबह 10 बजे करेंगे सम्मेलन का उद्घाटन"], "....", 200);
+    expect(ladnun.startsWith("लोकसभा अध्यक्ष ओम बिरला कल राजस्थान के लाडनूं में रहेंगे, 12वें")).toBe(true);
+    expect(xLines(ladnun)).toBeGreaterThanOrEqual(LINE2_LINES.min - 0.1);
+    expect(xLines(ladnun)).toBeLessThanOrEqual(LINE2_LINES.max);
+    const post = line2AtWidth(["आज का दिन ऐतिहासिक भी है और अभूतपूर्व भी, आज देश की माताओं-बहनों के सपनों को नई उड़ान मिली है। आदरणीय प्रधानमंत्री नरेंद्र मोदी जी के नेतृत्व में महिला सशक्तिकरण के एक नए युग का उदय हुआ है"], "....", 200);
+    expect(xLines(post)).toBeLessThanOrEqual(LINE2_LINES.max);
+    expect(xLines(post)).toBeGreaterThanOrEqual(1.3);
+  });
+  it("never ends on a linking word, and short points go whole without dots", async () => {
+    const { line2AtWidth, LINKING_WORDS } = await import("../src");
+    const l = line2AtWidth(["जोधपुर जिले के 89 परीक्षा केंद्रों पर हो रही परीक्षा", "अंतिम दिन की परीक्षा को लेकर प्रशासन ने की व्यापक तैयारियां", "सुरक्षा व्यवस्था के कड़े इंतजाम किए गए"], "....", 200);
+    expect(LINKING_WORDS.has(l.replace(/\.+$/, "").split(" ").at(-1)!)).toBe(false);
+    expect(line2AtWidth(["पुलिस मौके पर पहुंची", "जांच शुरू"], "....", 200)).toBe("पुलिस मौके पर पहुंची, जांच शुरू");
+  });
+});

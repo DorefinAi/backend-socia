@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BREAKING_BODY_FLOOR, BREAKING_POST_MAX, PlaceBook, assemblePostText, handleProposal, composeBreaking, parseBreaking, parseHandleRules, parsePartyHandles, parsePlacesData,
+  BREAKING_BODY_FLOOR, BREAKING_POST_MAX, LINE2_FLOOR_LINES, PlaceBook, xLines, assemblePostText, handleProposal, composeBreaking, parseBreaking, parseHandleRules, parsePartyHandles, parsePlacesData,
   parseReporterHandles, parseSubjectHandles, parseSuggestRules, slotFromTags, xLen, type BreakingDraft, type BreakingComposeOptions,
 } from "../src";
 
@@ -48,12 +48,12 @@ describe("P2: the draft fits X's 280", () => {
     expect(uncapped.mentions).toEqual(expect.arrayContaining(["@INCRajasthan", "@BJP4Rajasthan"]));
     const d = draft(SIROHI_FILE, SIROHI, SIROHI_AT);
     expect(xLen(post(d))).toBeLessThanOrEqual(280);
-    // Lines 1-2 as laid out without the cap: nothing more was cut
-    expect(d.bodyText).toBe(uncapped.bodyText);
     expect(d.headlineCut).toBe(false);
-    // Line 2 is whole points since 27 Nov 2026 (shorter than the old 130 cut): only the second party handle has to go
-    expect(d.mentions).toEqual(["@Dmsirohi", "@INCRajasthan"]);
-    expect(lengthMoves(d)).toEqual(["suggest:@BJP4Rajasthan"]);
+    // 4 Dec 2026: line 2 is about 1.5 lines; over 280 it gives way first, to about 1.3 lines, then the party handles go (as
+    // the desk posted it on X that day: both party handles dropped, the collector kept)
+    expect(xLines(d.bodyText.split("\n\n")[1]!)).toBeGreaterThanOrEqual(LINE2_FLOOR_LINES);
+    expect(d.mentions).toEqual(["@Dmsirohi"]);
+    expect(lengthMoves(d)).toEqual(["suggest:@BJP4Rajasthan", "suggest:@INCRajasthan"]);
     // Tighter: the second party named goes first, then the first, then the collector; offered first, reason "length"
     const tight = draft(SIROHI_FILE, SIROHI, SIROHI_AT, { xLimit: 250 });
     expect(xLen(post(tight))).toBeLessThanOrEqual(250);
@@ -118,12 +118,11 @@ describe("P2: the draft fits X's 280", () => {
     expect(xLen(post(d))).toBeLessThanOrEqual(280);
     expect(d.mentions).toContain("@jaipur_police");
     expect(lengthMoves(d)).toEqual([]);
-    // Line 2 cannot shrink inside a point: when only dropping it makes room, it goes and the police handle stays (it never
-    // loses both: a handle moved off comes back once line 2 has gone)
+    // 4 Dec 2026: on a much tighter limit line 2 shortens (on whole words) before any handle moves: the police stay
     const tight = draft(name, lines, at, { xLimit: 230 });
     expect(xLen(post(tight))).toBeLessThanOrEqual(230);
     expect(tight.mentions).toContain("@jaipur_police");
-    expect(tight.bodyText.split("\n\n")[1]).toBeUndefined();
+    expect(tight.bodyText.split("\n\n")[1]).toBeTruthy();
     expect(lengthMoves(tight)).toEqual([]);
   });
 

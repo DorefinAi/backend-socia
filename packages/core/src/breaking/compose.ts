@@ -495,6 +495,68 @@ export function plainHeadline(line1: string): string {
  * fit `max`, its comma-separated items the same way (a list on one line), else that whole point then `dots` as long as it
  * fits `room` (what the post has left under X's 280); else "". A point, or an item, is never cut.
  */
+/**
+ * Owner, 4 Dec 2026: line 2 is about 1.5 lines on X ("1.5 line should be it"), never past 1¾. Widths measured on X's
+ * desktop text (Segoe UI / Nirmala UI 15px, a 506px column) on 1,136 real lines: a letter 7.2px, a spacing vowel sign
+ * (ा ी ो …) 7.5px, a space 6px, a non-spacing sign (ि े ं …) nothing; the fit is within ±0.05 lines.
+ */
+export const LINE2_LINES = { min: 1.42, target: 1.5, max: 1.58 } as const;
+/** The shortest line 2 a full post may take to keep its handles under X's 280 (the owner's 4 Dec example: about 1.3 lines) */
+export const LINE2_FLOOR_LINES = 1.28;
+const X_LINE_PX = 506;
+/** How many lines of X's desktop timeline a text fills (see LINE2_LINES) */
+export function xLines(text: string): number {
+  let px = 0;
+  for (const c of text.normalize("NFC")) {
+    if (c === " ") px += 6;
+    else if (/\p{Mn}/u.test(c)) continue;
+    else px += /\p{Mc}/u.test(c) ? 7.5 : 7.2;
+  }
+  return px / X_LINE_PX;
+}
+
+/**
+ * Line 2 at about 1.5 lines (owner, 4 Dec 2026; replaces b10's whole points, 27 Nov / 1 Dec): the points in order, joined
+ * with ", ", cut on a whole word near LINE2_LINES.target, then `dots`. A point's or a comma's end between min and max wins;
+ * else the last word up to target; never a cut after a linking word ("ने", "पर", "की"…). Points that fill no more than
+ * max go whole, without dots. Never longer than `room` (what X's 280 leaves).
+ */
+export function line2AtWidth(points: string[], dots: string, room: number, keepHandlesRoom = Infinity): string {
+  const parts = points.map(trimPoint).filter(Boolean);
+  if (!parts.length || room <= 0) return "";
+  const all = parts.join(", ");
+  if (xLines(all) <= LINE2_LINES.max && xLen(all) <= room) return all;
+  const words: { text: string; end: boolean }[] = [];
+  parts.forEach((p, pi) => {
+    const ws = p.split(" ").filter(Boolean);
+    ws.forEach((w, i) => {
+      const last = i === ws.length - 1;
+      words.push({ text: last && pi < parts.length - 1 ? `${w},` : w, end: last || /[,،;]$/u.test(w) });
+    });
+  });
+  let line = "";
+  let natural = "";
+  let best = "";
+  // The longest cut, at least LINE2_FLOOR_LINES, that leaves every handle on the post
+  let fits = "";
+  for (const w of words) {
+    line = line ? `${line} ${w.text}` : w.text;
+    const out = line.replace(/[\s,،;:-]+$/u, "") + dots;
+    const width = xLines(out);
+    if (width > LINE2_LINES.max || xLen(out) > room) break;
+    const bare = w.text.replace(/[,،;]$/u, "").normalize("NFC");
+    if (LINKING_WORDS.has(bare)) continue;
+    if (width >= LINE2_FLOOR_LINES && xLen(out) <= keepHandlesRoom) fits = out;
+    if (width <= LINE2_LINES.target + 0.04) best = out;
+    if (w.end && width >= LINE2_LINES.min) natural = out;
+  }
+  const ideal = natural || best;
+  // Over 280 with every handle on: line 2 shortens first, to no less than LINE2_FLOOR_LINES; past that, P2 moves handles
+  const out = xLen(ideal) > keepHandlesRoom && fits ? fits : ideal;
+  // A stub is no line 2 (the old floor, BREAKING_BODY_FLOOR): a tight limit drops it
+  return xLen(out) >= BREAKING_BODY_FLOOR ? out : "";
+}
+
 /** A point with at least this many comma-separated items is a list written on one line (line 2 takes whole items) */
 const LIST_MIN_ITEMS = 3;
 /** Where a list on one line breaks into items: a comma (not one between two digits, "1,50,000"), "،" or ";" */
@@ -1174,10 +1236,10 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
     // and dropped under the floor (crispPoints)
     const avail = room - xLen(line1) - 2;
     const dots = breakingDots(plainHeadline(line1));
-    // b10 (owner, 1 Dec 2026): a line 2 under 15 words takes more whole points, up to 16 words, inside the room X's 280
-    // leaves with every tag-line item on: a longer line 2 never pushes a handle off the post (P2)
-    const xAvail = Math.min(avail, xLimit - xLen(assemblePostText("x", hashtags, mentions)) + 1 - xLen(line1) - 2);
-    const crisp = cutHead ? "" : fillLine2(story.points, dots, xAvail, crispPoints(story.points, dots, Math.min(bodyMax, avail), avail));
+    // Owner, 4 Dec 2026: about 1.5 lines on X (line2AtWidth); over 280 it gives way first, down to about 1.3 lines, so the
+    // handles stay; past that P2 below moves handles off, as before
+    const keepHandles = xLimit - xLen(assemblePostText("x", hashtags, mentions)) + 1 - xLen(line1) - 2;
+    const crisp = cutHead ? "" : line2AtWidth(story.points, dots, Math.min(avail, bodyMax), keepHandles);
     // P8 (owner, 25 Nov 2026): a file of a headline and one short line keeps that line ("सतीश पूनिया ने की अमित शाह से मुलाकात" /
     // "भाजपा मुख्यालय में आज की मुलाकात"): the floor drops a CUT stub ("आमजन...."), never the whole of the points when they fit
     const whole = story.points.map(trimPoint).filter(Boolean).join(", ");

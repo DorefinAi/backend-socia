@@ -634,6 +634,11 @@ export function nationalWithoutPlace(tags: FileTags | null | undefined, text: St
   // P3 (owner and lead, 25 Nov 2026): anything of Rajasthan's in the story (a place anywhere, an institution, a Rajasthan
   // leader as the subject, the desk's own Hindi place tag) keeps it Rajasthan: the desk posts Pilot's Punjab trip and
   // Gehlot's Delhi visit #RajasthanWithFirstIndia
+  // Owner, 4 Dec 2026: a Rajasthan leader's greeting or tribute on a national occasion (Dotasra's Navy Day wishes, the CM's
+  // tribute to Kalyan Singh) is #FirstIndiaNews when nothing but the leader is Rajasthan's: no Rajasthan place, no
+  // "राजस्थान", no "प्रदेश", no Rajasthan district code. A greeting to Rajasthan ("प्रदेशवासियों को…") stays Rajasthan's
+  // Local bodies and the state's own representatives are Rajasthan's too ("उमरैण पंचायत समिति", "पूर्व मंत्री … को जन्मदिन की बधाई")
+  if (greetingPost(tags, lines) && !stateWord && !book.district(tags.district)?.rajasthan && !LOCAL_BODY.test(lines.join(" । ")) && !rajasthanSignal(book, withoutLeaders(lines))) return true;
   if (rajasthanSignal(book, lines)) return false;
   // Rule 2 for EVERY file: the headline or the first point names a place outside Rajasthan ("यूपी चुनाव को लेकर बड़ी खबर",
   // "बिहार के वैशाली में PM मोदी"). A place named only further down never flips a story (as before 25 Nov)
@@ -715,6 +720,22 @@ const RAJASTHAN_LEADER =
  * रेनवाल रोड" is in Jaipur), one of its houses in Delhi, its institutions (ACB, RPSC, सचिवालय, its विधानसभा), one of its
  * leaders, or the desk's own unknown Hindi place tag leading the headline ("#कालाडेरा:", "#सियोल:" on the Chief Secretary's trip)
  */
+/** A local body or the state's own representative: a greeting about one of them is Rajasthan news */
+const LOCAL_BODY = /पंचायत|सरपंच|जिला\s*परिषद|नगर\s*पालिका|नगर\s*परिषद|नगर\s*निगम|विधायक|पूर्व\s*मंत्री|प्रधान\s*(?:पद|चुनाव)/u;
+/** A greeting or a tribute (4 Dec 2026) */
+const GREETING = /शुभकामना|बधाई|नमन|श्रद्धांजलि|श्रद्धासुमन|श्रद्धा\s+सुमन|जयंती|पुण्यतिथि|दिवस/u;
+/** A leader's own post (MJSM, "की पोस्ट", "ने दी शुभकामनाएं", "ने किया नमन") that greets or pays tribute */
+function greetingPost(tags: FileTags, lines: readonly string[]): boolean {
+  const head = (lines[0] ?? "").normalize("NFC").trim();
+  // Only a file no reporter filed (MJSM, the TV desk): a reporter's greeting story ("मुख्य सचिव ने दी बधाई" to the State
+  // Election Commission) is news of the state. The greeting in the headline or the first point, not further down
+  if (tags.reporter) return false;
+  const own = tags.other.includes("MJSM") || LEADER_POST.test(head) || /(?:की|का)\s+पोस्ट|ने\s+किया\s+नमन|ने\s+(?:दी|दीं)\s+\S+/u.test(head);
+  return own && GREETING.test(lines.slice(0, 2).join(" । "));
+}
+/** The story's lines without Rajasthan's leaders' names: what is left decides whether anything else is Rajasthan's */
+const withoutLeaders = (lines: readonly string[]): string[] => lines.map((l) => l.replace(new RegExp(RAJASTHAN_LEADER.source, "gu"), " "));
+
 function rajasthanSignal(book: PlaceBook, lines: readonly string[]): boolean {
   const all = lines.join(" । ");
   if (/राजस्थान/u.test(all) || RAJASTHAN_HOUSE.test(all) || RAJASTHAN_INSTITUTION.test(all)) return true;
@@ -764,7 +785,8 @@ const AMBIGUOUS_BEFORE = /(?:शासित|देश)[\s-]*$/u;
 export function stateWordKind(book: PlaceBook, text: StoryText): "rajasthan" | "ambiguous" | null {
   const all = storyLines(text).join(" । ");
   let ambiguous = false;
-  for (const m of all.matchAll(/प्रदेश(?![\p{L}\p{M}])/gu)) {
+  // "प्रदेशवासियों", "प्रदेशवासी" are the state word too ("समस्त प्रदेशवासियों को दीपावली की शुभकामनाएं")
+  for (const m of all.matchAll(/प्रदेश(?:वासी|वासियों)?(?![\p{L}\p{M}])/gu)) {
     const before = all.slice(0, m.index);
     // Inside a word ("मध्यप्रदेश"): not the state word
     if (/[\p{L}\p{M}]$/u.test(before)) continue;

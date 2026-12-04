@@ -158,6 +158,15 @@ function townSpellingsIn(headline: string): string[] {
   return [w.slice(0, 2).join(" "), w.slice(0, 3).join(" ")];
 }
 
+/** The one Rajasthan district a headline names (a district or a town of one district), routes and buildings aside */
+function headlineRajasthanDistrict(book: PlaceBook, headline: string): DistrictInfo | null {
+  for (const m of book.find(withoutRoutesAndBuildings(headline))) {
+    const d = m.entry.data.districts;
+    if (m.entry.data.kind !== "national" && d.length === 1 && d[0]!.rajasthan) return d[0]!;
+  }
+  return null;
+}
+
 /** R8: a place's name as the card shows it: a national one with its spaces ("UttarPradesh" → "Uttar Pradesh") */
 export function cardName(info: DistrictInfo): string {
   return info.rajasthan ? info.name : info.name.replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -976,7 +985,14 @@ export function composeBreaking(story: BreakingComposeInput, rules: HandleRules,
   // leads even a headline opening with that city ("#Jaipur: जयपुर डिस्कॉम…") and the card keeps "Jaipur:". A place the desk
   // wrote at the start still wins over the rule, and no town tag is ever dropped (owner: "use the Always rule only when no district")
   const townTag = story.town && story.town !== place?.hi && !deskTagNamesTown(place, story.town) ? townHashtag(book.townTag(story.town) ?? story.town) : "";
-  const lineOne = place ?? (policy?.layer === "emit" ? policy.district : null);
+  // Owner, 4 Dec 2026: a reporter's outside dateline ("दिल्ली" on Ashvini's file) over a Rajasthan story whose headline names a
+  // Rajasthan place ("ओम बिरला कल लाडनूं में…") leads with that place's district, not "#Delhi:". The brand and the handles
+  // are as before
+  // Not on a Supreme Court or CBI story (the desk posts those "#Delhi:"), nor a Rajasthan leader's Delhi trip the headline
+  // names ("सांसद सीपी जोशी दिल्ली दौरे पर" stays "#Delhi:")
+  const datelineStays = /सुप्रीम\s*कोर्ट|Supreme\s+Court|शीर्ष\s+अदालत|(?<![A-Za-z])(?:SC|CBI)(?![A-Za-z])|सीबीआई/iu.test([headline, ...story.points].join(" ")) || textPlace(book, [headline], isNationalCity)?.name === place?.name;
+  const datelinePlace = place && !place.rajasthan && rajasthan && !datelineStays ? headlineRajasthanDistrict(book, headline) : null;
+  const lineOne = datelinePlace ?? place ?? (policy?.layer === "emit" ? policy.district : null);
   // Line 1 leads with the reporter's own city: by the rule, or because the place written is that city ("जयपुर DISCOM का…")
   const alwaysPolicy =
     profile?.districtAlways && policyDistrict && policyFits && !deskRun && !isVideoHeadline(headline) && lineOne?.name === policyDistrict.name && (place || policy?.layer === "emit")

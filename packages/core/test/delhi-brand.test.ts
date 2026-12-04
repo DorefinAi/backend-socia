@@ -179,3 +179,27 @@ describe("review fixes, 2 Dec 2026: प्रदेश, MJSM, the visarga", () =
     expect(line1(worker("BTN_RJ_BREAKING_2344_2DEC_VT_CONTROL_TV_BIG.txt", ["दिल्लीः मंत्री ने कहा: बिल पास होगा", "संसद में चर्चा"]))).toBe("#Delhi: मंत्री ने कहा: बिल पास होगा");
   });
 });
+
+describe("4 Dec 2026: national greetings and the outside dateline", () => {
+  it("a Rajasthan leader's greeting on a national occasion is #FirstIndiaNews", () => {
+    expect(worker("BTN_RJ_BREAKING_6101_4DEC_US_CONTROL_MJSM.txt", ["पीसीसी चीफ गोविन्द सिंह डोटासरा की पोस्ट", "देश की रक्षा एवं सेवा के लिए हमेशा तत्पर रहने वाले भारतीय नौसैनिकों को नौसेना दिवस की हार्दिक बधाई"]).rajasthan).toBe(false);
+    expect(worker("BTN_RJ_BREAKING_6117_4DEC_US_CONTROL_MJSM.txt", ["सीएम भजनलाल शर्मा ने किया नमन", "भारत के पूर्व राष्ट्रपति डॉ. राजेंद्र प्रसाद की जयंती पर किया नमन"]).rajasthan).toBe(false);
+  });
+  it("…but a greeting to Rajasthan, a local body or a Rajasthan place stays Rajasthan's", () => {
+    expect(worker("BTN_RJ_BREAKING_2081_1DEC_mh_CONTROL_MJSM.txt", ["सीएम भजनलाल शर्मा ने दी शुभकामनाएं", "समस्त प्रदेशवासियों को पर्व की हार्दिक शुभकामनाएं"]).rajasthan).toBe(true);
+    expect(worker("btn_rj_breaking_6089_2dec_us_control_MJSM.txt", ["नेता प्रतिपक्ष टीकाराम जूली की पोस्ट", "उमरैण पंचायत समिति के नवनिर्वाचित प्रधान को बधाई"]).rajasthan).toBe(true);
+    expect(worker("BTN_RJ_BREAKING_6120_4DEC_US_CONTROL_MJSM.txt", ["सीएम भजनलाल शर्मा ने दी शुभकामनाएं", "जोधपुर स्थापना दिवस की हार्दिक शुभकामनाएं"]).rajasthan).toBe(true);
+  });
+  it("a reporter's greeting story stays as it was (the CS's wishes, Rituraj)", () => {
+    expect(worker("BTN_RJ_BREAKING_6015_6NOV_US_CONTROL_Rituraj_BIG.txt", ["राज्य निर्वाचन आयुक्त और उनकी टीम को मुख्य सचिव ने दी बधाई", "पंचायत चुनाव सफलतापूर्वक संपन्न कराने पर दी बधाई"]).rajasthan).toBe(true);
+  });
+  it("a 'दिल्ली' dateline over a Rajasthan place in the headline leads with that place", () => {
+    const d = worker("BTN_RJ_BREAKING_6048_4DEC_US_CONTROL_ashvini_dl_big_full.txt", ["दिल्ली", "लोकसभा स्पीकर ओम बिरला कल लाडनूं में अंतरराष्ट्रीय सम्मेलन का करेंगे उद्घाटन", "लोकसभा अध्यक्ष ओम बिरला कल राजस्थान के लाडनूं में रहेंगे"]);
+    expect(d.rajasthan).toBe(true);
+    expect(line1(d)).toMatch(/^#Didwana: /);
+  });
+  it("…but a Supreme Court story and a Delhi trip keep '#Delhi:'", () => {
+    expect(line1(worker("BTN_RJ_BREAKING_6135_30NOV_US_CONTROL_kumar_Gorav_big.txt", ["दिल्ली", "हिंडौन में नियुक्त तत्कालीन एडीजे को सुप्रीम कोर्ट से बड़ी राहत", "राजस्थान हाईकोर्ट की टिप्पणी हटाने के निर्देश"]))).toMatch(/^#Delhi: /);
+    expect(line1(worker("BTN_RJ_BREAKING_6060_20NOV_US_CONTROL_Ashvini_dl_big.txt", ["दिल्ली", "आज चित्तौड़गढ़ सांसद सीपी जोशी दिल्ली दौरे पर", "केंद्रीय मंत्रियों से करेंगे मुलाकात"]))).toMatch(/^#Delhi: /);
+  });
+});

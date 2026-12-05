@@ -26,6 +26,8 @@
     "@navinsharmabki: api.fxtwitter.com returned 404 on 12 Nov; check the account live on X before removing it (brief §5.3)",
     "confirm @svoruganti1466 is the Chief Secretary's account"
   ],
+  "_home_districts_note": "Owner, 5 Dec 2026: reporters known by their file-name word whose X handle is not known, with the district they file from. A file naming one and carrying no district code reads as that district's file (as if it carried the district code). Tags nobody. Add one as \"WORD\": \"District\" (a district as rajasthan-places.json names it).",
+  "home_districts": { "YOUNUS": "Nagaur" },
   "entries": [
     {
       "handle": "@rituraj9999",

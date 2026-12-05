@@ -82,3 +82,20 @@ describe("review fixes, 2 Dec 2026", () => {
     }
   });
 });
+
+describe("5 Dec 2026: Younus files from Nagaur (home_districts)", () => {
+  it("a Younus file with no district code naming जयपुर and नागौर is '#Nagaur:', never #Jaipur", () => {
+    const d = worker("BTN_RAJ_BREAKING_1385_5DEC_NDR_younus_BIG.txt", ["निजी स्कूल संचालकों के जयपुर धरने को नागौर प्राइवेट स्कूल एसोसिएशन का समर्थन", "7 दिसंबर सोमवार को जयपुर शहीद स्मारक पर धरने में शामिल होंगे जिले के निजी स्कूल संचालक"]);
+    expect(d.bodyText.split("\n")[0]).toMatch(/^#Nagaur: /);
+    expect(`${d.bodyText} ${d.hashtags.join(" ")} ${d.mentions.join(" ")}`).not.toMatch(/Jaipur|jaipur/);
+  });
+  it("his NGR files and a place he writes are unchanged", () => {
+    expect(worker("BTN_RJ_BREAKING_04DEC_2772_AM_CONTROL_YOUNUS_NGR_BIG_.txt", ["11 माह से फरार वांछित आरोपी कैलाश गिरफ्तार", "पुलिस ने की कार्रवाई"]).bodyText).toMatch(/^#Nagaur: /);
+    const d = worker("btn_rj_breaking_05Dec_vks_1580_control_younus_big.txt", ["डीडवाना", "डीडवाना में किसानों का प्रदर्शन", "कलेक्टर को सौंपा ज्ञापन"]);
+    expect(`${d.bodyText} ${d.hashtags.join(" ")}`).toMatch(/Didwana/);
+  });
+  it("another reporter's file is untouched", () => {
+    const d = worker("BTN_RJ_BREAKING_2021_25NOV_mh_CONTROL_Rituraj_big.txt", ["मुख्यमंत्री भजनलाल शर्मा ने ली बैठक", "विकास कार्यों की समीक्षा"]);
+    expect(d.bodyText).toMatch(/^#Jaipur: /);
+  });
+});

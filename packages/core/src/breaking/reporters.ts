@@ -109,6 +109,12 @@ export interface ReporterHandlesData {
    * is not Om Sharma (alias "OM"). Read as one unit and skipped, never tagged (owner, 20 Nov 2026).
    */
   not_reporters?: string[];
+  /**
+   * Owner, 5 Dec 2026: reporters the desk knows by their file-name word whose X handle is not known, with the district they
+   * file from ({ "YOUNUS": "Nagaur" }). A file naming one and carrying no district code reads as that district's file
+   * (Younus's "BTN_RAJ_BREAKING_1385_5DEC_NDR_younus_BIG" went out #Jaipur from "…जयपुर धरने को नागौर…"). Tags nobody.
+   */
+  home_districts?: Record<string, string>;
   /** The smoothing and threshold of the prior (§3.4) */
   prior_settings?: { m?: number; min_score?: number; min_n?: number };
   /** The share of ALL posts carrying each handle (no @) or "#Tag": what a small sample is pulled towards */
@@ -175,6 +181,8 @@ export interface ReporterRules {
   profiles?: ReadonlyMap<string, ReporterProfile>;
   /** The file's ambiguous_tokens, as keys: always "collision" */
   ambiguous?: ReadonlySet<string>;
+  /** The file's home_districts, by file-name key ("YOUNUS" → "Nagaur") */
+  homeDistricts?: ReadonlyMap<string, string>;
   /** The file's not_reporters, as keys ("OM_PRAKASH"): skipped as one unit, tag nobody */
   notReporters?: ReadonlySet<string>;
   prior?: PriorSettings;
@@ -368,8 +376,15 @@ export function parseReporterHandles(json: unknown, problem: (message: string) =
     reject(`not_reporters: must be a list of names, ["OM PRAKASH", ...]`);
   }
   const notReporters = new Set(strings(root.not_reporters).map(reporterKey).filter(Boolean));
+  const homeDistricts = new Map<string, string>();
+  const hd = root.home_districts;
+  if (hd !== undefined && (!hd || typeof hd !== "object" || Array.isArray(hd) || Object.values(hd).some((v) => typeof v !== "string" || !v.trim()))) {
+    reject(`home_districts: must be { "<FILE-NAME WORD>": "<District>", ... }`);
+  } else if (hd) {
+    for (const [k, v] of Object.entries(hd)) { const key = reporterKey(k); if (key) homeDistricts.set(key, v.trim()); }
+  }
   const rules: ReporterRules = {
-    byToken: new Map(), conflicts: new Set(ambiguous), count: 0, handles, verifiedHandles, profiles, ambiguous, notReporters, prior: parsePriorSettings(root, (m) => settingsProblems.push(m)), types,
+    byToken: new Map(), conflicts: new Set(ambiguous), count: 0, handles, verifiedHandles, profiles, ambiguous, notReporters, homeDistricts, prior: parsePriorSettings(root, (m) => settingsProblems.push(m)), types,
   };
   if (rejects.length) throw new DataFileRejected("reporter-handles", rejects);
   // This file's own handles (and their types) are part of the directory a prior may name
@@ -459,7 +474,7 @@ export function parseReporterHandles(json: unknown, problem: (message: string) =
 }
 
 /** Keys of the file's top level: inside an entry they are a misplaced edit, and reject that entry */
-const FILE_LEVEL_KEYS = ["prior_settings", "prior_base_rates", "ambiguous_tokens", "not_reporters", "entries", "version"] as const;
+const FILE_LEVEL_KEYS = ["prior_settings", "prior_base_rates", "ambiguous_tokens", "not_reporters", "home_districts", "entries", "version"] as const;
 
 /** A token the desk taught us by hand, from handle_directory (source "reporter") */
 export interface LearnedReporterToken {
@@ -489,6 +504,7 @@ export function mergeReporterTokens(rules: ReporterRules, allLearned: readonly L
     // The file's profiles, ambiguous tokens and prior settings carry over: a learned token adds a NAME only
     ...(rules.profiles && { profiles: rules.profiles }),
     ...(rules.ambiguous && { ambiguous: rules.ambiguous }),
+    ...(rules.homeDistricts && { homeDistricts: rules.homeDistricts }),
     ...(rules.prior && { prior: rules.prior }),
     ...(rules.types && { types: rules.types }),
     byToken: new Map(rules.byToken),
@@ -682,4 +698,16 @@ const CARVED_FROM: ReadonlyMap<string, string> = new Map(
  */
 export function reporterDistrict(m: ReporterMatch | null | undefined): string | null {
   return m && !m.bureau && m.districts.length === 1 ? m.districts[0]! : null;
+}
+
+/**
+ * The district a file comes from by its reporter's home district (home_districts), when the file name carries no district
+ * code: one word of the reporter part ("BTN_RAJ_BREAKING_1385_5DEC_NDR_younus_BIG" → YOUNUS → Nagaur). Null otherwise.
+ */
+export function homeDistrictOf(token: string | null | undefined, rules: ReporterRules): string | null {
+  if (!token || !rules.homeDistricts?.size) return null;
+  const whole = rules.homeDistricts.get(reporterKey(token));
+  if (whole) return whole;
+  for (const w of reporterKey(token).split("_")) { const d = w && rules.homeDistricts.get(w); if (d) return d; }
+  return null;
 }

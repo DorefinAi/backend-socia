@@ -18,7 +18,7 @@ import { pickCategoryTags } from "./categories";
 import { pickHandlesExplained, type HandlePick, type HandleRules } from "./handles";
 import { EMPTY_DESK_HANDLE_RULES, type DeskHandleRules } from "./desk-handles";
 import { EMPTY_PARTY_RULES, partyOfLeader, type PartyRules } from "./parties";
-import { EMPTY_REPORTER_RULES, pickReporter, pickReporters, reporterDistrict, reporterProfile, type ReporterMatch, type ReporterRules } from "./reporters";
+import { EMPTY_REPORTER_RULES, homeDistrictOf, pickReporter, pickReporters, reporterDistrict, reporterProfile, type ReporterMatch, type ReporterRules } from "./reporters";
 import { EMPTY_BEAT_RULES, reporterPrior, type BeatRules } from "./prior";
 import { officeSuggestions } from "./offices";
 import { stateCapitalStory } from "./capital";
@@ -821,7 +821,11 @@ export function rankHandleSuggestions(list: readonly HandlePick[], types: Readon
   return list.map((h, i) => ({ h, i, r: rank(h) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.h);
 }
 
-export function composeBreaking(story: BreakingComposeInput, rules: HandleRules, book: PlaceBook, opts: BreakingComposeOptions = {}): BreakingDraft {
+export function composeBreaking(input: BreakingComposeInput, rules: HandleRules, book: PlaceBook, opts: BreakingComposeOptions = {}): BreakingDraft {
+  // Owner, 5 Dec 2026: a file with no district code, by a reporter whose home district the reporter file lists (Younus →
+  // Nagaur), reads as that district's file: the same as "…_YOUNUS_NGR_…"
+  const home = !input.fileDistrict ? homeDistrictOf(input.reporterToken, opts.reporters ?? EMPTY_REPORTER_RULES) : null;
+  let story: BreakingComposeInput = home && book.district(home) ? { ...input, fileDistrict: book.district(home)!.name } : input;
   const {
     version = "0", topics = null, subjects = EMPTY_SUBJECT_RULES, desk = EMPTY_DESK_HANDLE_RULES,
     reporters = EMPTY_REPORTER_RULES, parties = EMPTY_PARTY_RULES, limit = BREAKING_POST_MAX, xLimit = X_LIMIT, bodyMax = BREAKING_BODY_MAX,

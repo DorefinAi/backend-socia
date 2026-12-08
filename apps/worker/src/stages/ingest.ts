@@ -243,17 +243,37 @@ export class Ingest {
     return out;
   }
 
-  /** Returns false when the bytes were already ingested (same sha256). */
+  /** Returns false when the bytes were already ingested (same sha256) and the path's story already holds them; true when a story was made or re-read. */
   async ingestFile(file: RemoteFile): Promise<boolean> {
     const { db, storage, source, orgId, log } = this.deps;
     const bytes = await source.read(file.path);
     const sha256 = createHash("sha256").update(bytes).digest("hex");
 
-    const [dupe] = await db.select({ id: ingestedFiles.id }).from(ingestedFiles).where(and(eq(ingestedFiles.orgId, orgId), eq(ingestedFiles.sha256, sha256)));
+    const [dupe] = await db.select({ id: ingestedFiles.id, sourcePath: ingestedFiles.sourcePath }).from(ingestedFiles).where(and(eq(ingestedFiles.orgId, orgId), eq(ingestedFiles.sha256, sha256)));
     if (dupe) {
       // Same bytes saved again (only the time changed): record the new size|time so the path counts as done
-      if (this.breaking) await db.update(ingestedFiles).set({ mtime: file.mtime, sourcePath: file.path }).where(and(eq(ingestedFiles.id, dupe.id), eq(ingestedFiles.sourcePath, file.path)));
-      return false;
+      if (!this.breaking) return false;
+      if (dupe.sourcePath !== file.path) return false;
+      // Same path, same bytes as an EARLIER save, with other text saved in between (real text, then a blank
+      // placeholder, then the real text again: 8 Dec 2026, file 2047). The story was rebuilt from the in-between
+      // text, so skipping here would leave the desk on text the file no longer holds. Rebuild it from this row.
+      return db.transaction(async (tx) => {
+        // This row is the path's newest save now (its size|time is what the next listing is compared with)
+        await tx.update(ingestedFiles).set({ mtime: file.mtime, ingestedAt: sql`now()` }).where(eq(ingestedFiles.id, dupe.id));
+        // The path's newest story decides: if it was built from other text, rebuild it from this row. After a post,
+        // breakingStory makes an update story instead (the posted story keeps its row), so "a story points at this row"
+        // is not enough.
+        const [newest] = await tx
+          .select({ id: stories.id, fileId: stories.fileId })
+          .from(stories)
+          .innerJoin(ingestedFiles, eq(ingestedFiles.id, stories.fileId))
+          .where(and(eq(stories.orgId, orgId), eq(ingestedFiles.sourcePath, file.path), eq(stories.layout, "breaking")))
+          .orderBy(desc(stories.createdAt))
+          .limit(1);
+        if (!newest || newest.fileId === dupe.id) return false;
+        await this.breakingStory(tx, dupe.id, file, slugParts(file.name).slug);
+        return true;
+      });
     }
 
     const parts = slugParts(file.name);

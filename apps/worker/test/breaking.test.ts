@@ -1060,6 +1060,95 @@ describe("BreakingShareSource (no database)", () => {
     expect((await h.db.select().from(postDrafts).where(eq(postDrafts.id, first!.id)))[0]!.status).toBe("published");
   }, 60_000);
 
+  it("real text, then a blank save, then the SAME real text again: the story is read again and the draft is ready (8 Dec 2026, file 2047)", async () => {
+    const ingest = ingestFor();
+    await settle(ingest);
+    const name = "btn_rj_breaking_29Oct_vks_1566_control_Reporter_big_breaking_full.txt";
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(1);
+    const [first] = await h.db.select().from(postDrafts);
+    expect(first).toMatchObject({ status: "ready" });
+
+    // A blank placeholder is written over it: the story and draft fail
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, "");
+    expect(await settle(ingest)).toBe(1);
+    expect((await h.db.select().from(stories).where(eq(stories.id, first!.storyId)))[0]).toMatchObject({ status: "failed" });
+
+    // The real text, byte for byte as the first save, is written again. Same bytes as an earlier save is not "nothing new":
+    // the story must follow the file
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(1);
+    const back = await h.db.select().from(postDrafts).where(eq(postDrafts.storyId, first!.storyId));
+    expect(back).toHaveLength(1);
+    expect(back[0]).toMatchObject({ id: first!.id, status: "ready", renderError: null });
+    expect((await h.db.select().from(stories).where(eq(stories.id, first!.storyId)))[0]).toMatchObject({ status: "composed" });
+    // No second story, and the same file is not read again on the next listing
+    expect(await h.db.select().from(stories)).toHaveLength(1);
+    expect(await settle(ingest)).toBe(0);
+
+    // A true duplicate (nothing in between) is still skipped
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(0);
+    expect(await h.db.select().from(stories)).toHaveLength(1);
+  }, 60_000);
+
+  it("same text again after a POSTED draft and an in-between blank: the update story is read again, and A -> B -> A -> B keeps following the file", async () => {
+    const ingest = ingestFor();
+    await settle(ingest);
+    const name = "btn_rj_breaking_29Oct_vks_1566_control_Reporter_big_breaking_full.txt";
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(1);
+    const [first] = await h.db.select().from(postDrafts);
+    await h.db.update(postDrafts).set({ status: "published" }).where(eq(postDrafts.id, first!.id));
+
+    // Blank saved over the posted text: a new "update" story, which fails
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, "");
+    expect(await settle(ingest)).toBe(1);
+    const stories2 = await h.db.select().from(stories);
+    expect(stories2).toHaveLength(2);
+    const update = stories2.find((x) => x.id !== first!.storyId)!;
+    expect(update).toMatchObject({ status: "failed" });
+
+    // The posted text again, byte for byte: the update story follows the file; the posted story is not touched
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(1);
+    const rows = await h.db.select().from(ingestedFiles);
+    const textRow = rows.find((r) => r.bytes > 0)!;
+    expect(await h.db.select().from(stories)).toHaveLength(2);
+    expect((await h.db.select().from(stories).where(eq(stories.id, update.id)))[0]).toMatchObject({ fileId: textRow.id, status: "composed" });
+    expect((await h.db.select().from(stories).where(eq(stories.id, first!.storyId)))[0]).toMatchObject({ fileId: textRow.id });
+    expect((await h.db.select().from(postDrafts).where(eq(postDrafts.id, first!.id)))[0]!.status).toBe("published");
+    expect(await settle(ingest)).toBe(0);
+
+    // Blank again, then the text again: each save is followed, nothing doubles up
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, "");
+    expect(await settle(ingest)).toBe(1);
+    expect((await h.db.select().from(stories).where(eq(stories.id, update.id)))[0]).toMatchObject({ status: "failed" });
+    clock += 60_000;
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(1);
+    expect((await h.db.select().from(stories).where(eq(stories.id, update.id)))[0]).toMatchObject({ fileId: textRow.id, status: "composed" });
+    expect(await h.db.select().from(stories)).toHaveLength(2);
+  }, 60_000);
+
+  it("the same text under ANOTHER file name is still skipped as a duplicate", async () => {
+    const ingest = ingestFor();
+    await settle(ingest);
+    const name = "btn_rj_breaking_29Oct_vks_1566_control_Reporter_big_breaking_full.txt";
+    await put("29_OCTOBER_2026", name, fixture(name));
+    expect(await settle(ingest)).toBe(1);
+    clock += 60_000;
+    await put("29_OCTOBER_2026", "btn_rj_breaking_29Oct_vks_1567_control_Reporter_big_breaking_full.txt", fixture(name));
+    expect(await settle(ingest)).toBe(0);
+    expect(await h.db.select().from(stories)).toHaveLength(1);
+  }, 60_000);
+
   it("re-saved as junk or with no text: the earlier unposted draft leaves the queue, to Failed with the reason (M1)", async () => {
     const ingest = ingestFor();
     await settle(ingest);

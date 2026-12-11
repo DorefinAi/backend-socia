@@ -864,3 +864,15 @@ describe("the shared crispPoints cases (b8 decisions #11)", () => {
     for (const c of cases) expect(crispPoints(c.points, c.dots, c.max)).toBe(c.expected);
   });
 });
+
+describe("a desk note with no colon, the order word before 'फुलस्क्रीन' (11 Dec 2026)", () => {
+  it("is taken out of the post, never its first line", () => {
+    const name = "BTN_RJ_BREAKING_6200_11DEC_BN_CONTROL_lakshman_big.txt";
+    const s = parseBreaking(
+      `${name.replace(/\.txt$/, "")}\n\nनोट असाइमेंट पर भेजी केंद्रीय मंत्री भूपेंद्र यादव की फोटो के साथ कराएं फुलस्क्रीन\n\nबीकानेर: लक्षण राघव की रिपोर्ट, UP का चुनावी रण, केंद्रीय मंत्री भूपेंद्र यादव को कमान\n`,
+      name, book,
+    );
+    expect(s.headline).not.toContain("फुलस्क्रीन");
+    expect([s.headline, ...s.points].join(" ")).not.toContain("नोट असाइमेंट");
+  });
+});

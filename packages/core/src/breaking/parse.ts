@@ -123,7 +123,7 @@ const FULL_COPY_MIN_LETTERS = 4;
  */
 const SECTION_LABEL = /^(?:बर्थ\s*-?\s*डे|बर्थडे|birth\s*-?\s*day)[\s!।.]*$/iu;
 /** A line that is nothing but a fullscreen instruction ("फोटो के साथ फुलस्क्रीन करावें"): never a news line that only mentions it */
-const FULLSCREEN_ONLY = /(?:फुल\s*स्क्रीन\s*(?:करावें|कराएं|करें|कराये|चलावें|चलाएं)|full\s*screen\s+(?:only|karayen))[\s।.!]*$/iu;
+const FULLSCREEN_ONLY = /(?:फुल\s*स्क्रीन\s*(?:करावें|कराएं|करें|कराये|चलावें|चलाएं)|(?:कराव?ें|कराएं|कराए|कराये|करें)\s*फुल\s*स्क्रीन|full\s*screen\s+(?:only|karayen))[\s।.!]*$/iu;
 /**
  * A desk instruction, taken out of the post (owner, 17 Nov 2026: a news line is never taken out because it MENTIONS
  * fullscreen): a line starting "नोट :-" / "NOTE :" (marker then a space), or "नोट---हाईकोर्ट की फोटो ..." (marker

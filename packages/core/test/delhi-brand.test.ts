@@ -36,11 +36,19 @@ describe("rule 1: the CM's Delhi visit is Rajasthan's, with or without dl in the
     ["BTN_RJ_BREAKING_2318_2DEC_VT_CONTROL_ASHVINI_BIG_FULL_CM.txt"],
     ["BTN_RJ_BREAKING_2015_2DEC_mh_CONTROL_ashvini_dl_big_cm.txt"],
     ["BTN_RJ_BREAKING_2318_2DEC_VT_CONTROL_TV_BIG_FULL_CM.txt"],
-  ])("%s → #RajasthanWithFirstIndia, \"#Delhi:\" in front", (name) => {
+  ])("%s → \"#Delhi:\" in front, and #FirstIndiaNews (owner, 11 Dec 2026: Delhi never carries the Rajasthan brand)", (name) => {
     const d = worker(name, CM_VISIT);
     expect(d.rajasthan).toBe(true);
-    expect(d.hashtags[0]).toBe(`#${BRAND_RAJASTHAN}`);
+    expect(d.hashtags[0]).toBe(`#${BRAND_NATIONAL}`);
     expect(line1(d)).toMatch(/^#Delhi: /);
+  });
+  it("a CM story filed under dl with no Delhi event in the copy is not '#Delhi:' + Rajasthan brand (9 Dec, file 2126)", () => {
+    const d = worker("BTN_RJ_BREAKING_2126_9DEC_mh_CONTROL_gaurav_mishra_dl_big_cm.txt", [
+      "मुख्यमंत्री भजनलाल शर्मा करेंगे राजस्थान फाउंडेशन के NRR चैप्टर्स से मुलाकात",
+      "मुख्यमंत्री कार्यालय में देश-विदेश में स्थित चैप्टर्स के अध्यक्षों से होगी चर्चा",
+      "रामावतार किला दिल्ली",
+    ]);
+    expect(!(d.hashtags[0] === `#${BRAND_RAJASTHAN}` && /#Delhi/.test(line1(d)))).toBe(true);
   });
   it("a Rajasthan district named in the headline also keeps a dl file Rajasthan's", () => {
     const d = worker("BTN_RJ_BREAKING_6098_2NOV_US_CONTROL_ashvini_dl_big_full.txt", ["झुंझुनूं के छापोली में करंट लगने से 8 मजदूरों की मौत का मामला", "सुप्रीम कोर्ट में सुनवाई"]);

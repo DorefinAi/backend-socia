@@ -872,7 +872,18 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
   // decides here (FL5).
   // A stated place outside Rajasthan gives way to the story's own judgement when that is Rajasthan (owner, 2 Dec 2026: the CM's
   // Delhi visit filed under "dl" is #RajasthanWithFirstIndia; isRajasthanStory decides it)
-  const rajasthan = place ? place.rajasthan || story.rajasthan === true : (videoBrand(story, book) ?? story.rajasthan);
+  const rajasthanStory = place ? place.rajasthan || story.rajasthan === true : (videoBrand(story, book) ?? story.rajasthan);
+  // Owner, 4 Dec 2026: an outside dateline ("दिल्ली" on Ashvini's file) over a Rajasthan story whose headline names a
+  // Rajasthan place ("ओम बिरला कल लाडनूं में…") leads with that place's district, not "#Delhi:". The brand and the handles
+  // are as before
+  // Not on a Supreme Court or CBI story (the desk posts those "#Delhi:"), nor a Rajasthan leader's Delhi trip the headline
+  // names ("सांसद सीपी जोशी दिल्ली दौरे पर" stays "#Delhi:")
+  const headline = story.headline.normalize("NFC").replace(/\s+/g, " ").trim();
+  const datelineStays = /सुप्रीम\s*कोर्ट|Supreme\s+Court|शीर्ष\s+अदालत|(?<![A-Za-z])(?:SC|CBI)(?![A-Za-z])|सीबीआई/iu.test([headline, ...story.points].join(" ")) || textPlace(book, [headline], isNationalCity)?.name === place?.name;
+  const datelinePlace = place && !place.rajasthan && rajasthanStory && !datelineStays ? headlineRajasthanDistrict(book, headline) : null;
+  // Owner, 11 Dec 2026: a post that leads with a city outside Rajasthan ("#Delhi:") never carries the Rajasthan brand
+  // (#RajasthanWithFirstIndia); it is #FirstIndiaNews. Reverses the 2 Dec rule for the CM's/leaders' Delhi visits
+  const rajasthan = place && !place.rajasthan && !datelinePlace ? false : rajasthanStory;
   // A word naming another district: "बूंदी SP ने" in a Jaipur story does not tag Jaipur's police
   const elsewhere = (word: string) => {
     const p = book.lookup(word);
@@ -891,7 +902,6 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
   let handles = picked.handles;
   // The headline's district tags (two districts: a conflict when none was taken as stated)
   const headlineTags = place ? [] : headlineDistrictTags(book, story.rawHeadline ?? story.headline);
-  const headline = story.headline.normalize("NFC").replace(/\s+/g, " ").trim();
   // The desk's own tag run kept in the headline ("#Congress #Kota: ...", "#BJP: ..."). With a place in it, line 1 is
   // as written and no tag is added. A run of party, topic or label tags only ("#BJP:", "#Congress #INC:") does not
   // fill the district slot (handle fixes F10): the stated district or a reporter's desk rule still goes in front of it
@@ -932,7 +942,7 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
   const policyFits = !!policyDistrict && (rajasthan || !policyDistrict.rajasthan);
   const policy = policyDistrict && policyFits && profile && !deskWrotePlace ? { district: policyDistrict, layer: isVideoHeadline(headline) ? ("suggest" as const) : ("emit" as const), name: profile.name } : null;
   const policyReason = policy ? `${policy.name}'s desk rule: a post naming no district goes out as ${policy.district.name} (filed from that desk, not a location)` : "";
-  const footer = rajasthan ? RAJASTHAN_FOOTER : NATIONAL_FOOTER;
+  let footer = rajasthan ? RAJASTHAN_FOOTER : NATIONAL_FOOTER;
   // The footer is the only tag that goes on by itself. The topic rules are OFFERED, not applied: measured
   // against 400 published posts (30 Oct 2026), auto-applying them put a tag the desk had not written on
   // 283 posts — #RajasthanElection alone fired 111 times and the desk used it NOT ONCE — and dropped the
@@ -989,13 +999,6 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
   // leads even a headline opening with that city ("#Jaipur: जयपुर डिस्कॉम…") and the card keeps "Jaipur:". A place the desk
   // wrote at the start still wins over the rule, and no town tag is ever dropped (owner: "use the Always rule only when no district")
   const townTag = story.town && story.town !== place?.hi && !deskTagNamesTown(place, story.town) ? townHashtag(book.townTag(story.town) ?? story.town) : "";
-  // Owner, 4 Dec 2026: a reporter's outside dateline ("दिल्ली" on Ashvini's file) over a Rajasthan story whose headline names a
-  // Rajasthan place ("ओम बिरला कल लाडनूं में…") leads with that place's district, not "#Delhi:". The brand and the handles
-  // are as before
-  // Not on a Supreme Court or CBI story (the desk posts those "#Delhi:"), nor a Rajasthan leader's Delhi trip the headline
-  // names ("सांसद सीपी जोशी दिल्ली दौरे पर" stays "#Delhi:")
-  const datelineStays = /सुप्रीम\s*कोर्ट|Supreme\s+Court|शीर्ष\s+अदालत|(?<![A-Za-z])(?:SC|CBI)(?![A-Za-z])|सीबीआई/iu.test([headline, ...story.points].join(" ")) || textPlace(book, [headline], isNationalCity)?.name === place?.name;
-  const datelinePlace = place && !place.rajasthan && rajasthan && !datelineStays ? headlineRajasthanDistrict(book, headline) : null;
   const lineOne = datelinePlace ?? place ?? (policy?.layer === "emit" ? policy.district : null);
   // Line 1 leads with the reporter's own city: by the rule, or because the place written is that city ("जयपुर DISCOM का…")
   const alwaysPolicy =
@@ -1117,6 +1120,11 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
       const why = (d: DistrictInfo) => (rajasthan && listStory && !codeConflict ? `a statewide list naming several districts: no city from it; ${d.name} (one click)` : codeConflict && district ? `the file code says ${district.value.name}, the copy names ${codeConflict.name}: pick one (one click)` : !rajasthan && d.name === named?.name ? `a national story: the text names ${cardName(d)} (one click)` : `a story naming no place: ${d.name} is one of the likeliest (one click)`);
       for (const d of likely) cityOffers.push({ tag: `#${cityTagOf(d)}`, source: "district.city.candidate", reason: why(d) });
     }
+  }
+  // Owner, 11 Dec 2026: "#Delhi:" (any city outside Rajasthan) in front never goes with #RajasthanWithFirstIndia
+  if (placement === "lead" && cityInfo && !cityInfo.rajasthan && footer === RAJASTHAN_FOOTER) {
+    footer = NATIONAL_FOOTER;
+    hashtags[0] = NATIONAL_FOOTER;
   }
   // Rule 3: line 1 never names its city twice (the desk, Sep–Nov exports: a town tag in place of the word 62 times to 6
   // doubled; a headline opening with its district has the district tag in the tag line 221 times to 3 doubled, and 81
@@ -1371,7 +1379,7 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
     const why = source === "file_code" ? `the file name's district code (${cityInfo.name}): a tag only, no handle` : source === "inferred" ? `${cityInfo.name}, the district the copy names` : `no place in the copy: the head office (${cityInfo.name})`;
     proposals.push({ item: `#${cityTagOf(cityInfo)}`, kind: "hashtag", layer: "emit", source: `district.city.${source}`, reason: `every post carries a city: ${why}, ${where}` });
   }
-  proposals.push({ item: footer, kind: "hashtag", layer: "emit", source: PROPOSAL_SOURCES.brand, reason: rajasthan ? "a Rajasthan story" : "a story from outside Rajasthan" });
+  proposals.push({ item: footer, kind: "hashtag", layer: "emit", source: PROPOSAL_SOURCES.brand, reason: footer === RAJASTHAN_FOOTER ? "a Rajasthan story" : "a story from outside Rajasthan" });
   for (const t of hashtags.slice(1)) if (!placed(t)) proposals.push({ item: t, kind: "hashtag", layer: "emit", source: PROPOSAL_SOURCES.campaign, reason: `an election story (#${election})` });
   for (const h of handles) proposals.push(handleProposal(h, "emit"));
   for (const t of hashtagSuggestionItems) proposals.push(tagProposal(t));

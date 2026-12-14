@@ -137,6 +137,12 @@ describe("breaking file names", () => {
     expect(fileTags("x_18SPET_KARARI_EXCLUSIVE_PHOTO_WEB_TV.txt", book.codes)).toMatchObject({ date: "18SPET", exclusive: true, photo: true, web: true, tv: true, other: ["KARARI"] });
   });
 
+  it("treats VIS as an Assembly marker, not part of the reporter token", () => {
+    expect(fileTags("BTN_RJ_BREAKING_2090_14DEC_mh_CONTROL_yogesh_vis_big.txt", book.codes)).toMatchObject({
+      reporter: "YOGESH", desk: "MH", big: true, vidhanSabha: true,
+    });
+  });
+
   it("reads the national flash as national, never as a reporter called NAT FLASH", () => {
     const real = fileTags("nat_flash_rj_breaking_604_bps_01NOV_control_TV_BIG_FULL.txt", book.codes);
     expect(real).toMatchObject({ reporter: null, desk: "BPS", big: true, full: true, tv: true, other: ["NAT", "FLASH"] });

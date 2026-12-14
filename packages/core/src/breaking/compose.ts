@@ -338,6 +338,8 @@ export interface BreakingComposeInput {
   town: string | null;
   rajasthan: boolean;
   leaderPost: boolean;
+  /** True only when the source filename carries the desk's VIS live-Assembly marker. */
+  assemblyCoverage?: boolean;
   /** The headline line as the file had it, place prefix included (parseBreaking); read by the class check */
   rawHeadline?: string;
   /** slotFromTags().reporterToken — the reporter list's key. Never read from the post text. */
@@ -900,6 +902,13 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
     electionDistrict: election && district && district.from !== "reporter" ? district.value.name : null,
   });
   let handles = picked.handles;
+  const assemblyHandle: HandlePick | null =
+    story.assemblyCoverage && subjects.handles?.has("rajassembly")
+      ? { handle: "RajAssembly", reason: "subject", source: PROPOSAL_SOURCES.assemblyLive, title: "Rajasthan Vidhan Sabha Secretariat" }
+      : null;
+  if (assemblyHandle && !handles.some((h) => h.handle.toLowerCase() === assemblyHandle.handle.toLowerCase())) {
+    handles = [...handles, assemblyHandle];
+  }
   // The headline's district tags (two districts: a conflict when none was taken as stated)
   const headlineTags = place ? [] : headlineDistrictTags(book, story.rawHeadline ?? story.headline);
   // The desk's own tag run kept in the headline ("#Congress #Kota: ...", "#BJP: ..."). With a place in it, line 1 is
@@ -1287,7 +1296,10 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
   // stayed at full length.
   // policy.handles_always (owner, 26 Nov 2026): the reporter's must-have handles (@ml_vikas's @RajGovOfficial) never move off.
   // When the post cannot fit 280 with them on, and only then, it is fitted to ALWAYS_HANDLE_X_LIMIT (300) instead
-  const mustKeep = new Set(rajasthan && profile ? profile.handlesAlways.map((h) => h.toLowerCase()) : []);
+  const mustKeep = new Set([
+    ...(rajasthan && profile ? profile.handlesAlways.map((h) => h.toLowerCase()) : []),
+    ...(assemblyHandle ? [assemblyHandle.handle.toLowerCase()] : []),
+  ]);
   let cap = Math.min(limit, xLimit);
   const lengthHandles: HandlePick[] = [];
   const isPolice = (h: HandlePick) => h.reason === "police" || h.reason === "state_police";

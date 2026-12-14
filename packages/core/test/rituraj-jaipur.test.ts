@@ -19,12 +19,22 @@ function worker(name: string, lines: string[]): BreakingDraft {
   const p = parseBreaking(`${name.replace(/\.txt$/, "")}\r\n\r\n${lines.join("\r\n")}\r\n`, name, book);
   const slot = slotFromTags(p.tags);
   const rajasthan = isRajasthanStory(book, p.district, p.tags, [p.headline, ...p.points], pickReporter(slot.reporterToken, reporters).match?.districts);
-  return composeBreaking({ ...p, rajasthan, reporterToken: slot.reporterToken, fileDistrict: slot.district, unknownBureauCode: slot.unknownCode }, rules, book, opts);
+  return composeBreaking({ ...p, rajasthan, reporterToken: slot.reporterToken, fileDistrict: slot.district, unknownBureauCode: slot.unknownCode, assemblyCoverage: p.tags.vidhanSabha }, rules, book, opts);
 }
 const line1 = (d: BreakingDraft) => d.bodyText.split("\n")[0]!;
 const card = (d: BreakingDraft) => d.headingPlace.cardHeadline;
 
 describe("Rituraj: always #Jaipur", () => {
+  it("keeps Yogesh's existing Jaipur rule and adds only @RajAssembly for a VIS file", () => {
+    const d = worker("BTN_RJ_BREAKING_2090_14DEC_mh_CONTROL_yogesh_vis_big.txt", ["विधानसभा की कार्यवाही", "सदन में UCC विधेयक पर चर्चा जारी"]);
+    expect(line1(d)).toBe("#Jaipur: विधानसभा की कार्यवाही");
+    expect(card(d)).toBe("Jaipur: विधानसभा की कार्यवाही");
+    expect(d.mentions).toContain("@RajAssembly");
+    expect(d.mentions).toContain("@yogesh2727sh1");
+    expect(d.hashtags).toContain("#RajasthanWithFirstIndia");
+    expect(d.hashtags).not.toContain("#RajasthanVidhanSabha");
+  });
+
   it.each([
     ["BTN_RJ_BREAKING_2137_2DEC_mh_CONTROL_Rituraj_Tour_big.txt", ["मुख्य सचिव वी. श्रीनिवास कल गुजरात दौरे पर", "CS वी.श्रीनिवास जाएंगे गुजरात के गांधीनगर स्थित GIFT सिटी"]],
     ["btn_rj_breaking_6041_25nov_us_control_Rituraj_Visitor_big.txt", ["दो से अधिक संतान वाले कार्मिकों को ACP में अब भी छूट नहीं", "पदोन्नति में छूट, लेकिन ACP पर तीन साल की रोक बरकरार"]],

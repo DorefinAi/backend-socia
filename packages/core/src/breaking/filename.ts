@@ -18,6 +18,8 @@ export interface FileTags {
   tv: boolean;
   desk: string | null;
   reporter: string | null;
+  /** The VIS marker identifies a Vidhan Sabha live-coverage file, not part of the reporter's name. */
+  vidhanSabha?: boolean;
   /** As written: "29OCT", "6oct", "18SPET" */
   date: string | null;
   /** Other known codes (KARARI, NWS, MJSM, ...) */
@@ -44,6 +46,7 @@ export function asFileTags(value: unknown): FileTags | null {
   return {
     districtCode: str(v.districtCode), district: str(v.district), big: bool(v.big), full: bool(v.full), update: bool(v.update),
     exclusive: bool(v.exclusive), photo: bool(v.photo), web: bool(v.web), tv: bool(v.tv), desk: str(v.desk), reporter: str(v.reporter),
+    vidhanSabha: bool(v.vidhanSabha),
     date: str(v.date), other: Array.isArray(v.other) ? v.other.filter((x): x is string => typeof x === "string") : [],
     unknownCode: str(v.unknownCode),
     ...(Array.isArray(v.labels) && { labels: v.labels.filter((x): x is string => typeof x === "string") }),
@@ -101,6 +104,10 @@ export function fileTags(fileName: string, codes: Record<string, string>, format
   };
   const name: string[] = [];
   for (const t of tokens(fileName)) {
+    if (t === "VIS") {
+      tags.vidhanSabha = true;
+      continue;
+    }
     if (NOISE.has(t)) continue;
     const flag = FLAGS[t];
     if (flag) {

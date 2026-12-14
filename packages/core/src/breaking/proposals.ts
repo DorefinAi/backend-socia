@@ -31,6 +31,8 @@ export const PROPOSAL_SOURCES = {
   officeCm: "office_alias.rajasthan_cm",
   /** A party offered because one of its leaders is on the draft (Changes #3 §2.1: @INCRajasthan beside @RahulGandhi) */
   partyOfLeader: "party_of_leader",
+  /** A live Assembly filename marker adds the verified Rajasthan Assembly account. */
+  assemblyLive: "assembly.live",
 } as const;
 
 /** The rule ids of the handle picker's own reasons (handleSource) */

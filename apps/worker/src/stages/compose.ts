@@ -313,6 +313,7 @@ async function composeBreakingStory(tx: Tx, story: typeof stories.$inferSelect, 
       // rule the parser stored the story by)
       rajasthan: isRajasthanStory(book, story.district, tags, [headline, ...(story.body ?? "").split(/\r?\n/).filter(Boolean)], pickReporter(slot.reporterToken, reporters).match?.districts),
       leaderPost: LEADER_POST.test(headline),
+      assemblyCoverage: tags?.vidhanSabha === true,
       reporterToken: slot.reporterToken,
       fileDistrict: slot.district,
       unknownBureauCode: slot.unknownCode,

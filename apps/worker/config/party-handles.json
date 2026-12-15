@@ -42,9 +42,22 @@
       "verified": true,
       "source": "@1stIndiaNews timeline (1,002 published posts, 30 Oct and 9–10 Nov 2026)",
       "evidence": 39,
-      "leaders": ["@RahulGandhi", "@ashokgehlot51", "@SachinPilot", "@GovindDotasra", "@TikaRamJullyINC", "@kharge"],
-      "leader_names": ["सोनिया गांधी", "Sonia Gandhi"],
-      "leader_first_for_reporters": ["@dineshdangi84", "@naresh_jsharma"],
+      "leaders": [
+        "@RahulGandhi",
+        "@ashokgehlot51",
+        "@SachinPilot",
+        "@GovindDotasra",
+        "@TikaRamJullyINC",
+        "@kharge"
+      ],
+      "leader_names": [
+        "सोनिया गांधी",
+        "Sonia Gandhi"
+      ],
+      "leader_first_for_reporters": [
+        "@dineshdangi84",
+        "@naresh_jsharma"
+      ],
       "leader_reason": "Congress leader tagged",
       "_leaders_note": "Changes #3 §2.1 (party_of_leader): one of these leaders on the draft (emitted or offered), or Sonia Gandhi named, with no @INCRajasthan or @INCIndia there, OFFERS @INCRajasthan, never tags it. First in the suggestions when the file names Dinesh Dangi (36 of 39 Congress-leader posts carried INC) or Naresh (29 of 38); after the other text suggestions for anyone else (29 of 50). Nothing the other rules produced moves."
     },
@@ -57,14 +70,16 @@
       "scope": "national",
       "keywords_hi": [
         "भाजपा",
-        "बीजेपी"
+        "बीजेपी",
+        "भाजपा राष्ट्रीय"
       ],
       "keywords_en": [
         "BJP"
       ],
       "verified": true,
       "source": "@1stIndiaNews timeline — appears almost only on Delhi-datelined copy",
-      "evidence": 7
+      "evidence": 7,
+      "note": "12 Dec 2026 sheet also asked for bare \"राष्ट्रीय अध्यक्ष\"; not added: it names any party's national president and made a Congress/NSUI story a two-party clash (post-tags test, 12 Nov NSUI file)."
     },
     {
       "handle": "@INCIndia",
@@ -153,7 +168,7 @@
       "checkedAt": "2026-11-13",
       "evidence": 2,
       "xUserId": "1575160026343559168",
-      "note": "Seat: Srimadhopur, Sikar district (Changes #3 §1.5: not Sawai Madhopur). Suggest only (decision R5). | MLA identity confirmed by desk; handle-to-person match not yet confirmed from X profile. | Added 13 Nov 2026. X profile name 'Jhabar Singh Kharra', bio: \"Official Account of Jhabar Singh Kharra, Minister of State (Independent charge), MLA, Shri Madhopur (39)\", no badge, 4.2k followers. Corroborated: the desk itself tagged @officialkharra on 2 of the 30 Oct posts (his vote in the panchayat poll), and @RajGovOfficial tags it (subject-handles.json). Avoid @jhabarkharrabjp / @JhabarKharraBJP: its bio says 'फैन पेज' (fan page), though the desk used it once on 30 Oct. scope 'mla' (user decision, 13 Nov 2026): OFFERED, unticked, whenever the copy names him; never tagged on the post, and naming him does not count as naming the party (parties.ts keeps MLA entries out of the party picks, the clash rule and the political hint). The person entry in subject-handles.json is kept (still HELD there, so it does not tag); if the desk verifies it there, that entry tags it and the offer is dropped (one entry per handle)."
+      "note": "Seat: Srimadhopur, Sikar district (Changes #3 §1.5: not Sawai Madhopur). Suggest only (decision R5). | MLA identity confirmed by desk; handle-to-person match not yet confirmed from X profile. | Added 13 Nov 2026. X profile name 'Jhabar Singh Kharra', bio: \"Official Account of Jhabar Singh Kharra, Minister of State (Independent charge), MLA, Shri Madhopur (39)\", no badge, 4.2k followers. Corroborated: the desk itself tagged @officialkharra on 2 of the 30 Oct posts (his vote in the panchayat poll), and @RajGovOfficial tags it (subject-handles.json). Avoid @jhabarkharrabjp / @JhabarKharraBJP: its bio says 'फैन पेज' (fan page), though the desk used it once on 30 Oct. scope 'mla' (user decision, 13 Nov 2026): OFFERED, unticked, whenever the copy names him; never tagged on the post, and naming him does not count as naming the party (parties.ts keeps MLA entries out of the party picks, the clash rule and the political hint). The person entry in subject-handles.json is kept (still HELD there, so it does not tag); if the desk verifies it there, that entry tags it and the offer is dropped (one entry per handle). | 12 Dec 2026 sheet: alternate @jhabarkharrabjp (desk 2x), never chosen automatically."
     },
     {
       "handle": "@BMacharyaBJP",
@@ -180,6 +195,80 @@
       "evidence": 0,
       "xUserId": "1722112604162715648",
       "note": "MLA identity confirmed by desk; handle-to-person match not yet confirmed from X profile. | HELD for desk check (no badge, and nothing corroborates it beyond its own bio). Set verified to true after checking. | X profile name 'Swami Balmukundacharya', bio: \"स्वामी श्री बालमुकुंदाचार्य हाथोज धाम / विधायक - हवामहल विधानसभा / भारतीय जनता पार्टी\", no badge, 9.4k followers, joined Nov 2023 (after the 2023 election), location Jaipur. Not tagged by the desk in the 30 Oct export, and no official account's tag of it was checked. scope 'mla': as @officialkharra, offered and never tagged. Kept verified:false (user decision, 13 Nov 2026): an MLA is only ever offered, so an unverified one is offered too, and the desk ticks it."
+    },
+    {
+      "handle": "@RLPINDIAorg",
+      "name": "Rashtriya Loktantrik Party (RLP)",
+      "party": "rlp",
+      "scope": "state",
+      "handle_type": "institution",
+      "keywords_hi": [
+        "आरएलपी",
+        "राष्ट्रीय लोकतांत्रिक पार्टी"
+      ],
+      "keywords_en": [
+        "RLP"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "evidence": 2,
+      "note": "Party rule, same as BJP / Congress rows. Suggest with @hanumanbeniwal."
+    },
+    {
+      "handle": "@IYC",
+      "name": "Indian Youth Congress",
+      "party": "congress",
+      "scope": "wing",
+      "handle_type": "institution",
+      "keywords_hi": [
+        "भारतीय युवा कांग्रेस",
+        "राष्ट्रीय युवा कांग्रेस"
+      ],
+      "keywords_en": [
+        "Indian Youth Congress",
+        "IYC"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "evidence": 2,
+      "note": "Scope per sheet: National posts only; the loader offers a wing on Rajasthan posts only and has no national-only wing scope, so this is NOT enforced as written. Bare 'युवा कांग्रेस' stays with @Rajasthan_PYC. Bare \"युवा कांग्रेस\" stays with @Rajasthan_PYC (state unit)."
+    },
+    {
+      "handle": "@bjyminraj",
+      "name": "BJYM Rajasthan (BJP youth wing)",
+      "party": "bjp",
+      "scope": "wing",
+      "handle_type": "institution",
+      "keywords_hi": [
+        "भाजयुमो",
+        "भाजपा युवा मोर्चा",
+        "भारतीय जनता युवा मोर्चा"
+      ],
+      "keywords_en": [
+        "BJYM Rajasthan"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "evidence": 2,
+      "note": "Sheet: suggest-only wing. Desk used it 2× on youth-wing team posts."
+    },
+    {
+      "handle": "@bjp4up",
+      "name": "BJP Uttar Pradesh",
+      "party": "bjp",
+      "scope": "national",
+      "handle_type": "institution",
+      "keywords_hi": [
+        "यूपी भाजपा",
+        "उत्तर प्रदेश भाजपा"
+      ],
+      "keywords_en": [
+        "UP BJP"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "evidence": 2,
+      "note": "Sheet: UP posts only; the loader has no per-state scope, so this is NOT enforced (scope national). Party rule on UP posts only."
     }
   ]
 }

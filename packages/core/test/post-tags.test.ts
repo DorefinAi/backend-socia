@@ -208,8 +208,8 @@ describe("12 Nov NSUI file: the organisation named outranks the one adjacent to 
     const { d } = draft(NSUI_TEXT, NSUI_FILE);
     expect(d.mentions).toContain("@INCRajasthan");
     expect(d.mentions).not.toContain("@NSUIRajasthan");
-    expect(d.mentions).not.toContain("@UniRajOfficial");
-    expect(d.handleSuggestions.map((h) => h.handle)).toEqual(expect.arrayContaining(["NSUIRajasthan", "UniRajOfficial"]));
+    // 12 Dec 2026: "राजस्थान यूनिवर्सिटी" was taken off @UniRajOfficial, so it is no longer offered here
+    expect(d.handleSuggestions.map((h) => h.handle)).toEqual(expect.arrayContaining(["NSUIRajasthan"]));
   });
   it("without a district tag anywhere, Dinesh Dangi's desk rule leads with #Jaipur (owner, 17 Nov 2026)", () => {
     const { d } = draft(NSUI_TEXT, NSUI_FILE);
@@ -465,9 +465,9 @@ describe("b6 fix brief fixtures", () => {
     expect([...tagged(r), ...offered(r)]).not.toContain("CeoRajasthan");
   });
 
-  it("8. a voter-list story with 'मतदाता सूची' in the points: @CeoRajasthan allowed (offered: seasonal)", () => {
+  it("8. a voter-list story with 'वोटर लिस्ट' in the points: @CeoRajasthan allowed (offered: seasonal; 12 Dec 2026: 'मतदाता सूची' was taken off it)", () => {
     const head = "नए मतदाताओं के लिए विशेष अभियान";
-    const points = ["मतदाता सूची में नाम जोड़ने के लिए भरे जाएंगे फॉर्म"];
+    const points = ["निर्वाचक नामावली में नाम जोड़ने के लिए भरे जाएंगे फॉर्म"];
     const r = pick(head, points);
     expect(offered(r)).toContain("CeoRajasthan");
     expect(tagged(r)).not.toContain("CeoRajasthan");
@@ -476,7 +476,7 @@ describe("b6 fix brief fixtures", () => {
       entries: cfg("subject-handles.json").entries.map((e: { handle: string }) =>
         e.handle === "@CeoRajasthan" ? { ...e, emit_window: { start: "2026-11-01", end: "2026-11-30" } } : e),
     });
-    const rollHead = "प्रारूप मतदाता सूची का प्रकाशन आज";
+    const rollHead = "प्रारूप निर्वाचक नामावली का प्रकाशन आज";
     expect(tagged(pick(rollHead, []))).not.toContain("CeoRajasthan");
     const inWindow = pickHandlesExplained({ headline: rollHead, points: [], district: "Jaipur", rajasthan: true, leaderPost: false },
       rules, { subjects: seasonal, reporters, parties, at: new Date("2026-11-12T08:00:00Z") });

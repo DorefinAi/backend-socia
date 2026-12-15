@@ -14,7 +14,8 @@ const subjects = parseSubjectHandles(cfg("subject-handles.json"));
 const reporters = parseReporterHandles(cfg("reporter-handles.json"));
 const parties = parsePartyHandles(cfg("party-handles.json"));
 const directory = new Set([...(rules.all ?? []), ...(subjects.handles ?? []), ...(parties.handles ?? []), ...(reporters.handles ?? [])].map((h) => h.toLowerCase()));
-const beats = parseBeatHandles(cfg("beat-handles.json"), directory);
+// The education beat was turned off on 12 Dec 2026 (99 fires, 3 right); these tests are about the beat MECHANISM, so they keep the old one
+const beats = parseBeatHandles({ ...cfg("beat-handles.json"), education: { keywords: "शिक्षा|स्कूल|विद्यालय|विश्वविद्यालय|परीक्षा|RPSC|RSSB|छात्र|शिक्षक|बोर्ड", handles: ["@rajeduofficial"] } }, directory);
 const normaliser = parseHashtagNormalise(cfg("hashtag-normalise.json"), undefined, book.districts.map((d) => d.tag));
 
 /** A breaking file as the desk saves it: the name on line 1, then the headline and the points */

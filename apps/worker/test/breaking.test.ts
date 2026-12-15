@@ -82,7 +82,7 @@ describe("data files fail loudly (b6 fix brief P5, no database)", () => {
   it("loads the shipped beat-handles file against the directory files, and rejects a beat whose handle is in none (L8)", async () => {
     const statuses: { file: string; ok: boolean; message?: string }[] = [];
     const shipped = phaseOneData(log, (s) => void statuses.push(s));
-    expect([...(await shipped.beats.get()).value.beats.keys()].sort()).toEqual(["education", "jda", "tourism"]);
+    expect([...(await shipped.beats.get()).value.beats.keys()].sort()).toEqual(["jda", "tourism"]);
 
     const dir = await mkdtemp(join(tmpdir(), "socia-cfg-"));
     const path = join(dir, "beat-handles.json");
@@ -947,7 +947,7 @@ describe("BreakingShareSource (no database)", () => {
     // Nirmal (file-name token NIRMAL): a measured prior (@RajGovOfficial) and a desk-declared tourism beat
     // (@KumariDiya on "पर्यटन"). The same copy, filed twice: once with every directory file good, once with a
     // half-saved party file.
-    const copy = "पर्यटन विभाग की नई योजना पर बैठक\nप्रदेश में पर्यटकों की संख्या बढ़ाने पर चर्चा\n";
+    const copy = "Tourism विभाग की नई योजना पर बैठक\nप्रदेश में पर्यटकों की संख्या बढ़ाने पर चर्चा\n";
     const draftFor = async (name: string, d: ReturnType<typeof phaseOneData>, lg: pino.Logger) => {
       const ingest = ingestFor();
       expect(await settle(ingest)).toBe(0);

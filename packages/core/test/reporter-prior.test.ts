@@ -102,7 +102,7 @@ describe("Step 1: V1–V11 hold before the prior is added", () => {
     expect(all(d)).not.toContain("ceorajasthan");
   });
   it("V9 positive control: the same voter-list story without 'पंचायत' does reach @CeoRajasthan", () => {
-    const { d } = draft(fileFor(null, "JPR3"), ["मतदाता सूची में नाम जुड़वाने का अभियान शुरू", "सभी मतदान केंद्रों पर लगेंगे शिविर"]);
+    const { d } = draft(fileFor(null, "JPR3"), ["वोटर लिस्ट में नाम जुड़वाने का अभियान शुरू", "सभी मतदान केंद्रों पर लगेंगे शिविर"]);
     expect(all(d)).toContain("ceorajasthan");
   });
   it("V2 negative: a danda that ends the headline (nothing after it) is not a video headline; through segmentPost", () => {
@@ -243,14 +243,13 @@ describe("Step 3.3: declared beats need the copy to match", () => {
   it("6. Dimple (n=5): no measured suggestion; @rajeduofficial on an education story only, labelled declared", () => {
     expect(priorOf("i_dimplesharma").handles).toEqual([]);
     const edu = priorOf("i_dimplesharma", "RPSC ने जारी किया परीक्षा का कार्यक्रम").handles;
-    expect(edu).toEqual([expect.objectContaining({ handle: "rajeduofficial", reason: "beat", source: "beat.education" })]);
-    expect(edu[0]!.detail).toMatch(/declared beat/);
-    expect(edu[0]!.score).toBeUndefined();
+    // 12 Dec 2026: the education beat is off (99 fires, 3 right), so an education story offers nothing
+    expect(edu).toEqual([]);
     expect(priorOf("i_dimplesharma", "सड़क हादसे में दो की मौत").handles).toEqual([]);
   });
-  it("6a. Nirmal: no tourism keyword, no @KumariDiya; 'पर्यटन' offers it as declared", () => {
+  it("6a. Nirmal: no tourism keyword, no @KumariDiya; 'Tourism' offers it as declared (12 Dec 2026: Hindi पर्यटन/पर्यटक taken off the beat)", () => {
     expect(priorOf("Nirmaltiwaribki", "खनन माफिया पर कार्रवाई").handles.map((h) => h.handle)).not.toContain("KumariDiya");
-    expect(priorOf("Nirmaltiwaribki", "पर्यटन विभाग की नई योजना").handles).toEqual(expect.arrayContaining([expect.objectContaining({ handle: "KumariDiya", source: "beat.tourism" })]));
+    expect(priorOf("Nirmaltiwaribki", "Tourism विभाग की नई योजना").handles).toEqual(expect.arrayContaining([expect.objectContaining({ handle: "KumariDiya", source: "beat.tourism" })]));
   });
   it("Kasana: a JDA story offers @jdajaipur through the declared beat", () => {
     expect(priorOf("DineshKasana15", "JDA ने हटाए अतिक्रमण").handles.map((h) => h.handle)).toEqual(["RajGovOfficial", "jdajaipur"]);
@@ -568,7 +567,7 @@ describe("B1–B3: the CM alias and its exclusions", () => {
 describe("C1–C6: what a reporter's suggestions may carry", () => {
   const nirmal = profileOf("Nirmaltiwaribki")!;
   it("C1: declared beats only when beats_source is 'desk' ('observed' or missing: no beat suggestion)", () => {
-    const text = "पर्यटन विभाग की नई योजना";
+    const text = "Tourism विभाग की नई योजना";
     expect(reporterPrior({ profile: nirmal, text, taken: new Set(), takenTags: new Set(), districtBound, directory, types }, reporters, beats).handles.map((h) => h.handle)).toContain("KumariDiya");
     for (const beatsSource of ["observed", null] as const) {
       const p = { ...nirmal, beatsSource };

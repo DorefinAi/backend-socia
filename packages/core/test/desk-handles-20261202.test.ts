@@ -33,8 +33,8 @@ describe("airport and Nagar Nigam: offered on the desk's own words", () => {
     const d = worker("BTN_RJ_BREAKING_01DEC_2728_AM_CONTROL_CONTROLROOM_BIG_.txt", ["जयपुर एयरपोर्ट पर यात्रियों का हंगामा", "फ्लाइट रद्द होने से नाराज यात्री"]);
     expect(tagged(d)).toContain("@jaipur_airport");
   });
-  it("'जयपुर नगर निगम से खबर' offers @Swachh_Jaipur, never tags it", () => {
-    const d = worker("btn_rj_breaking_9903_1dec_yn_control_bharat_big.txt", ["जयपुर नगर निगम से खबर", "महापौर सुनील कोठारी पहुंचे निगम मुख्यालय"]);
+  it("'ग्रेटर नगर निगम से खबर' offers @Swachh_Jaipur, never tags it", () => {
+    const d = worker("btn_rj_breaking_9903_1dec_yn_control_bharat_big.txt", ["ग्रेटर नगर निगम से खबर", "महापौर सुनील कोठारी पहुंचे निगम मुख्यालय"]);
     expect(offered(d)).toContain("@swachh_jaipur");
     expect(tagged(d)).not.toContain("@swachh_jaipur");
   });

@@ -138,6 +138,7 @@ describe("hashtag rule keywords", () => {
     expect(tagWords("#IPL")).toEqual([]);
     expect(tagRuleKeywords("#JaswantYadav", ctx)).toEqual({ keywords: ["Jaswant", "Yadav"], known: false });
     // Nothing to match on: the rule is saved inactive
-    expect(tagRuleKeywords("#RCA", ctx)).toEqual({ keywords: [], known: false });
+    // 12 Dec 2026: @rca_cricket is in the directory now, so #RCA has names to match on
+    expect(tagRuleKeywords("#RCA", ctx)).toEqual({ keywords: ["RCA", "आरसीए", "राजस्थान क्रिकेट संघ"], known: true });
   });
 });

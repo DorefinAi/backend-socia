@@ -295,18 +295,6 @@
       "note": "Handle confirmed from 18 published posts, all Bikaner. The token has not appeared in a file name yet, so nothing is tagged from it until it does."
     },
     {
-      "handle": "@jawaharbedam",
-      "handle_type": "person",
-      "name": "Jawahar Bedam",
-      "names_hi": [],
-      "names_en": ["jawahar", "jawahar_bedam"],
-      "districts": ["Bharatpur"],
-      "verified": true,
-      "source": "@1stIndiaNews timeline, 5 posts",
-      "evidence": 5,
-      "note": "Handle confirmed from 5 published posts. The token has not appeared in a file name yet."
-    },
-    {
       "handle": "@omsharma8888",
       "handle_type": "person",
       "name": "Om Sharma",
@@ -346,18 +334,6 @@
       "source": "Desk, 16 Nov 2026: @satyatv99 typed by hand on 3 posts of SATYA files (owner confirmed 17 Nov)",
       "evidence": 3,
       "note": "Owner, 20 Nov 2026: @satyatv99_news, from the owner's Jaipur reporter list (the desk typed @satyatv99_news on 2 posts and @satyatv99 on 5 in the week to 20 Nov). Before: @satyatv99 (owner, 17 Nov 2026), and @satyatv99_news unverified before that (29 timeline posts, all Jaipur, co-tagged only with police)."
-    },
-    {
-      "handle": "@gssjodhpur",
-      "handle_type": "person",
-      "name": "",
-      "names_hi": [],
-      "names_en": [],
-      "districts": ["Jodhpur", "Delhi"],
-      "verified": false,
-      "source": "@1stIndiaNews timeline, 3 posts",
-      "evidence": 3,
-      "note": "3 published posts, all Jodhpur. Could be a stringer or an outside account — confirm before giving it a token."
     },
     {
       "handle": "@shubhamjain8824",

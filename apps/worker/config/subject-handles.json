@@ -5,45 +5,146 @@
   "offices": {
     "_note": "An office named WITHOUT its holder ('CM ने भी स्वयं दी आहुतियां'): its handles are OFFERED, never tagged (reporter-prior brief 2026-11-13 §6). Resolved through the office, not the person, so it survives a change of officeholder. In 2,476 published posts an unnamed CM mention occurred 66 times, the desk tagged the CM on 0, and 26 were another state's CM or a former one. An alias is a whole word ('CM' never inside CMO, CMHO, ACM; 'मुख्यमंत्री' never inside 'उपमुख्यमंत्री'). exclude_same_sentence: any of these in the same sentence makes it another office. 'डिप्टी' / 'Deputy' / 'उप' were added to the brief's list so 'डिप्टी सीएम दिया कुमारी' is not the CM. Exclusions match without case ('former CM', 'FORMER CM'), anywhere in the sentence; an abbreviation's dot ('डॉ.', 'Dr.') does not end a sentence. exclude_next_to_alias: see its note. Handles must be entries of this file.",
     "rajasthan_cm": {
-      "aliases_hi": ["मुख्यमंत्री", "सीएम"],
-      "aliases_en": ["CM"],
-      "handles": ["@BhajanlalBjp", "@RajCMO"],
+      "aliases_hi": [
+        "मुख्यमंत्री",
+        "सीएम"
+      ],
+      "aliases_en": [
+        "CM"
+      ],
+      "handles": [
+        "@BhajanlalBjp",
+        "@RajCMO"
+      ],
       "holder_since": "2023-12-15",
       "exclude_same_sentence": [
         "पूर्व",
-        "मोहन यादव", "योगी", "रेखा गुप्ता", "भगवंत मान", "फडणवीस", "नीतीश", "गहलोत",
-        "डिप्टी", "Deputy", "उप",
+        "मोहन यादव",
+        "योगी",
+        "रेखा गुप्ता",
+        "भगवंत मान",
+        "फडणवीस",
+        "नीतीश",
+        "गहलोत",
+        "डिप्टी",
+        "Deputy",
+        "उप",
         "Former",
-        "Yogi", "Rekha Gupta", "Mohan Yadav", "Gehlot", "Nitish", "Mann", "Bhagwant Mann", "Fadnavis"
+        "Yogi",
+        "Rekha Gupta",
+        "Mohan Yadav",
+        "Gehlot",
+        "Nitish",
+        "Mann",
+        "Bhagwant Mann",
+        "Fadnavis"
       ],
-      "exclude_same_sentence_lists": ["other_states"],
+      "exclude_same_sentence_lists": [
+        "other_states"
+      ],
       "_exclude_next_to_alias_note": "Short codes that are also other words: they make it another state's CM ONLY right beside the alias ('MP CM', 'MP के मुख्यमंत्री', 'UP के CM', 'MP-CM', 'एमपी के सीएम'), never elsewhere in the sentence: 'सांसद/MP ने CM से मुलाकात की' is still the Rajasthan CM. A hyphen or slash may join them. Matched with case as written. 'Ex' / 'EX' / 'ex' (a former CM) is here too, not in exclude_same_sentence: only 'Ex CM', 'Ex-CM', 'EX CM' are a former CM, while 'CM ने ex-servicemen से मुलाकात की' is still the Rajasthan CM, as for the Chief Secretary. 'Former' / 'पूर्व' stay sentence-wide.",
-      "exclude_next_to_alias": ["MP", "UP", "एमपी", "यूपी", "Ex", "EX", "ex"]
+      "exclude_next_to_alias": [
+        "MP",
+        "UP",
+        "एमपी",
+        "यूपी",
+        "Ex",
+        "EX",
+        "ex"
+      ]
     },
     "rajasthan_cs": {
       "note": "The Chief Secretary named without a name ('मुख्य सचिव ने ली बैठक'): OFFERED only, never tagged (approved 2026-11-13). 'CS' is a whole word, so never ACS, CSR or CSIR; 'अतिरिक्त' / 'Additional' is the ACS spelled out ('अतिरिक्त मुख्य सचिव'), 'ICSI' / 'कंपनी सचिव' / 'Company Secretary' is the CS exam. The other states come from the shared office_exclusion_lists.other_states, as for the CM. MP / UP and Ex are next-to-alias only ('MP के मुख्य सचिव', 'Ex CS', 'Ex-Chief Secretary'), so 'set up', 'follow up', 'ex-servicemen' and 'सांसद/MP ने मुख्य सचिव से मुलाकात की' still name the Rajasthan CS. @svoruganti1466 is still HELD for desk check in this file's entries, which is why this is a suggestion at most.",
       "detail": "Chief Secretary mentioned without a name",
-      "aliases_hi": ["मुख्य सचिव"],
-      "aliases_en": ["CS", "Chief Secretary"],
-      "handles": ["@svoruganti1466"],
-      "exclude_same_sentence": [
-        "पूर्व", "Former", "रिटायर्ड", "सेवानिवृत्त", "निवर्तमान", "Retired",
-        "अतिरिक्त", "Additional",
-        "ICSI", "कंपनी सचिव", "Company Secretary"
+      "aliases_hi": [
+        "मुख्य सचिव"
       ],
-      "exclude_same_sentence_lists": ["other_states"],
-      "exclude_next_to_alias": ["MP", "UP", "एमपी", "यूपी", "Ex", "EX", "ex"]
+      "aliases_en": [
+        "CS",
+        "Chief Secretary"
+      ],
+      "handles": [
+        "@svoruganti1466"
+      ],
+      "exclude_same_sentence": [
+        "पूर्व",
+        "Former",
+        "रिटायर्ड",
+        "सेवानिवृत्त",
+        "निवर्तमान",
+        "Retired",
+        "अतिरिक्त",
+        "Additional",
+        "ICSI",
+        "कंपनी सचिव",
+        "Company Secretary"
+      ],
+      "exclude_same_sentence_lists": [
+        "other_states"
+      ],
+      "exclude_next_to_alias": [
+        "MP",
+        "UP",
+        "एमपी",
+        "यूपी",
+        "Ex",
+        "EX",
+        "ex"
+      ]
     }
   },
   "office_exclusion_lists": {
     "_note": "Word lists several offices share, named in an office's exclude_same_sentence_lists and added to its exclude_same_sentence (matched the same way: whole words, without case, anywhere in the sentence). other_states: the other states, in Hindi and English, that make a CM or a Chief Secretary another state's. Short codes that are also everyday words (MP, UP) are NOT here: they go in each office's exclude_next_to_alias.",
     "other_states": [
-      "दिल्ली", "मध्यप्रदेश", "मध्य प्रदेश", "मप्र", "यूपी", "उत्तर प्रदेश", "पंजाब", "गुजरात", "हरियाणा", "महाराष्ट्र", "बिहार",
-      "छत्तीसगढ़", "कर्नाटक", "बंगाल", "पश्चिम बंगाल", "गोवा", "तमिलनाडु", "केरल", "असम", "ओडिशा", "झारखंड", "उत्तराखंड", "हिमाचल",
-      "तेलंगाना", "आंध्र", "आंध्र प्रदेश",
-      "Delhi", "Madhya Pradesh", "Uttar Pradesh", "Bihar", "Punjab", "Gujarat", "Haryana", "Maharashtra",
-      "Chhattisgarh", "Karnataka", "Bengal", "West Bengal", "Goa", "Tamil Nadu", "Kerala", "Assam", "Odisha", "Jharkhand",
-      "Uttarakhand", "Himachal", "Telangana", "Andhra", "Andhra Pradesh"
+      "दिल्ली",
+      "मध्यप्रदेश",
+      "मध्य प्रदेश",
+      "मप्र",
+      "यूपी",
+      "उत्तर प्रदेश",
+      "पंजाब",
+      "गुजरात",
+      "हरियाणा",
+      "महाराष्ट्र",
+      "बिहार",
+      "छत्तीसगढ़",
+      "कर्नाटक",
+      "बंगाल",
+      "पश्चिम बंगाल",
+      "गोवा",
+      "तमिलनाडु",
+      "केरल",
+      "असम",
+      "ओडिशा",
+      "झारखंड",
+      "उत्तराखंड",
+      "हिमाचल",
+      "तेलंगाना",
+      "आंध्र",
+      "आंध्र प्रदेश",
+      "Delhi",
+      "Madhya Pradesh",
+      "Uttar Pradesh",
+      "Bihar",
+      "Punjab",
+      "Gujarat",
+      "Haryana",
+      "Maharashtra",
+      "Chhattisgarh",
+      "Karnataka",
+      "Bengal",
+      "West Bengal",
+      "Goa",
+      "Tamil Nadu",
+      "Kerala",
+      "Assam",
+      "Odisha",
+      "Jharkhand",
+      "Uttarakhand",
+      "Himachal",
+      "Telangana",
+      "Andhra",
+      "Andhra Pradesh"
     ]
   },
   "entries": [
@@ -86,8 +187,7 @@
         "मुख्यमंत्री कार्यालय",
         "सीएमओ",
         "मुख्यमंत्री कार्यालय राजस्थान",
-        "संपर्क हेल्पलाइन",
-        "राजस्थान संपर्क"
+        "संपर्क हेल्पलाइन"
       ],
       "keywords_en": [
         "CMO Rajasthan",
@@ -196,6 +296,21 @@
       "source": "https://api.fxtwitter.com/GajendraKhimsar",
       "checkedAt": "2026-10-31",
       "note": "X profile with blue badge and matching bio (blue = paid; corroboration listed below) | X profile name 'Gajendra Singh Khimsar', bio: \"कैबिनेट मंत्री, चिकित्सा एवं स्वास्थ्य मंत्रालय, राजस्थान सरकार \n|| विधायक, लोहावट || भारतीय जनता पार्टी #BJP4India #BJP4Rajasthan\", badge: blue badge | also tagged by @RajGovOfficial (https://x.com/RajGovOfficial/status/2112414258176913515)"
+    },
+    {
+      "handle": "@GajendraKhimsar",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Cabinet Minister - Medical & Health",
+      "suggest_only": true,
+      "keywords_hi": [
+        "खींवसर",
+        "चिकित्सा मंत्री"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "note": "Suggest-only keywords (never tagged by themselves): खींवसर 6/14 and चिकित्सा मंत्री 6/12 are ~45% precise"
     },
     {
       "handle": "@Ra_THORe",
@@ -403,7 +518,8 @@
       "title": "MoS (Independent Charge) - Forest, Environment & Climate Change, Science & Technology",
       "names_hi": [
         "वन मंत्री संजय शर्मा",
-        "वन राज्य मंत्री संजय शर्मा"
+        "वन राज्य मंत्री संजय शर्मा",
+        "वन मंत्री"
       ],
       "names_en": [],
       "keywords_hi": [],
@@ -411,7 +527,21 @@
       "verified": true,
       "source": "https://api.fxtwitter.com/Sanjay4India1",
       "checkedAt": "2026-10-31",
-      "note": "X profile with blue badge and matching bio (blue = paid; corroboration listed below) | X profile name 'Sanjay Sharma', bio: \"Minister of Forest, Environment & Climate Change, Science & Technology Department, Government of Rajasthan | MLA Alwar Urban @BJP4Rajasthan\", badge: blue badge | also tagged by @RajGovOfficial (https://x.com/RajGovOfficial/status/2114566776356995179) | 'संजय शर्मा' is a common name - require context (वन/पर्यावरण/मंत्री/अलवर) before tagging."
+      "note": "X profile with blue badge and matching bio (blue = paid; corroboration listed below) | X profile name 'Sanjay Sharma', bio: \"Minister of Forest, Environment & Climate Change, Science & Technology Department, Government of Rajasthan | MLA Alwar Urban @BJP4Rajasthan\", badge: blue badge | also tagged by @RajGovOfficial (https://x.com/RajGovOfficial/status/2114566776356995179) | 'संजय शर्मा' is a common name - require context (वन/पर्यावरण/मंत्री/अलवर) before tagging. | 12 Dec 2026 sheet: watch 'संजय शर्मा', a common name (6/6 in data)."
+    },
+    {
+      "handle": "@Sanjay4India1",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "MoS (Independent Charge) - Forest, Environment & Climate Change, Science & Technology",
+      "suggest_only": true,
+      "names_hi": [
+        "संजय शर्मा"
+      ],
+      "verified": true,
+      "source": "owner dev sheet 2026-12-12",
+      "checkedAt": "2026-12-12",
+      "note": "Suggest-only: संजय शर्मा is a common name (sheet: 6/6 in data, watch it); the test that no person is tagged on a common name keeps it offered, never tagged."
     },
     {
       "handle": "@DakMla",
@@ -453,7 +583,7 @@
       "verified": false,
       "source": "https://x.com/RajGovOfficial/status/2104106263478989098",
       "checkedAt": "2026-10-31",
-      "note": "HELD for desk check (no badge; only tagged by an official account). Set verified to true after checking. | Unbadged, but tagged by Government-badged official account @RajGovOfficial and bio matches | X profile name 'Jhabar Singh Kharra', bio: \"Official Account of Jhabar Singh Kharra, Minister of State (Independent charge), MLA, Shri Madhopur (39)\", badge: none | Avoid @jhabarkharrabjp - its bio says 'फैन पेज' (fan page)."
+      "note": "HELD for desk check (no badge; only tagged by an official account). Set verified to true after checking. | Unbadged, but tagged by Government-badged official account @RajGovOfficial and bio matches | X profile name 'Jhabar Singh Kharra', bio: \"Official Account of Jhabar Singh Kharra, Minister of State (Independent charge), MLA, Shri Madhopur (39)\", badge: none | Avoid @jhabarkharrabjp - its bio says 'फैन पेज' (fan page). | 12 Dec 2026 sheet: known alternate handle @jhabarkharrabjp (desk used it 2x on video posts); @officialkharra stays preferred. The loader has no alternate field, so the alternate is recorded here only."
     },
     {
       "handle": "@hlnagar",
@@ -569,11 +699,17 @@
       "names_hi": [
         "मुख्य सचिव वी. श्रीनिवास",
         "मुख्य सचिव वी श्रीनिवास",
-        "वी. श्रीनिवास"
+        "वी. श्रीनिवास",
+        "वी.श्रीनिवास",
+        "सीएस वी. श्रीनिवास",
+        "मुख्य सचिव वी.श्रीनिवास"
       ],
       "names_en": [
         "V. Srinivas",
-        "Chief Secretary V Srinivas"
+        "Chief Secretary V Srinivas",
+        "V Srinivas",
+        "V.Srinivas",
+        "CS V Srinivas"
       ],
       "keywords_hi": [],
       "keywords_en": [],
@@ -711,26 +847,6 @@
       "note": "X profile with blue badge and matching bio (blue = paid; corroboration listed below) | X profile name 'Tika Ram Jully', bio: \"Leader of Opposition, Rajasthan Legislative Assembly, MLA from Alwar Rural, Ex Minister Social Justice & Jail Deptt.\", badge: blue badge"
     },
     {
-      "handle": "@rajendrarathore",
-      "handle_type": "person",
-      "kind": "person",
-      "title": "Former Leader of Opposition, Rajasthan Legislative Assembly (BJP)",
-      "names_hi": [
-        "राजेंद्र राठौड़",
-        "राजेन्द्र राठौड़",
-        "पूर्व नेता प्रतिपक्ष राजेंद्र राठौड़"
-      ],
-      "names_en": [
-        "Rajendra Rathore"
-      ],
-      "keywords_hi": [],
-      "keywords_en": [],
-      "verified": true,
-      "source": "Desk, 16 Nov 2026: @rajendrarathore typed by hand on 'संविधान दिवस को लेकर बोले पूर्व नेता प्रतिपक्ष राजेंद्र राठौड़' (owner approved the mapping, 17 Nov)",
-      "evidence": 1,
-      "note": "Taken from the desk's own published output, corroborated by 1 post. Not yet checked against an official source the way the rest of this file is — upgrade the source line when it is."
-    },
-    {
       "handle": "@madanrrathore",
       "handle_type": "person",
       "kind": "person",
@@ -740,7 +856,9 @@
         "प्रदेशाध्यक्ष मदन राठौड़",
         "मदन राठौड़"
       ],
-      "names_en": [],
+      "names_en": [
+        "Madan Rathore"
+      ],
       "keywords_hi": [],
       "keywords_en": [],
       "verified": true,
@@ -756,10 +874,13 @@
       "names_hi": [
         "गोविंद सिंह डोटासरा",
         "गोविन्द सिंह डोटासरा",
-        "पीसीसी चीफ डोटासरा"
+        "पीसीसी चीफ डोटासरा",
+        "गोविंद डोटासरा",
+        "PCC चीफ डोटासरा"
       ],
       "names_en": [
-        "Govind Singh Dotasra"
+        "Govind Singh Dotasra",
+        "Dotasra"
       ],
       "keywords_hi": [],
       "keywords_en": [],
@@ -767,6 +888,20 @@
       "source": "https://api.fxtwitter.com/GovindDotasra",
       "checkedAt": "2026-10-31",
       "note": "X profile with blue badge and matching bio (blue = paid; corroboration listed below) | X profile name 'Govind Singh Dotasra', bio: \"President @INCRajasthan । Ex-Minister for School Education(I.C.),Tourism & Devsthan, GOR। Member of 13, 14, 15 & 16 Legislative Assembly, La\", badge: blue badge | Wikidata P2002 agrees (http://www.wikidata.org/entity/Q16195512)"
+    },
+    {
+      "handle": "@GovindDotasra",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "President, Rajasthan Pradesh Congress Committee",
+      "suggest_only": true,
+      "keywords_hi": [
+        "डोटासरा"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "note": "Suggest-only keywords (never tagged by themselves): bare डोटासरा 22/35 (63%)"
     },
     {
       "handle": "@ashokgehlot51",
@@ -1038,9 +1173,7 @@
       "kind": "person",
       "title": "Union Home Minister, Minister of Cooperation",
       "names_hi": [
-        "अमित शाह",
-        "गृह मंत्री अमित शाह",
-        "केंद्रीय गृह मंत्री अमित शाह"
+        "अमित शाह"
       ],
       "names_en": [
         "Amit Shah"
@@ -1299,10 +1432,13 @@
       "names_hi": [
         "अर्जुन राम मेघवाल",
         "अर्जुनराम मेघवाल",
-        "कानून मंत्री अर्जुन राम मेघवाल"
+        "कानून मंत्री अर्जुन राम मेघवाल",
+        "अर्जुन मेघवाल"
       ],
       "names_en": [
-        "Arjun Ram Meghwal"
+        "Arjun Ram Meghwal",
+        "Arjun Meghwal",
+        "Meghwal"
       ],
       "keywords_hi": [],
       "keywords_en": [],
@@ -1397,15 +1533,18 @@
       "names_hi": [],
       "names_en": [],
       "keywords_hi": [
-        "पीएचक्यू"
+        "पीएचक्यू",
+        "राजस्थान पुलिस",
+        "पुलिस मुख्यालय"
       ],
       "keywords_en": [
-        "Police Headquarters"
+        "Police Headquarters",
+        "Rajasthan Police"
       ],
       "verified": true,
       "source": "https://api.fxtwitter.com/PoliceRajasthan",
       "checkedAt": "2026-10-31",
-      "note": "X profile with grey Government badge and matching bio | X profile name 'Rajasthan Police', bio: \"Official Handle of Rajasthan Police, India. Our motto ~ सेवार्थ कटिबद्धता (Committed to Serve). Use @RajPoliceHelp to report crime. For Emer\", badge: grey Government badge | also tagged by @DIPRRajasthan (https://x.com/DIPRRajasthan/status/2116140965337702577)"
+      "note": "X profile with grey Government badge and matching bio | X profile name 'Rajasthan Police', bio: \"Official Handle of Rajasthan Police, India. Our motto ~ सेवार्थ कटिबद्धता (Committed to Serve). Use @RajPoliceHelp to report crime. For Emer\", badge: grey Government badge | also tagged by @DIPRRajasthan (https://x.com/DIPRRajasthan/status/2116140965337702577) | 12 Dec 2026 sheet asked for bare डीजीपी / DGP too; not added: the 2 Dec rule that another state's or a former DGP offers no @PoliceRajasthan (tested) needs the existing DGP logic, not a bare keyword."
     },
     {
       "handle": "@RajPoliceHelp",
@@ -1541,7 +1680,6 @@
       "names_hi": [],
       "names_en": [],
       "keywords_hi": [
-        "शिक्षा विभाग",
         "स्कूल शिक्षा विभाग"
       ],
       "keywords_en": [
@@ -1561,7 +1699,6 @@
       "names_en": [],
       "keywords_hi": [
         "चिकित्सा एवं स्वास्थ्य विभाग",
-        "चिकित्सा विभाग",
         "स्वास्थ्य विभाग",
         "एनएचएम"
       ],
@@ -1602,7 +1739,6 @@
       "names_hi": [],
       "names_en": [],
       "keywords_hi": [
-        "रोडवेज",
         "राजस्थान रोडवेज",
         "आरएसआरटीसी",
         "राजस्थान राज्य पथ परिवहन निगम"
@@ -1623,12 +1759,7 @@
       "title": "Jaipur Vidyut Vitran Nigam Ltd (JVVNL, Jaipur discom)",
       "names_hi": [],
       "names_en": [],
-      "keywords_hi": [
-        "जयपुर डिस्कॉम",
-        "जेवीवीएनएल",
-        "जयपुर विद्युत वितरण निगम",
-        "बिजली विभाग"
-      ],
+      "keywords_hi": [],
       "keywords_en": [
         "JVVNL",
         "Jaipur Discom"
@@ -1646,7 +1777,6 @@
       "names_hi": [],
       "names_en": [],
       "keywords_hi": [
-        "जलदाय विभाग",
         "पीएचईडी",
         "जन स्वास्थ्य अभियांत्रिकी विभाग"
       ],
@@ -1685,7 +1815,6 @@
       "names_hi": [],
       "names_en": [],
       "keywords_hi": [
-        "परिवहन विभाग",
         "परिवहन एवं सड़क सुरक्षा विभाग"
       ],
       "keywords_en": [
@@ -1705,7 +1834,10 @@
       "names_en": [],
       "keywords_hi": [
         "पर्यटन विभाग",
-        "राजस्थान पर्यटन"
+        "राजस्थान पर्यटन",
+        "पर्यटक",
+        "पुष्कर मेला",
+        "पुष्कर मेले"
       ],
       "keywords_en": [
         "Rajasthan Tourism"
@@ -1714,6 +1846,23 @@
       "source": "https://www.tourism.rajasthan.gov.in/",
       "checkedAt": "2026-10-31",
       "note": "Linked from official site/portal (https://www.tourism.rajasthan.gov.in/) | X profile name 'Rajasthan Tourism', bio: \"Department of Tourism, Government of Rajasthan\nPadharo Mhare Des\nपधारो म्हारे देस 🐪 🙏🏻\", badge: grey Government badge"
+    },
+    {
+      "handle": "@my_rajasthan",
+      "kind": "department",
+      "handle_type": "institution",
+      "title": "Department of Tourism, Rajasthan",
+      "suggest_only": true,
+      "keywords_hi": [
+        "पर्यटन"
+      ],
+      "keywords_en": [
+        "Tourism"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "note": "Suggest-only keywords (never tagged by themselves): पर्यटन 11/19 (58%)"
     },
     {
       "handle": "@CeoRajasthan",
@@ -1726,7 +1875,6 @@
         "मुख्य निर्वाचन अधिकारी",
         "निर्वाचन विभाग",
         "निर्वाचक नामावली",
-        "मतदाता सूची",
         "मतदाता सूचियों",
         "संक्षिप्त पुनरीक्षण",
         "गहन पुनरीक्षण",
@@ -1734,7 +1882,8 @@
         "एसआईआर",
         "वोटर लिस्ट",
         "वोटर लिस्टों",
-        "निर्वाचन"
+        "फीसदी मतदान",
+        "नगर परिषद चुनाव"
       ],
       "keywords_en": [
         "CEO Rajasthan",
@@ -1768,7 +1917,6 @@
       "names_hi": [],
       "names_en": [],
       "keywords_hi": [
-        "रीको",
         "राजस्थान राज्य औद्योगिक विकास एवं विनियोजन निगम"
       ],
       "keywords_en": [
@@ -1810,7 +1958,8 @@
       "keywords_hi": [
         "उत्तर पश्चिम रेलवे",
         "एनडब्ल्यूआर",
-        "उ.प.रे."
+        "उ.प.रे.",
+        "स्पेशल ट्रेन"
       ],
       "keywords_en": [
         "North Western Railway",
@@ -1988,7 +2137,6 @@
       "names_en": [],
       "keywords_hi": [
         "राजस्थान विश्वविद्यालय",
-        "राजस्थान यूनिवर्सिटी",
         "आरयू"
       ],
       "keywords_en": [
@@ -2239,9 +2387,7 @@
       "names_hi": [
         "सोनिया गांधी"
       ],
-      "names_en": [
-        "Sonia Gandhi"
-      ],
+      "names_en": [],
       "keywords_hi": [],
       "keywords_en": [],
       "verified": true,
@@ -2311,8 +2457,7 @@
       "kind": "person",
       "title": "लालचंद कटारिया",
       "names_hi": [
-        "लालचंद कटारिया",
-        "कटारिया"
+        "लालचंद कटारिया"
       ],
       "names_en": [
         "Lalchand Kataria"
@@ -2430,7 +2575,6 @@
       "keywords_hi": [
         "पैंथर",
         "बाघ",
-        "टाइगर",
         "वन्यजीव",
         "लेपर्ड",
         "तेंदुआ",
@@ -2490,8 +2634,7 @@
       "kind": "department",
       "title": "भारत निर्वाचन आयोग",
       "names_hi": [
-        "भारत निर्वाचन आयोग",
-        "निर्वाचन आयोग"
+        "भारत निर्वाचन आयोग"
       ],
       "names_en": [
         "Election Commission of India"
@@ -2511,8 +2654,6 @@
       "kind": "institution",
       "title": "Nagar Nigam Jaipur (नगर निगम जयपुर)",
       "names_hi": [
-        "जयपुर नगर निगम",
-        "नगर निगम जयपुर",
         "ग्रेटर नगर निगम",
         "हेरिटेज नगर निगम"
       ],
@@ -2559,15 +2700,19 @@
       "keywords_hi": [
         "अमित शाह कार्यालय",
         "गृह मंत्री कार्यालय",
-        "गृहमंत्री कार्यालय"
+        "गृहमंत्री कार्यालय",
+        "गृह मंत्री अमित शाह",
+        "केंद्रीय गृह मंत्री अमित शाह",
+        "अमित शाह"
       ],
       "keywords_en": [
-        "Office of Amit Shah"
+        "Office of Amit Shah",
+        "Amit Shah"
       ],
       "verified": true,
       "source": "https://api.fxtwitter.com/AmitShahOffice",
       "checkedAt": "2026-11-12",
-      "note": "Added 12 Nov 2026 (HASHTAG_HANDLE_CHANGES_v3 §5.5: used by the desk in published posts). X: 'Office of Amit Shah', grey Government badge. kind 'department': tagged only where the office acts, the person @AmitShah is the subject otherwise. Keywords never include the minister's own name: that is @AmitShah's."
+      "note": "Added 12 Nov 2026 (HASHTAG_HANDLE_CHANGES_v3 §5.5: used by the desk in published posts). X: 'Office of Amit Shah', grey Government badge. kind 'department': tagged only where the office acts, the person @AmitShah is the subject otherwise. Keywords never include the minister's own name: that is @AmitShah's. | 12 Dec 2026 sheet: the 'गृह मंत्री…' forms live here (8/12); both handles are offered on a post naming Amit Shah, Office first."
     },
     {
       "handle": "@DelhiPolice",
@@ -2867,6 +3012,1163 @@
       "source": "@1stIndiaNews timeline, 2 posts (8-day export, 9 Sep – 13 Nov 2026; Extracted sheet, 15 Nov 2026)",
       "evidence": 2,
       "note": "Changes #3 Q4 (owner, 15 Nov 2026): the 2+ posts rule. The sheet review counted 0 desk uses for this handle; the recount for this change found 2 (Punjab AAP posts), so it meets the owner's rule and goes in as the 13th handle (the pending file's own promotion rule would move it anyway). Taken from the desk's own published output; not yet checked against an official source. Keywords are names only (Q7): dropped the bare surname 'केजरीवाल'."
+    },
+    {
+      "handle": "@Bharatpur_1One",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Vishvendra Singh, 14th Bharatpur; ex-Tourism & Civil Aviation Minister; Deeg-Kumher",
+      "names_hi": [
+        "विश्वेंद्र सिंह",
+        "विश्वेन्द्र सिंह",
+        "पूर्व मंत्री विश्वेंद्र सिंह",
+        "पूर्व पर्यटन मंत्री विश्वेंद्र सिंह"
+      ],
+      "names_en": [
+        "Vishvendra Singh",
+        "Vishvendra Singh Bharatpur"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Owner confirmed the handle. Change type from \"party\" (Bharatpur Congress) to \"person\". Not named in the 9 Sep–17 Nov posts yet; full-name keywords only, no bare \"विश्वेंद्र\"."
+    },
+    {
+      "handle": "@withabhinsui",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Abhishek Choudhary: AICC member, Rajasthan Youth Congress president, Congress candidate Jhotwara",
+      "names_hi": [
+        "अभिषेक चौधरी",
+        "युवा कांग्रेस अध्यक्ष अभिषेक चौधरी"
+      ],
+      "names_en": [
+        "Abhishek Choudhary",
+        "Abhishek Chaudhary"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Owner confirmed. Fix the name (sheet says \"NSUI Rajasthan\"). \"अभिषेक चौधरी\" was him in 2 of 2 posts. Remove NSUI words: they belong to @NSUIRajasthan. Desk also tags @Rajasthan_PYC with him: keep both."
+    },
+    {
+      "handle": "@Rajendra4BJP",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Rajendra Rathore, BJP leader, former Leader of Opposition",
+      "names_hi": [
+        "राजेंद्र राठौड़",
+        "राजेन्द्र राठौड़",
+        "पूर्व नेता प्रतिपक्ष राजेंद्र राठौड़"
+      ],
+      "names_en": [
+        "Rajendra Rathore"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 8,
+      "note": "Replaces @rajendrarathore (desk used that 0×). Name keywords right 6 of 7."
+    },
+    {
+      "handle": "@AshokParnamiBJP",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Ashok Parnami, BJP leader",
+      "names_hi": [
+        "अशोक परनामी"
+      ],
+      "names_en": [
+        "Ashok Parnami"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "\"Ashok Parnami\" 1 of 1."
+    },
+    {
+      "handle": "@DrMaheshJoshimp",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Mahesh Joshi, Congress leader, former minister",
+      "names_hi": [
+        "महेश जोशी",
+        "पूर्व मंत्री महेश जोशी",
+        "कांग्रेस नेता महेश जोशी"
+      ],
+      "names_en": [
+        "Mahesh Joshi"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "\"महेश जोशी\" 1 of 1. Do not add bare \"जोशी\" (CP Joshi, others)."
+    },
+    {
+      "handle": "@KailashvermaBJP",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Kailash Verma, BJP MLA, Bagru",
+      "names_hi": [
+        "कैलाश वर्मा",
+        "विधायक कैलाश वर्मा",
+        "डॉ. कैलाश वर्मा"
+      ],
+      "names_en": [
+        "Kailash Verma",
+        "Dr Kailash Verma"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "\"Kailash Verma\" 1 of 1. Remove the seat name \"बगरू\" (a place, 1 of 4)."
+    },
+    {
+      "handle": "@MirdhaOfficial",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Harendra Mirdha, Congress MLA, Nagaur",
+      "names_hi": [
+        "हरेंद्र मिर्धा",
+        "हरेन्द्र मिर्धा",
+        "विधायक हरेंद्र मिर्धा"
+      ],
+      "names_en": [
+        "Harendra Mirdha"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Remove bare \"मिर्धा\" (other Mirdhas: Jyoti, Richpal). Full name right 1 of 2."
+    },
+    {
+      "handle": "@DRSHAILESHBJP",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Shailesh Singh, BJP MLA, Deeg-Kumher",
+      "names_hi": [
+        "डॉ. शैलेश सिंह",
+        "डॉ.शैलेश सिंह",
+        "विधायक शैलेश सिंह",
+        "डीग-कुम्हेर विधायक"
+      ],
+      "names_en": [
+        "Dr Shailesh Singh"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "All 4 posts naming him were him, but the desk tagged him 0×: suggest only. Use the \"डॉ.\" / \"विधायक\" forms, not bare \"शैलेश सिंह\"."
+    },
+    {
+      "handle": "@PSKhachariyawas",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Pratap Singh Khachariyawas, Congress leader, former minister",
+      "names_hi": [
+        "प्रताप सिंह खाचरियावास",
+        "खाचरियावास"
+      ],
+      "names_en": [
+        "Pratap Singh Khachariyawas",
+        "Khachariyawas"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Named once (PCC meeting); desk tagged others. Surname is unique, so it is safe."
+    },
+    {
+      "handle": "@bhajanlaljatav",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Bhajanlal Jatav, Congress leader, former minister",
+      "names_hi": [
+        "भजनलाल जाटव",
+        "भजन लाल जाटव"
+      ],
+      "names_en": [
+        "Bhajanlal Jatav"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Full name only. Never bare \"भजनलाल\" (CM Bhajanlal Sharma) or \"जाटव\"."
+    },
+    {
+      "handle": "@vikrambansiwal",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Vikram Bansiwal, BJP MLA, Sikrai",
+      "names_hi": [
+        "विक्रम बंसीवाल",
+        "विधायक विक्रम बंसीवाल"
+      ],
+      "names_en": [
+        "Vikram Bansiwal"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Remove seat name \"सिकराय\" (0 of 6)."
+    },
+    {
+      "handle": "@gtiwariindia",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Ghanshyam Tiwari, BJP MP (Rajya Sabha)",
+      "names_hi": [
+        "घनश्याम तिवाड़ी",
+        "घनश्याम तिवारी",
+        "सांसद घनश्याम तिवाड़ी"
+      ],
+      "names_en": [
+        "Ghanshyam Tiwari"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "\"घनश्याम तिवारी\" 1 of 1. Both spellings appear."
+    },
+    {
+      "handle": "@ADevvrat",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Acharya Devvrat, Governor",
+      "names_hi": [
+        "आचार्य देवव्रत",
+        "राज्यपाल आचार्य देवव्रत"
+      ],
+      "names_en": [
+        "Acharya Devvrat"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Full name only; drop bare \"देवव्रत\"."
+    },
+    {
+      "handle": "@rajnathsingh",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Rajnath Singh, Union Defence Minister",
+      "names_hi": [
+        "राजनाथ सिंह",
+        "रक्षा मंत्री राजनाथ सिंह"
+      ],
+      "names_en": [
+        "Rajnath Singh"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "\"राजनाथ सिंह\" 1 of 1."
+    },
+    {
+      "handle": "@myogiadityanath",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Yogi Adityanath, CM Uttar Pradesh",
+      "names_hi": [
+        "योगी आदित्यनाथ",
+        "सीएम योगी",
+        "मुख्यमंत्री योगी आदित्यनाथ"
+      ],
+      "names_en": [
+        "Yogi Adityanath",
+        "CM Yogi"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "\"CM Yogi\" 1 of 1."
+    },
+    {
+      "handle": "@pushkardhami",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Pushkar Singh Dhami, CM Uttarakhand",
+      "names_hi": [
+        "पुष्कर सिंह धामी",
+        "सीएम धामी",
+        "मुख्यमंत्री धामी"
+      ],
+      "names_en": [
+        "Pushkar Singh Dhami",
+        "CM Dhami"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Not in posts yet. No bare \"धामी\"."
+    },
+    {
+      "handle": "@DrPramodPSawant",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Pramod Sawant, CM Goa",
+      "names_hi": [
+        "प्रमोद सावंत",
+        "सीएम प्रमोद सावंत"
+      ],
+      "names_en": [
+        "Pramod Sawant"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Desk used it 1× (IFFI story; name not in copy)."
+    },
+    {
+      "handle": "@kcvenugopalmp",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "K.C. Venugopal, AICC General Secretary (Organisation)",
+      "names_hi": [
+        "केसी वेणुगोपाल",
+        "के.सी. वेणुगोपाल",
+        "वेणुगोपाल"
+      ],
+      "names_en": [
+        "KC Venugopal",
+        "K.C. Venugopal"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Not in posts yet. Surname is unique."
+    },
+    {
+      "handle": "@_LKAdvani",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "L.K. Advani, senior BJP leader",
+      "names_hi": [
+        "लालकृष्ण आडवाणी",
+        "लाल कृष्ण आडवाणी"
+      ],
+      "names_en": [
+        "LK Advani",
+        "L.K. Advani"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Full name only: bare \"आडवाणी\" hit Kiara Advani."
+    },
+    {
+      "handle": "@adgpi",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Indian Army (ADGPI)",
+      "keywords_hi": [
+        "भारतीय सेना",
+        "थल सेना",
+        "सेना प्रमुख"
+      ],
+      "keywords_en": [
+        "Indian Army"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Fix the handle: pending had \"@adgp\"; desk uses @adgpi (2×). Drop bare \"जवान\" / \"सेना\" (0 of 8)."
+    },
+    {
+      "handle": "@DefenceMinIndia",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Ministry of Defence",
+      "keywords_hi": [
+        "रक्षा मंत्रालय"
+      ],
+      "keywords_en": [
+        "Defence Ministry",
+        "Ministry of Defence"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Remove \"सेना\" (0 of 8)."
+    },
+    {
+      "handle": "@IAF_MCC",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Indian Air Force",
+      "keywords_hi": [
+        "भारतीय वायुसेना",
+        "भारतीय वायु सेना"
+      ],
+      "keywords_en": [
+        "Indian Air Force",
+        "IAF"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Full name only."
+    },
+    {
+      "handle": "@DRDO_India",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "DRDO",
+      "keywords_hi": [
+        "डीआरडीओ"
+      ],
+      "keywords_en": [
+        "DRDO"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Unique acronym."
+    },
+    {
+      "handle": "@MEAIndia",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Ministry of External Affairs",
+      "keywords_hi": [
+        "विदेश मंत्रालय"
+      ],
+      "keywords_en": [
+        "MEA",
+        "Ministry of External Affairs"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": ""
+    },
+    {
+      "handle": "@NTA_Exams",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "National Testing Agency",
+      "keywords_hi": [
+        "एनटीए",
+        "नेशनल टेस्टिंग एजेंसी"
+      ],
+      "keywords_en": [
+        "NTA",
+        "National Testing Agency"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": ""
+    },
+    {
+      "handle": "@RPF_INDIA",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Railway Protection Force",
+      "keywords_hi": [
+        "आरपीएफ",
+        "रेलवे सुरक्षा बल"
+      ],
+      "keywords_en": [
+        "RPF"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Desk used it 1×."
+    },
+    {
+      "handle": "@fssaiindia",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Food Safety and Standards Authority of India",
+      "keywords_hi": [
+        "एफएसएसएआई",
+        "भारतीय खाद्य सुरक्षा एवं मानक प्राधिकरण"
+      ],
+      "keywords_en": [
+        "FSSAI"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Remove generic words (0 of 7, 0 of 4): those are state food-safety raids."
+    },
+    {
+      "handle": "@JaipurDiscom1",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Jaipur Vidyut Vitran Nigam (JVVNL)",
+      "keywords_hi": [
+        "जयपुर डिस्कॉम",
+        "जेवीवीएनएल",
+        "जयपुर विद्युत वितरण निगम"
+      ],
+      "keywords_en": [
+        "JVVNL",
+        "Jaipur Discom"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Preferred over @JVVNLCCare (complaints account). Move the JVVNL keywords here; keep @JVVNLCCare as alternate with no keywords."
+    },
+    {
+      "handle": "@JDAJodhpur",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Jodhpur Development Authority",
+      "keywords_hi": [
+        "जोधपुर विकास प्राधिकरण",
+        "जेडीए जोधपुर"
+      ],
+      "keywords_en": [
+        "JDA Jodhpur"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Both mentions were \"former JDA chairman\": suggest only."
+    },
+    {
+      "handle": "@TheHockeyIndia",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Hockey India",
+      "keywords_hi": [
+        "हॉकी इंडिया"
+      ],
+      "keywords_en": [
+        "Hockey India"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Remove bare \"हॉकी\"."
+    },
+    {
+      "handle": "@hockeyrajasthan",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Hockey Rajasthan",
+      "keywords_hi": [
+        "हॉकी राजस्थान"
+      ],
+      "keywords_en": [
+        "Hockey Rajasthan"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 0,
+      "note": "Remove bare \"हॉकी\"."
+    },
+    {
+      "handle": "@Uppolice",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Uttar Pradesh Police",
+      "keywords_hi": [
+        "यूपी पुलिस",
+        "उत्तर प्रदेश पुलिस"
+      ],
+      "keywords_en": [
+        "UP Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Scope per sheet: Uttar Pradesh posts (the loader has no scope field, so it is not enforced; kept suggest-only). Keyword match only, not district match (district rule is for Rajasthan police)."
+    },
+    {
+      "handle": "@lkopolice",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Lucknow Police",
+      "keywords_hi": [
+        "लखनऊ पुलिस",
+        "लखनऊ कमिश्नरेट"
+      ],
+      "keywords_en": [
+        "Lucknow Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 1,
+      "note": "Scope per sheet: Lucknow posts (the loader has no scope field, so it is not enforced; kept suggest-only). Suggest with @Uppolice on Lucknow crime stories."
+    },
+    {
+      "handle": "@SecRajasthan",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "State Election Commission, Rajasthan",
+      "keywords_hi": [
+        "राज्य निर्वाचन आयोग",
+        "राज्य निर्वाचन आयुक्त",
+        "निर्वाचन आयुक्त राजेश्वर सिंह",
+        "राजेश्वर सिंह"
+      ],
+      "keywords_en": [
+        "Rajeshwar Singh"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 12,
+      "note": "\"निर्वाचन आयुक्त राजेश्वर सिंह\" 7/17, \"राजेश्वर सिंह\" 10/21. The remaining posts are district visits where the desk tagged the collector: suggest-only."
+    },
+    {
+      "handle": "@chaturvediarun1",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Arun Chaturvedi (BJP)",
+      "names_hi": [
+        "अरुण चतुर्वेदी"
+      ],
+      "names_en": [
+        "Arun Chaturvedi"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 8,
+      "note": "\"अरुण चतुर्वेदी\" 8/8."
+    },
+    {
+      "handle": "@sunilkotharibjp",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Sunil Kothari (BJP)",
+      "names_hi": [
+        "सुनील कोठारी"
+      ],
+      "names_en": [
+        "Sunil Kothari"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 7,
+      "note": "\"सुनील कोठारी\" 5/11: suggest-only."
+    },
+    {
+      "handle": "@NitinNabin",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Nitin Nabin (BJP)",
+      "names_hi": [
+        "नितिन नवीन",
+        "नितिन नबीन"
+      ],
+      "names_en": [
+        "Nitin Nabin"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 4,
+      "note": "\"नितिन नवीन\" 3/5. Clear the wrong learned aliases (Delhi, Telangana) from the live DB row."
+    },
+    {
+      "handle": "@dharmendras_inc",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dharmendra Rathore (Congress)",
+      "names_hi": [
+        "धर्मेंद्र राठौड़"
+      ],
+      "names_en": [
+        "Dharmendra Rathore"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 3,
+      "note": "3/5."
+    },
+    {
+      "handle": "@mlrawatbjp",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Mannalal Rawat (BJP MP)",
+      "names_hi": [
+        "मन्नालाल रावत"
+      ],
+      "names_en": [
+        "Mannalal Rawat"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 3,
+      "note": "2/3."
+    },
+    {
+      "handle": "@drmohanyadav51",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Mohan Yadav (CM, Madhya Pradesh)",
+      "names_hi": [
+        "मोहन यादव",
+        "सीएम मोहन यादव"
+      ],
+      "names_en": [
+        "Mohan Yadav"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 3,
+      "note": "Also feeds the \"other state CM\" exclusion."
+    },
+    {
+      "handle": "@akasaair",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Akasa Air",
+      "keywords_hi": [
+        "अकासा"
+      ],
+      "keywords_en": [
+        "Akasa Air"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 3,
+      "note": "Same rule as IndiGo/SpiceJet."
+    },
+    {
+      "handle": "@vaibhavgehlot80",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Vaibhav Gehlot (Congress)",
+      "names_hi": [
+        "वैभव गहलोत"
+      ],
+      "names_en": [
+        "Vaibhav Gehlot"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "2/2."
+    },
+    {
+      "handle": "@bjpsanjaybhatia",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Sanjay Bhatia (BJP state in-charge)",
+      "names_hi": [
+        "संजय भाटिया"
+      ],
+      "names_en": [
+        "Sanjay Bhatia"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "2/2."
+    },
+    {
+      "handle": "@rca_cricket",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Rajasthan Cricket Association",
+      "keywords_hi": [
+        "आरसीए",
+        "राजस्थान क्रिकेट संघ"
+      ],
+      "keywords_en": [
+        "RCA"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "The RCA handle that was missing for Kasana's cricket beat. \"RCA\" 2/3."
+    },
+    {
+      "handle": "@BSF_Rajasthan",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "BSF Rajasthan Frontier",
+      "keywords_hi": [
+        "बीएसएफ राजस्थान"
+      ],
+      "keywords_en": [
+        "BSF Rajasthan",
+        "BSF Rajasthan Frontier"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Desk used it on border/heroin stories."
+    },
+    {
+      "handle": "@sdrfraj",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "SDRF Rajasthan",
+      "keywords_hi": [
+        "एसडीआरएफ राजस्थान",
+        "राज्य आपदा प्रतिसाद बल"
+      ],
+      "keywords_en": [
+        "SDRF Rajasthan"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 3,
+      "note": "Bare \"SDRF\" right 1 of 7 (other states, NDRF stories): suggest only."
+    },
+    {
+      "handle": "@upgovt",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Uttar Pradesh Government",
+      "keywords_hi": [
+        "यूपी सरकार",
+        "उत्तर प्रदेश सरकार"
+      ],
+      "keywords_en": [],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 4,
+      "note": "Scope per sheet: National posts only (the loader has no scope field, so it is not enforced; kept suggest-only). National posts only."
+    },
+    {
+      "handle": "@officialdprpp",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Punjab Police",
+      "keywords_hi": [
+        "पंजाब पुलिस"
+      ],
+      "keywords_en": [
+        "Punjab Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 5,
+      "note": "Scope per sheet: its own state's posts (the loader has no scope field, so it is not enforced; kept suggest-only). Offered on #Punjab posts."
+    },
+    {
+      "handle": "@mppolicedeptt",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Madhya Pradesh Police",
+      "keywords_hi": [
+        "एमपी पुलिस",
+        "मध्यप्रदेश पुलिस"
+      ],
+      "keywords_en": [
+        "MP Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 4,
+      "note": "Scope per sheet: its own state's posts (the loader has no scope field, so it is not enforced; kept suggest-only). Offered on #MadhyaPradesh posts."
+    },
+    {
+      "handle": "@jmukmrpolice",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Jammu & Kashmir Police",
+      "keywords_hi": [
+        "जम्मू-कश्मीर पुलिस"
+      ],
+      "keywords_en": [
+        "J&K Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 4,
+      "note": "Scope per sheet: its own state's posts (the loader has no scope field, so it is not enforced; kept suggest-only)."
+    },
+    {
+      "handle": "@MumbaiPolice",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Mumbai Police",
+      "keywords_hi": [
+        "मुंबई पुलिस"
+      ],
+      "keywords_en": [
+        "Mumbai Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 3,
+      "note": "Scope per sheet: its own state's posts (the loader has no scope field, so it is not enforced; kept suggest-only)."
+    },
+    {
+      "handle": "@kalicharansaraf",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Kalicharan Saraf, BJP MLA Malviya Nagar, former minister",
+      "names_hi": [
+        "कालीचरण सराफ",
+        "विधायक कालीचरण सराफ"
+      ],
+      "names_en": [
+        "Kalicharan Saraf"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "\"कालीचरण सराफ\" 1 of 1."
+    },
+    {
+      "handle": "@cbic_india",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "CBIC (Central Board of Indirect Taxes & Customs)",
+      "keywords_hi": [
+        "सीबीआईसी",
+        "केंद्रीय अप्रत्यक्ष कर"
+      ],
+      "keywords_en": [
+        "CBIC"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Name not in copy; desk added by hand 2×."
+    },
+    {
+      "handle": "@piyushgoyal",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Piyush Goyal, Union Commerce Minister",
+      "names_hi": [
+        "पीयूष गोयल",
+        "केंद्रीय मंत्री पीयूष गोयल"
+      ],
+      "names_en": [
+        "Piyush Goyal"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Name right 2 of 2."
+    },
+    {
+      "handle": "@csjbjym25",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Chandra Shekhar Joshi, BJP district president, Salumber",
+      "names_hi": [
+        "चन्द्र शेखर जोशी",
+        "चंद्रशेखर जोशी",
+        "चन्द्रशेखर जोशी"
+      ],
+      "names_en": [
+        "Chandra Shekhar Joshi"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Name right 2 of 2."
+    },
+    {
+      "handle": "@police_haryana",
+      "kind": "police",
+      "handle_type": "police",
+      "title": "Haryana Police",
+      "keywords_hi": [
+        "हरियाणा पुलिस"
+      ],
+      "keywords_en": [
+        "Haryana Police"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Scope per sheet: its own state's posts (the loader has no scope field, so it is not enforced; kept suggest-only). Same rule as Punjab / MP / Mumbai police rows."
+    },
+    {
+      "handle": "@delhigovdigital",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Delhi Government",
+      "keywords_hi": [
+        "दिल्ली सरकार"
+      ],
+      "keywords_en": [
+        "Delhi Government"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Desk used it on Delhi pollution posts (2×)."
+    },
+    {
+      "handle": "@cpcb_official",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Central Pollution Control Board",
+      "keywords_hi": [
+        "केंद्रीय प्रदूषण नियंत्रण बोर्ड",
+        "सीपीसीबी"
+      ],
+      "keywords_en": [
+        "CPCB"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Desk used it on AQI posts (2×)."
+    },
+    {
+      "handle": "@moefcc",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Ministry of Environment, Forest & Climate Change",
+      "keywords_hi": [
+        "केंद्रीय पर्यावरण मंत्रालय",
+        "पर्यावरण मंत्रालय"
+      ],
+      "keywords_en": [
+        "MoEFCC"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "\"पर्यावरण मंत्रालय\" 0 of 1: suggest only."
+    },
+    {
+      "handle": "@finminindia",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Ministry of Finance",
+      "keywords_hi": [
+        "वित्त मंत्रालय",
+        "केंद्रीय वित्त मंत्रालय"
+      ],
+      "keywords_en": [
+        "Finance Ministry"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "\"वित्त मंत्रालय\" 0 of 1: suggest only."
+    },
+    {
+      "handle": "@bhagchandtankda",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Bhagchand Saini Tankda, BJP MLA Bandikui",
+      "names_hi": [
+        "भागचंद सैनी टांकड़ा",
+        "भागचंद टांकड़ा",
+        "विधायक भागचंद सैनी",
+        "टांकड़ा"
+      ],
+      "names_en": [
+        "Bhagchand Tankda"
+      ],
+      "verified": true,
+      "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
+      "checkedAt": "2026-12-12",
+      "evidence": 2,
+      "note": "Both desk posts name him (\"भागचंद सैनी\"). Not bare \"भागचंद\"."
     }
   ],
   "checkedAt": "2026-10-31T10:08:28+00:00"

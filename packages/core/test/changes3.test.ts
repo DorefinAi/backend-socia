@@ -332,11 +332,11 @@ describe("Changes #3 step 4: the 13 sheet handles the desk used on 2+ posts", ()
     expect(everywhere(d)).not.toContain("cpjoshibjp");
   });
 
-  it("pending-handles.json: 42 entries (37 pending, 5 not to be added), none in a loaded file, and nothing loads it", () => {
+  it("pending-handles.json: 3 entries left after the 12 Dec 2026 sheet (3 pending, 0 not to be added), none in a loaded file, and nothing loads it", () => {
     const p = cfg("pending-handles.json") as { entries: { handle: string; status: string; desk_posts: number }[] };
-    expect(p.entries).toHaveLength(42);
-    expect(p.entries.filter((e) => e.status === "pending")).toHaveLength(37);
-    expect(p.entries.filter((e) => e.status === "not_to_be_added").map((e) => e.handle).sort()).toEqual(["@gtiwariindia", "@IYC", "@Jodhpurpolice", "@nsui", "@RajeshwarS73"].sort());
+    expect(p.entries).toHaveLength(3);
+    expect(p.entries.filter((e) => e.status === "pending")).toHaveLength(3);
+    expect(p.entries.filter((e) => e.status === "not_to_be_added").map((e) => e.handle).sort()).toEqual([]);
     for (const e of p.entries) {
       expect(directory.has(lc(e.handle)), e.handle).toBe(false);
       if (e.status === "pending") expect(e.desk_posts).toBeLessThan(2);

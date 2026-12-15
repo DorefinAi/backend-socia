@@ -106,8 +106,8 @@ describe("rule 3: places only from the story's own district and town, only the h
     // The API test's case: @ChaksuNews typed on a Jaipur story whose headline opens with its town
     expect(handleStoryNames("@ChaksuNews", story("चाकसू में हादसा", "", "Jaipur"), ctx)).toEqual(["Jaipur", "जयपुर", "चाकसू"]);
     expect(handleStoryNames("@ChaksuNews", story("हादसा", "दिल्ली, तेलंगाना, हैदराबाद और कोटा की टीम", "Jaipur", "चाकसू"), ctx)).toEqual(["Jaipur", "जयपुर", "चाकसू"]);
-    // Unflagged @NitinNabin is local by definition: the own district of a Jaipur story, never Delhi or Punjab
-    expect(handleStoryNames("@NitinNabin", story("जयपुर में बैठक", "दिल्ली और पंजाब के नेता", "Jaipur", "जयपुर"), ctx)).toEqual(["Jaipur", "जयपुर"]);
+    // Unflagged A desk-typed local handle is local by definition: the own district of a Jaipur story, never Delhi or Punjab
+    expect(handleStoryNames("@LocalDeskNews", story("जयपुर में बैठक", "दिल्ली और पंजाब के नेता", "Jaipur", "जयपुर"), ctx)).toEqual(["Jaipur", "जयपुर"]);
     // A story outside Rajasthan gives no place; neither does one with no district or town
     expect(handleStoryNames("@ChaksuNews", story("दिल्ली में बैठक", "", "Delhi", "दिल्ली"), ctx)).toEqual([]);
     expect(handleStoryNames("@ChaksuNews", story("तेज बारिश", "कोटा में", null, null), ctx)).toEqual([]);
@@ -291,7 +291,8 @@ describe("G6: re-running the learning over decisions-like posts", () => {
       }
     }
     expect(learned.get("jpr_rural")).toEqual(["Jaipur", "जयपुर", "जोबनेर", "चौमूं"]);
-    expect(learned.get("JaipurDiscom1")).toEqual(expect.arrayContaining(["JVVNL"]));
+    // 12 Dec 2026: @JaipurDiscom1 is now a keyworded subject (JVVNL, Jaipur Discom), so there is nothing left to learn for it
+    expect(learned.get("JaipurDiscom1")).toEqual([]);
     // Unflagged local handles take the own places of the stories the desk typed them on, nothing from the bodies
     expect(learned.get("laxmanraghav")).toEqual(["Bikaner", "बीकानेर"]);
     expect(learned.get("hbh")).toEqual(["Tonk", "टोंक"]);

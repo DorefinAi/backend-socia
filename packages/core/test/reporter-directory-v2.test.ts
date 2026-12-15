@@ -336,7 +336,7 @@ describe("Decision 1: @Swachh_Jaipur is a district handle — never from the pri
 
 describe("Decision 2: a declared beat may offer a person, only when its keywords match; it ranks above the measured prior", () => {
   it("Nirmal with 'पर्यटन' gives @KumariDiya labelled 'declared beat', above the measured @RajGovOfficial", () => {
-    const d = draft(fileFor("NIRMAL", "JPR3"), ["पर्यटन विभाग की नई योजना पर बैठक", "प्रदेश में पर्यटकों की संख्या बढ़ाने पर चर्चा"]);
+    const d = draft(fileFor("NIRMAL", "JPR3"), ["Tourism विभाग की नई योजना पर बैठक", "प्रदेश में पर्यटकों की संख्या बढ़ाने पर चर्चा"]);
     const diya = d.handleSuggestions.find((h) => h.handle === "KumariDiya");
     expect(diya).toMatchObject({ reason: "beat", source: "beat.tourism" });
     expect(diya!.detail).toMatch(/declared beat/);

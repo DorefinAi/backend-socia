@@ -38,6 +38,10 @@ export const NEEDS_CHECK = [
    * place ("जयपुर।"), a code with underscores ("RAJEEV_BIG") or a piece of the file name. The desk checks the post
    */
   "odd_format",
+  /** A town that is also a bigger place elsewhere ("रायपुर": Chhattisgarh) and nothing in the story backs it as Rajasthan's: no district was taken (15 Dec 2026) */
+  "town_ambiguous",
+  /** A re-save after the post went out ADDED the place the first save lacked: the first post has no city (15 Dec 2026, "उदयपुर से खबर" added 13 s later) */
+  "city_added",
 ] as const;
 /** Set by the ingest stage, not the parser: they survive a re-parse */
 export const STICKY_CHECKS: readonly NeedsCheck[] = ["resaved", "update_of_posted"];
@@ -187,6 +191,8 @@ const STATEWIDE = /राजस्थान|प्रदेश|राज्य|�
 /** "<place> से (बड़ी) खबर" / "<place> में खबर" */
 // Also the desk's slips "चूरू के खबर", "अजमेर के केकड़ी खबर" (no से) and "बीकानेर से दुखद खबर" (17 Nov 2026)
 const PLACE_NEWS = /^(.+?)\s+(?:(?:से|में|के)\s+)?(?:(?:इस\s+वक्त|अभी)(?:\s+की)?\s+)?(?:(?:बड़ी|ताजा|ताज़ा|अहम|खास|दुखद|दर्दनाक|सनसनीखेज|अच्छी|राहत\s+भरी)\s+)?ख़?ख?बर$/u;
+/** A dateline's qualifier after a place: "उदयपुर ग्रामीण", "अजमेर शहर", "कोटा सिटी" */
+const PLACE_QUALIFIER = /\s+(?:ग्रामीण|शहर|शहरी|सिटी|देहात)$/u;
 /** A postposition inside a phrase: such a phrase is a sentence fragment, never a town's name ("उदयपुरवाटी से दर्दनाक") */
 const HAS_POSTPOSITION = /(?:^|\s)(?:से|में|की|का|के|को|पर|ने)(?:\s|$)/u;
 /** "<place> से <reporter> की (एक्सक्लूसिव) रिपोर्ट/खबर" */
@@ -396,6 +402,13 @@ function resolvePlace(book: PlaceBook, phrase: string, hint: string | null, allo
   if (!p) return null;
   const whole = book.lookup(p);
   if (whole) return located(whole, null, hint);
+  // "उदयपुर ग्रामीण", "अजमेर शहर", "कोटा सिटी" (15 Dec 2026: "उदयपुर ग्रामीण से खबर" was kept as the headline and the real one
+  // went into the body): a known place with its qualifier is that place. A known place only, never an unknown word
+  const unqualified = p.replace(PLACE_QUALIFIER, "");
+  if (unqualified !== p) {
+    const q = book.lookup(unqualified);
+    if (q) return located(q, null, hint);
+  }
 
   // "शाहबाद बारां", "मंडावा, झुंझुनूं": a town the places file knows (or, where an unknown town is allowed, one Hindi
   // word) then its district
@@ -586,10 +599,30 @@ function hashtagPrefix(book: PlaceBook, headline: string, hint: string | null): 
   return { place: { district, town: town && town !== district?.hi ? town : null }, rest: m[2]!.trim(), conflict };
 }
 
+/**
+ * A Rajasthan town whose name is also a bigger place elsewhere (places file `also_elsewhere`: रायपुर = Raipur, Chhattisgarh;
+ * 15 Dec 2026: a TV-desk "रायपुर" story was tagged #Beawar) counts only when the story backs it: the file code is that town's
+ * district, the copy says राजस्थान, or it names another Rajasthan place. Any other town is backed by itself.
+ */
+/** A file that says Rajasthan: a Rajasthan district code, or a named reporter when the code is not an outside place (a TV-desk file names neither) */
+function fileBacksRajasthan(book: PlaceBook, tags: FileTags, hint: string | null): boolean {
+  const d = hint ? book.district(hint) : null;
+  return d ? d.rajasthan : !!tags.reporter;
+}
+
+function townBacked(book: PlaceBook, town: string, hint: string | null, text: string, fileBacks: boolean): boolean {
+  if (!book.alsoElsewhere(town)) return true;
+  // The file itself says Rajasthan: a Rajasthan district code, or a reporter and no outside code (see fileBacksRajasthan)
+  if (fileBacks || (hint && book.district(hint)?.rajasthan)) return true;
+  if (/राजस्थान/u.test(text)) return true;
+  const self = fold(town);
+  return book.find(text).some((m) => m.entry.data.kind !== "national" && fold(m.entry.data.hi) !== self && !book.alsoElsewhere(m.entry.data.hi));
+}
+
 /** First place named in the text: Rajasthan wins over a national place in the same text */
-function placeInText(book: PlaceBook, text: string, hint: string | null): { district: DistrictInfo; national: boolean } | null {
+function placeInText(book: PlaceBook, text: string, hint: string | null, fileBacks = false): { district: DistrictInfo; national: boolean } | null {
   const found = book.find(withoutRoutesAndBuildings(text));
-  const raj = found.find((m) => m.entry.data.kind !== "national");
+  const raj = found.find((m) => m.entry.data.kind !== "national" && (m.entry.data.kind !== "town" || townBacked(book, m.entry.data.hi, hint, text, fileBacks)));
   if (raj) return { district: districtOf(raj.entry.data, hint), national: false };
   const nat = found[0];
   return nat ? { district: nat.entry.data.districts[0]!, national: true } : null;
@@ -957,6 +990,13 @@ export function parseBreaking(text: string, fileName: string, book: PlaceBook, f
     const fixed = headlineSpelling(book, where.town, headline);
     if (fixed) where = { ...where, town: fixed };
   }
+  // A town the copy does not back that is also a bigger place elsewhere ("रायपुर": Chhattisgarh's) gives no district; the line is
+  // still read as a dateline, and the draft says why
+  if (where?.town && book.alsoElsewhere(where.town) && !townBacked(book, where.town, hint, [...removed, ...lines].join(" । "), fileBacksRajasthan(book, tags, hint))) {
+    flag("town_ambiguous");
+    where = { district: null, town: null };
+    from = null;
+  }
   const points = lines.slice(1).map((l) => l.replace(BULLET, "")).filter(Boolean);
 
   let district = where?.district ?? null;
@@ -985,7 +1025,7 @@ export function parseBreaking(text: string, fileName: string, book: PlaceBook, f
   if (!district && hint) {
     const code = book.district(hint);
     const all = [headline, ...points].join(" । ");
-    const inText = placeInText(book, all, hint);
+    const inText = placeInText(book, all, hint, fileBacksRajasthan(book, tags, hint));
     // P9 (owner, 25 Nov 2026): another Rajasthan district the headline opens with ("बालोतरा शहर के…" in a BAR file), or that
     // the headline names as "X शहर", beats any reporter's file code: the desk's own words
     const lead = code?.rajasthan ? leadDistrict(book, headline) : null;
@@ -1006,7 +1046,7 @@ export function parseBreaking(text: string, fileName: string, book: PlaceBook, f
   // Everything below is INFERRED (b6 fix brief P0): stored for the queue and its filters, only ever offered. Points that list
   // three or more districts (P11: a ranking) give none: "सीकर ने 90 अंकों के साथ…" is one entry of the list
   if (!district) {
-    const inText = placeInText(book, headline, hint) ?? (isListStory(book, points.slice(0, 2)) ? null : placeInText(book, points.slice(0, 2).join(" । "), hint));
+    const inText = placeInText(book, headline, hint, fileBacksRajasthan(book, tags, hint)) ?? (isListStory(book, points.slice(0, 2)) ? null : placeInText(book, points.slice(0, 2).join(" । "), hint, fileBacksRajasthan(book, tags, hint)));
     if (inText && !inText.national) {
       district = inText.district;
       from = "text";

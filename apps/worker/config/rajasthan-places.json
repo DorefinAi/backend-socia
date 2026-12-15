@@ -1464,6 +1464,10 @@
         {
           "hi": "मनोहरपुर",
           "tag": "मनोहरपुर"
+        },
+        {
+          "hi": "धानक्या",
+          "tag": "धानक्या"
         }
       ]
     },
@@ -2315,6 +2319,10 @@
         {
           "hi": "खीचन",
           "tag": "खीचन"
+        },
+        {
+          "hi": "बाप",
+          "tag": "बाप"
         }
       ]
     },
@@ -2724,6 +2732,14 @@
         {
           "hi": "स्वरूपगन्ज",
           "tag": "स्वरूपगंज"
+        },
+        {
+          "hi": "आबूराज",
+          "tag": "आबूराज"
+        },
+        {
+          "hi": "आबू राज",
+          "tag": "आबूराज"
         }
       ]
     },
@@ -2974,5 +2990,28 @@
         }
       ]
     }
-  ]
+  ],
+  "also_elsewhere": {
+    "_note": "Rajasthan town names that are also a bigger place elsewhere (15 Dec 2026: Raipur, Chhattisgarh, was tagged #Beawar). The town is read as Rajasthan's only when something backs it: the file code is that district, or the copy names another Rajasthan place or says राजस्थान. Otherwise no district is taken and the draft is flagged town_ambiguous.",
+    "रायपुर": "Raipur, Chhattisgarh",
+    "अलीगढ़": "Aligarh, Uttar Pradesh",
+    "इटावा": "Etawah, Uttar Pradesh",
+    "किशनगंज": "Kishanganj, Bihar",
+    "शाहजहांपुर": "Shahjahanpur, Uttar Pradesh",
+    "सुल्तानपुर": "Sultanpur, Uttar Pradesh",
+    "फतेहपुर": "Fatehpur, Uttar Pradesh",
+    "पाटन": "Patan, Gujarat / Chhattisgarh",
+    "नारायणपुर": "Narayanpur, Chhattisgarh",
+    "बरनाला": "Barnala, Punjab",
+    "वजीरपुर": "Wazirpur, Delhi",
+    "रामगढ़": "Ramgarh, Jharkhand",
+    "राजगढ़": "Rajgarh, Madhya Pradesh",
+    "शाहबाद": "Shahabad, Haryana / Uttar Pradesh",
+    "मांगरोल": "Mangrol, Gujarat",
+    "सिकंदरा": "Sikandra, Agra",
+    "कल्याणपुर": "Kalyanpur, Kanpur",
+    "देवगढ़": "Deogarh, Odisha / Jharkhand",
+    "फतेहगढ़": "Fatehgarh, Punjab / Uttar Pradesh",
+    "नोखा": "Nokha, Bihar"
+  }
 }

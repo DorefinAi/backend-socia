@@ -28,6 +28,11 @@ export interface PlacesData {
     /** The Hindi towns the desk tag already names (खैरथल): with the desk tag, such a town takes no town tag of its own */
     desk_tag_towns?: string[];
   }[];
+  /**
+   * Town names of Rajasthan that are also a bigger place elsewhere ("रायपुर": "Raipur, Chhattisgarh"): the town is read as
+   * Rajasthan's only when the story backs it (see PlaceBook.alsoElsewhere, parse.ts townBacked)
+   */
+  also_elsewhere?: Record<string, string>;
 }
 
 export interface DistrictInfo {
@@ -157,7 +162,16 @@ export function parsePlacesData(json: unknown, problem: (message: string) => voi
     const deskTowns = texts(d.desk_tag_towns).map((x) => x.normalize("NFC")).filter((x) => DEVANAGARI.test(x));
     districts.push({ tag, hi, codes: own, towns, ...(okDeskTag && { desk_tag: deskTag, desk_tag_towns: deskTowns }) });
   });
-  return { version: Number(root.version ?? 1), districts };
+  const rawElse = (root as { also_elsewhere?: unknown }).also_elsewhere;
+  const alsoElsewhere: Record<string, string> = {};
+  if (rawElse && typeof rawElse === "object" && !Array.isArray(rawElse)) {
+    for (const [k, v] of Object.entries(rawElse as Record<string, unknown>)) {
+      if (k.startsWith("_")) continue;
+      if (typeof v !== "string" || !DEVANAGARI.test(k)) problem(`also_elsewhere "${k}": needs a Hindi name and a text label (skipped)`);
+      else alsoElsewhere[k.normalize("NFC")] = v;
+    }
+  }
+  return { version: Number(root.version ?? 1), districts, ...(Object.keys(alsoElsewhere).length > 0 && { also_elsewhere: alsoElsewhere }) };
 }
 
 /** The places of one data file: lookups for the place line, a gazetteer for the text, the file-name codes */
@@ -174,8 +188,11 @@ export class PlaceBook {
   private readonly spellings = new Map<string, string[]>();
   /** Every place spelling and hashtag, as placeMatchKey keys: what isPlaceName reads (Q2) */
   private readonly matchKeys = new Set<string>();
+  /** fold(name) → "Raipur, Chhattisgarh" (PlacesData.also_elsewhere) */
+  private readonly elsewhere = new Map<string, string>();
 
   constructor(data: PlacesData) {
+    for (const [name, label] of Object.entries(data.also_elsewhere ?? {})) this.elsewhere.set(fold(name), label);
     this.districts = data.districts.map((d) => ({
       name: NAME_OF_TAG.get(d.tag.toLowerCase()) ?? d.tag, tag: d.tag, hi: d.hi[0] ?? d.tag, rajasthan: true,
       ...(d.desk_tag && { deskTag: d.desk_tag, deskTagTowns: d.desk_tag_towns ?? [] }),
@@ -290,6 +307,14 @@ export class PlaceBook {
   /** A district (Rajasthan) or national place by its English name, as stored in stories.district */
   district(name: string | null | undefined): DistrictInfo | null {
     return name ? (this.byName.get(name) ?? null) : null;
+  }
+
+  /**
+   * The bigger place outside Rajasthan that a Rajasthan town's name is also ("Raipur, Chhattisgarh" for रायपुर), in any
+   * spelling, else null. Such a town counts only when the story backs it (parse.ts)
+   */
+  alsoElsewhere(town: string | null | undefined): string | null {
+    return town ? (this.elsewhere.get(fold(town)) ?? null) : null;
   }
 
   /** A town's Hindi hashtag text from the data, when the town is known */

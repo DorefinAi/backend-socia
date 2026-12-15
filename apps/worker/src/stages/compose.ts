@@ -332,8 +332,19 @@ async function composeBreakingStory(tx: Tx, story: typeof stories.$inferSelect, 
   const cut = out.headlineCut && !story.needsCheck.includes("headline_cut") ? [...story.needsCheck, "headline_cut"] : story.needsCheck;
   // b9 D4 / P3: "no_city" (Rajasthan) or "national_story" (national) follows the latest compose (a re-saved file that now
   // names a place loses it)
-  const cityFree = cut.filter((c) => c !== "no_city" && c !== "national_story");
-  const needsCheck = out.cityFlag ? [...cityFree, out.cityFlag] : cityFree;
+  const cityFree = cut.filter((c) => c !== "no_city" && c !== "national_story" && c !== "city_added");
+  // 15 Dec 2026: a re-save after the post went out that ADDS the place the first save lacked ("उदयपुर से खबर" 13 s after the first
+  // save, which the desk had already posted without a city): the desk is told the first post has no city
+  let cityAdded = false;
+  if (story.updateOfDraftId && story.district) {
+    const [prior] = await tx
+      .select({ district: stories.district })
+      .from(postDrafts)
+      .innerJoin(stories, eq(stories.id, postDrafts.storyId))
+      .where(eq(postDrafts.id, story.updateOfDraftId));
+    cityAdded = !!prior && !prior.district;
+  }
+  const needsCheck = [...(out.cityFlag ? [...cityFree, out.cityFlag] : cityFree), ...(cityAdded ? ["city_added"] : [])];
   const content = {
     bodyText: out.bodyText,
     // Line 2 as composed ("" when there is none): Fit to 280 rebuilds line 2 only while the draft still carries it

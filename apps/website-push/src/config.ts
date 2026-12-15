@@ -126,7 +126,7 @@ function httpsUrl(raw: string, name: string): string {
 export function loadConfig(env: Env): PushConfig {
   const enabled = env.WEBSITE_PUSH_ENABLED?.trim() === "true";
 
-  const sendDelaySeconds = optionalInt(env, "SEND_DELAY_SECONDS", 315, MIN_SEND_DELAY_SECONDS, 3600);
+  const sendDelaySeconds = optionalInt(env, "SEND_DELAY_SECONDS", 615, MIN_SEND_DELAY_SECONDS, 3600);
 
   // At least 15 minutes past the delay, so the retries have room
   const maxAgeSeconds = optionalInt(env, "MAX_STORY_AGE_SECONDS", 7200, sendDelaySeconds + 900, 86_400);

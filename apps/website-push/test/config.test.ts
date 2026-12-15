@@ -108,8 +108,8 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...base, SEND_DELAY_SECONDS: "120" })).toThrow(/SEND_DELAY_SECONDS/);
   });
 
-  it("defaults the delay to 315 s (5 min 15 s)", () => {
-    expect(loadConfig({ ...base }).sendDelaySeconds).toBe(315);
+  it("defaults the delay to 615 s (10 min 15 s)", () => {
+    expect(loadConfig({ ...base }).sendDelaySeconds).toBe(615);
   });
 
   it("names the missing setting and never the value", () => {

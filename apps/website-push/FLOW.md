@@ -5,7 +5,7 @@ It is written for the team, the website developers and anyone checking the syste
 
 ## The one-line version
 
-The desk's **Copy & Mark Posted** writes a row. Five minutes later the **push loop** reads the row, uploads the card
+The desk's **Copy & Mark Posted** writes a row. Ten minutes later the **push loop** reads the row, uploads the card
 image to a public bucket, and sends the story to the website with the **API key**. The website answers with an
 id. We record the answer. Nothing goes back from the website to us, and we never delete a story there. A story corrected
 on the desk after sending is **sent again with the same `external_id`**, for the website to update.
@@ -21,7 +21,7 @@ Operator (desk)                 Our database                  Push loop (this fo
     copy-posted)
                                                                2. every POLL_SECONDS (5 s):
                                                                   enqueueDue: story older than
-                                                                  SEND_DELAY_SECONDS (315 s)?
+                                                                  SEND_DELAY_SECONDS (615 s)?
                                                                   (and under 2 hours old)
                                  deliveries row ◀──────────────     → pending delivery
                                                                3. claim: lock ONE due row
@@ -44,7 +44,7 @@ Operator (desk)                 Our database                  Push loop (this fo
 | # | What happens | Where in code |
 |---|---|---|
 | 1 | The operator clicks Copy & Mark Posted. The desk writes a `published_posts` row with `manual = true`, `permalink = null`, and the time. | `frontend/src/components/Newsroom/BreakingDesk/PostEditor.tsx` (copyAndPost), `backend/packages/db/src/desk.ts` (copyPosted) |
-| 2 | Every 5 s the loop asks: which Copy & Mark Posted rows are at least 315 s old and not yet in our table? Each gets a `pending` row. | `src/store.ts` (`enqueueDue`), `src/worker.ts` (`pushTick`) |
+| 2 | Every 5 s the loop asks: which Copy & Mark Posted rows are at least 615 s old and not yet in our table? Each gets a `pending` row. | `src/store.ts` (`enqueueDue`), `src/worker.ts` (`pushTick`) |
 | 3 | A story someone is correcting on the desk is left until they finish (the 2-hour limit still applies). The loop takes one due row and locks it for 180 s, up to 10 times a pass. Two workers never take the same row. | `src/store.ts` (`claim`) |
 | 4 | The card is read from the desk's storage; its real type and size are read and photo metadata removed. A card that is gone or unreadable: text only. A passing storage or R2 error: two retries, then text only. | `src/send.ts` (`prepareCard`), `src/image.ts` |
 | 5 | The card is uploaded to R2 under `cards/<external_id>.jpg` (or `.png`). A retry overwrites the same file. | `src/r2.ts` (`makeR2Uploader`) |
@@ -120,7 +120,7 @@ There is no foreign key to `published_posts`, so an Undo cannot break our record
 
 | Setting | Default | Why |
 |---|---|---|
-| `SEND_DELAY_SECONDS` | 315 (5 min 15 s) | The Undo window is 300 s; 15 s of margin. Never less than 310. |
+| `SEND_DELAY_SECONDS` | 615 (10 min 15 s) | Raised from 315 on 16 Dec 2026 (owner). The Undo window is still 300 s; the story is held about 5 minutes longer after it, so a correction or a late catch can still be made. Never less than 310. |
 | `MAX_STORY_AGE_SECONDS` | 7200 (2 h) | Older than this is not breaking news: closed as `failed` |
 | `POLL_SECONDS` | 5 | How often the loop looks |
 | `BATCH_SIZE` | 10 | Stories per pass, claimed and sent one at a time |

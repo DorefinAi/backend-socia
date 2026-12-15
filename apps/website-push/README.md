@@ -1,6 +1,6 @@
 # @socia/website-push
 
-Sends each story the breaking desk posts with **Copy & Mark Posted** to the website firstindianews.com, 5 min 15 s
+Sends each story the breaking desk posts with **Copy & Mark Posted** to the website firstindianews.com, 10 min 15 s
 after posting (so an Undo is always possible first). The card image goes to a public bucket, and the website copies it.
 
 - **How the flow works, step by step:** [FLOW.md](./FLOW.md)

@@ -410,6 +410,11 @@ export interface SuggestRuleEntry {
    * where a result bulletin used to tag nobody. Only a dated campaign can be one, so it always ends.
    */
   election?: boolean;
+  /**
+   * 15 Dec 2026: a tag only a Rajasthan story may be offered (#RajasthanTourism, #RajasthanAssembly), like #RajasthanJobs:
+   * on a national story (#FirstIndiaNews) it is not offered. Read by suggestTags' `rajasthan` argument
+   */
+  rajasthan_only?: boolean;
 }
 
 export interface SuggestRule {
@@ -419,6 +424,8 @@ export interface SuggestRule {
   end: string | null;
   /** An election campaign (SuggestRuleEntry.election): emitted, and it turns on the election handles */
   election?: boolean;
+  /** SuggestRuleEntry.rajasthan_only */
+  rajasthanOnly?: boolean;
 }
 
 export interface SuggestRules {
@@ -495,9 +502,10 @@ export function parseSuggestRules(json: unknown, problem: (message: string) => v
     }
     if (kind === "campaign" && e.start! > e.end!) return fail(`${where} (${e.tag}): "start" is after "end", so it would never be offered`);
     if (e.election !== undefined && typeof e.election !== "boolean") return fail(`${where} (${e.tag}): "election" must be true or false`);
+    if (e.rajasthan_only !== undefined && typeof e.rajasthan_only !== "boolean") return fail(`${where} (${e.tag}): "rajasthan_only" must be true or false`);
     // An election tag goes on posts by itself: an evergreen one would never stop
     if (e.election && kind !== "campaign") return fail(`${where} (${e.tag}): only a dated "campaign" can be an election`);
-    rules.push({ tag: bareTag(e.tag), pattern, start: kind === "campaign" ? e.start! : null, end: kind === "campaign" ? e.end! : null, ...(e.election && { election: true }) });
+    rules.push({ tag: bareTag(e.tag), pattern, start: kind === "campaign" ? e.start! : null, end: kind === "campaign" ? e.end! : null, ...(e.election && { election: true }), ...(e.rajasthan_only && { rajasthanOnly: true }) });
   });
   if (problems.length) throw new DataFileRejected("campaigns", problems);
   return { rules };
@@ -506,11 +514,14 @@ export function parseSuggestRules(json: unknown, problem: (message: string) => v
 /** The IST calendar day of an instant, YYYY-MM-DD */
 export const istDate = (at: Date): string => new Date(at.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 
-/** Tags the rules match in the text on that day, without the #. Always suggestions, never emitted. */
-export function suggestTags(text: string, rules: SuggestRules, at: Date): string[] {
+/**
+ * Tags the rules match in the text on that day, without the #. Always suggestions, never emitted. `rajasthan` false (a
+ * national story): a rule marked rajasthan_only is not offered. Default true: callers that do not know, as before.
+ */
+export function suggestTags(text: string, rules: SuggestRules, at: Date, rajasthan = true): string[] {
   const day = istDate(at);
   const clean = stripLinks(text).normalize("NFC");
-  return rules.rules.filter((r) => (!r.start || (day >= r.start && day <= r.end!)) && r.pattern.test(clean)).map((r) => r.tag);
+  return [...new Set(rules.rules.filter((r) => (rajasthan || !r.rajasthanOnly) && (!r.start || (day >= r.start && day <= r.end!)) && r.pattern.test(clean)).map((r) => r.tag))];
 }
 
 /**

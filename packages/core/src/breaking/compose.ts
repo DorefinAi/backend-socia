@@ -990,7 +990,7 @@ export function composeBreaking(input: BreakingComposeInput, rules: HandleRules,
   }
   if (at) {
     // P3: a route or building is no place ("दिल्ली-मुंबई एक्सप्रेसवे" offered #Delhi on a Kota story)
-    for (const t of suggestTags(withoutRoutesAndBuildings([story.headline, ...story.points].join("\n")), suggestRules, at)) {
+    for (const t of suggestTags(withoutRoutesAndBuildings([story.headline, ...story.points].join("\n")), suggestRules, at, rajasthan)) {
       offered.push({ tag: `#${t}`, source: PROPOSAL_SOURCES.campaign, reason: "a campaign or keyword tag in campaigns.json matched" });
     }
   }

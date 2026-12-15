@@ -158,6 +158,502 @@
       "kind": "keyword",
       "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:[Dd][Hh][Aa][Rr][Mm][Ee][Nn][Dd][Rr][Aa]\\s?[Rr][Aa][Tt][Hh][Oo][Rr][Ee]|धर्मेंद्र राठौड़)(?![\\p{L}\\p{M}\\p{N}])",
       "note": "Changes #3 step 5 (Q5, Q6; owner 15 Nov 2026): 3 desk uses on the 2,704 posts of 9 Sep – 13 Nov 2026. Precision 75.00% (3 of the 4 posts it would be offered on carried it). Suggest only. Keywords: the Extracted sheet's alias + Hindi on at least half of the tag’s posts: धर्मेंद्र राठौड़."
+    },
+    {
+      "tag": "ColdWave",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:शीतलहर|कड़ाके\\s+की\\s+सर्दी|कड़ाके\\s+की\\s+ठंड|सर्दी\\s+का\\s+सितम|सर्दी\\s+का\\s+असर|सर्दी\\s+का\\s+कहर|जमाव\\s+बिंदु|ठिठुर|न्यूनतम\\s+तापमान|[Cc][Oo][Ll][Dd]\\s?[Ww][Aa][Vv][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Weather & disasters). 96 of the last 20,000 stories matched; the desk used it on none. Winter weather stories. #WeatherUpdate already exists for rain/forecast; this is the cold-specific tag."
+    },
+    {
+      "tag": "DenseFog",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:घना\\s+कोहरा|कोहरा|कोहरे|विजिबिलिटी|[Ff][Oo][Gg]|[Dd][Ee][Nn][Ss][Ee]\\s?[Ff][Oo][Gg])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Weather & disasters). 55 of the last 20,000 stories matched; the desk used it on none. Fog and low visibility."
+    },
+    {
+      "tag": "Earthquake",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:भूकंप|[Ee][Aa][Rr][Tt][Hh][Qq][Uu][Aa][Kk][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Weather & disasters). 20 of the last 20,000 stories matched; the desk used it on none. Every match is a real earthquake story."
+    },
+    {
+      "tag": "FireAccident",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:आग\\s+लगी|लगी\\s+आग|भीषण\\s+आग|आगजनी|आग\\s+लग|आग\\s+की\\s+चपेट|आग\\s+में)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Weather & disasters). 170 of the last 20,000 stories matched; the desk used it on none. Fires at homes, shops, hospitals, forests. National fire stories get it too."
+    },
+    {
+      "tag": "CylinderBlast",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:सिलेंडर\\s+फटा|सिलेंडर\\s+फटने|सिलेंडर\\s+ब्लास्ट|गैस\\s+सिलेंडर\\s+में\\s+आग|सिलेंडर\\s+में\\s+धमाका)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Weather & disasters). 8 of the last 20,000 stories matched; the desk used it on none. Distinct from general fire; small but exact."
+    },
+    {
+      "tag": "Wildlife",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:पैंथर|तेंदुआ|बाघ|बाघिन|वन्यजीव|लेपर्ड|घड़ियाल|[Tt][Ii][Gg][Ee][Rr]|[Ll][Ee][Oo][Pp][Aa][Rr][Dd])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Weather & disasters). 194 of the last 20,000 stories matched; the desk used it on none. Panther / tiger sightings, rescues, attacks."
+    },
+    {
+      "tag": "Pollution",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:वायु\\s+प्रदूषण|प्रदूषण|स्मॉग|[Pp][Oo][Ll][Ll][Uu][Tt][Ii][Oo][Nn])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Weather & disasters). 68 of the last 20,000 stories matched; the desk used it on none. #AQI already exists for AQI numbers; this is for pollution policy and complaints."
+    },
+    {
+      "tag": "Murder",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:हत्या|हत्याकांड|मर्डर|कत्ल|[Mm][Uu][Rr][Dd][Ee][Rr])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Crime & law). 314 of the last 20,000 stories matched; the desk used it on none. Includes arrests and court verdicts in murder cases."
+    },
+    {
+      "tag": "Robbery",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:लूट|लूटपाट|डकैती|[Rr][Oo][Bb][Bb][Ee][Rr][Yy])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Crime & law). 96 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Theft",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?<!बिजली\\s)(?<!डेटा\\s)(?:चोरी|चोरों|चोर|[Tt][Hh][Ee][Ff][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Crime & law). 433 of the last 20,000 stories matched; the desk used it on none. Electricity theft is left out (it goes to #Electricity)."
+    },
+    {
+      "tag": "CrimeAgainstWomen",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:दुष्कर्म|छेड़छाड़|दुराचार|गैंगरेप|यौन\\s+उत्पीड़न|यौन\\s+शोषण|दहेज|[Rr][Aa][Pp][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Crime & law). 90 of the last 20,000 stories matched; the desk used it on none. Sensitive; shown to the desk only as a suggestion."
+    },
+    {
+      "tag": "Kidnapping",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अपहरण|अगवा|[Kk][Ii][Dd][Nn][Aa][Pp])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Crime & law). 55 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "CyberFraud",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:साइबर\\s+ठगी|साइबर\\s+फ्रॉड|साइबर\\s+क्राइम|साइबर\\s+अपराध|डिजिटल\\s+अरेस्ट|ऑनलाइन\\s+ठगी|साइबर\\s+ठग|साइबर\\s+धोखाधड़ी|[Cc][Yy][Bb][Ee][Rr]\\s?[Ff][Rr][Aa][Uu][Dd]|[Cc][Yy][Bb][Ee][Rr]\\s?[Cc][Rr][Ii][Mm][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Crime & law). 108 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Fraud",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:ठगी|धोखाधड़ी|फर्जीवाड़ा|घोटाला|[Ss][Cc][Aa][Mm])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Crime & law). 213 of the last 20,000 stories matched; the desk used it on none. Overlaps #CyberFraud on online cases; both can be suggested."
+    },
+    {
+      "tag": "DrugSmuggling",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अफीम|डोडा|चरस|गांजा|स्मैक|ड्रग्स|एमडी\\s+ड्रग|नशा\\s+तस्कर|नशे\\s+की\\s+खेप|नशा\\s+तस्करी|हेरोइन|मादक\\s+पदार्थ|मादक|[Mm][Dd]\\s?[Dd][Rr][Uu][Gg]|[Dd][Rr][Uu][Gg][Ss])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Crime & law). 259 of the last 20,000 stories matched; the desk used it on none. Includes seizures and court sentences."
+    },
+    {
+      "tag": "LiquorSmuggling",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अवैध\\s+शराब|शराब\\s+तस्कर|शराब\\s+की\\s+खेप|अवैध\\s+देशी\\s+शराब|शराब\\s+तस्करी|शराब\\s+बरामद)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Crime & law). 66 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "IllegalMining",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अवैध\\s+खनन|खनन\\s+माफिया|अवैध\\s+बजरी|बजरी\\s+माफिया|अवैध\\s+खनिज|बजरी\\s+खनन)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Crime & law). 92 of the last 20,000 stories matched; the desk used it on none. A Rajasthan-specific theme."
+    },
+    {
+      "tag": "Corruption",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:रिश्वत|भ्रष्टाचार|घूस|[Bb][Rr][Ii][Bb][Ee]|[Cc][Oo][Rr][Rr][Uu][Pp][Tt][Ii][Oo][Nn])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Crime & law). 134 of the last 20,000 stories matched; the desk used it on none. #ACB (existing) catches ACB-named stories; this catches bribery stories without ACB."
+    },
+    {
+      "tag": "Encroachment",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अतिक्रमण|अवैध\\s+निर्माण|अवैध\\s+कब्जा)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Crime & law). 209 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "BulldozerAction",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:बुलडोजर|पीला\\s+पंजा)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Crime & law). 64 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "BSF",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:बीएसएफ|सीमा\\s+सुरक्षा\\s+बल|[Bb][Ss][Ff])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Crime & law). 27 of the last 20,000 stories matched; the desk used it on none. Border Security Force stories."
+    },
+    {
+      "tag": "Jail",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:जेल|कैदी|[Jj][Aa][Ii][Ll])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Crime & law). 125 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "MockDrill",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:मॉकड्रिल|मॉक\\s+ड्रिल|ब्लैकआउट|[Bb][Ll][Aa][Cc][Kk][Oo][Uu][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Crime & law). 23 of the last 20,000 stories matched; the desk used it on none. Civil-defence drills along the border districts."
+    },
+    {
+      "tag": "Health",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अस्पताल|चिकित्सा\\s+विभाग|स्वास्थ्य\\s+विभाग|मेडिकल\\s+कॉलेज|एंबुलेंस|एम्बुलेंस|पल्स\\s+पोलियो|एम्स|[Hh][Oo][Ss][Pp][Ii][Tt][Aa][Ll]|[Aa][Ii][Ii][Mm][Ss])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Civic & economy). 905 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "SMSHospital",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:एसएमएस\\s+अस्पताल|सवाई\\s+मानसिंह\\s+अस्पताल|[Ss][Mm][Ss]\\s?[Hh][Oo][Ss][Pp][Ii][Tt][Aa][Ll]|[Ss][Mm][Ss]\\s?अस्पताल)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 50 of the last 20,000 stories matched; the desk used it on none. Jaipur's main government hospital."
+    },
+    {
+      "tag": "Education",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:शिक्षा\\s+विभाग|शिक्षा\\s+मंत्री|सरकारी\\s+स्कूल|स्कूलों|शिक्षकों|विद्यार्थियों|दीक्षांत\\s+समारोह|विश्वविद्यालय|स्कूल\\s+बस|छात्रवृत्ति|[Ee][Dd][Uu][Cc][Aa][Tt][Ii][Oo][Nn])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Civic & economy). 495 of the last 20,000 stories matched; the desk used it on none. Precision is lower here (about 70%): matches some college-related crime stories."
+    },
+    {
+      "tag": "Farmers",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:किसान|किसानों|फसल|फसलों|सरसों|यूरिया|समर्थन\\s+मूल्य|कृषि\\s+विभाग|कृषि\\s+मंत्री|सिंचाई|मूंगफली|[Ff][Aa][Rr][Mm][Ee][Rr])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Civic & economy). 408 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Electricity",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:डिस्कॉम|बिजली\\s+कटौती|बिजली\\s+बिल|बिजली\\s+चोरी|बिजलीकर्मी|विद्युत\\s+विभाग|[Dd][Ii][Ss][Cc][Oo][Mm])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 128 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "DrinkingWater",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:पेयजल|पानी\\s+की\\s+किल्लत|जल\\s+संकट|पानी\\s+की\\s+समस्या|जलदाय|पीने\\s+का\\s+पानी)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 193 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "JalJeevanMission",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:जल\\s+जीवन\\s+मिशन|[Jj][Jj][Mm])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 37 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Highway",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:हाईवे|एक्सप्रेसवे|एक्सप्रेस-वे|राष्ट्रीय\\s+राजमार्ग|[Hh][Ii][Gg][Hh][Ww][Aa][Yy]|[Ee][Xx][Pp][Rr][Ee][Ss][Ss][Ww][Aa][Yy])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Civic & economy). 245 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "IndiGo",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:इंडिगो|[Ii][Nn][Dd][Ii][Gg][Oo])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 129 of the last 20,000 stories matched; the desk used it on none. Airline news (mostly delays)."
+    },
+    {
+      "tag": "FlightDelay",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:फ्लाइट\\s+लेट|फ्लाइट\\s+रद्द|उड़ानें\\s+रद्द|फ्लाइट\\s+हुई\\s+लेट|डायवर्ट|[Ff][Ll][Ii][Gg][Hh][Tt]\\s?[Dd][Ee][Ll][Aa][Yy]|[Dd][Ii][Vv][Ee][Rr][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 17 of the last 20,000 stories matched; the desk used it on none. Delays, cancellations and diversions on any airline."
+    },
+    {
+      "tag": "RajasthanTourism",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:पर्यटन|पर्यटक|सैलानी|सैलानियों|[Tt][Oo][Uu][Rr][Ii][Ss][Mm]|[Tt][Oo][Uu][Rr][Ii][Ss][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "rajasthan_only": true,
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 220 of the last 20,000 stories matched; the desk used it on none. Rajasthan-only tag, like #RajasthanJobs."
+    },
+    {
+      "tag": "Investment",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:निवेश|निवेशक|एमओयू|राइजिंग\\s+राजस्थान|[Mm][Oo][Uu]|[Rr][Ii][Ss][Ii][Nn][Gg]\\s?[Rr][Aa][Jj][Aa][Ss][Tt][Hh][Aa][Nn])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 149 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "RajasthanBudget",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:राजस्थान\\s+बजट|बजट\\s+घोषणा|बजट\\s+घोषणाओं|बजट\\s+2027|बजट\\s+सुझाव|राज्य\\s+बजट|केंद्रीय\\s+बजट|[Bb][Uu][Dd][Gg][Ee][Tt]\\s?2027)(?![\\p{L}\\p{M}\\p{N}])",
+      "rajasthan_only": true,
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 64 of the last 20,000 stories matched; the desk used it on none. Pre-budget season; will grow towards February."
+    },
+    {
+      "tag": "JDA",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:जेडीए|जयपुर\\s+विकास\\s+प्राधिकरण|[Jj][Dd][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 158 of the last 20,000 stories matched; the desk used it on none. Jaipur Development Authority."
+    },
+    {
+      "tag": "RajasthanRoadways",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:रोडवेज|आरएसआरटीसी|[Rr][Ss][Rr][Tt][Cc])(?![\\p{L}\\p{M}\\p{N}])",
+      "rajasthan_only": true,
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 79 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Protest",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?<!शानदार\\s)(?<!दमदार\\s)(?<!कमजोर\\s)(?<!बेहतरीन\\s)(?<!अच्छा\\s)(?<!खराब\\s)(?<!बेहतर\\s)(?<!शक्ति\\s)(?<!ताकत\\sका\\s)(?<!क्षमता\\sका\\s)(?<!कौशल\\sका\\s)(?:धरना|धरने|विरोध\\s+प्रदर्शन|ज्ञापन|प्रदर्शन\\s+किया|प्रदर्शन\\s+करेंगे|प्रदर्शन\\s+करते|प्रदर्शन\\s+आज)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Civic & economy). 357 of the last 20,000 stories matched; the desk used it on none. Sports, market and 'show of strength' uses of the word are left out."
+    },
+    {
+      "tag": "Protest",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?<!शानदार\\s)(?<!दमदार\\s)(?<!कमजोर\\s)(?<!बेहतरीन\\s)(?<!अच्छा\\s)(?<!खराब\\s)(?<!बेहतर\\s)(?<!शक्ति\\s)(?<!ताकत\\sका\\s)(?<!क्षमता\\sका\\s)(?<!कौशल\\sका\\s)(?:[Pp][Rr][Oo][Tt][Ee][Ss][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Part 2 of 2 of the Protest keywords."
+    },
+    {
+      "tag": "Strike",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:हड़ताल|कार्य\\s+बहिष्कार|कलमबंद|[Ss][Tt][Rr][Ii][Kk][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 33 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Tribal",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:आदिवासी|जनजाति|[Tt][Rr][Ii][Bb][Aa][Ll])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 66 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Divyang",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:दिव्यांग)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 45 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "RoadSafety",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:सड़क\\s+सुरक्षा|हेलमेट|यातायात\\s+नियम|[Rr][Oo][Aa][Dd]\\s?[Ss][Aa][Ff][Ee][Tt][Yy]|[Hh][Ee][Ll][Mm][Ee][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 101 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Cricket",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:क्रिकेट|आईपीएल|टी-20|वनडे|टेस्ट\\s+मैच|[Ii][Pp][Ll]|[Tt]20|[Oo][Dd][Ii]|[Cc][Rr][Ii][Cc][Kk][Ee][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 70 of the last 20,000 stories matched; the desk used it on none. #RCA (existing) covers the association; this covers matches."
+    },
+    {
+      "tag": "Bollywood",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:फिल्म|बॉलीवुड|अभिनेता|अभिनेत्री|एक्टर|एक्ट्रेस|[Bb][Oo][Ll][Ll][Yy][Ww][Oo][Oo][Dd])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 73 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "IndianArmy",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:भारतीय\\s+सेना|शहीद|सैन्य|सेना\\s+के\\s+जवान|वायुसेना|नौसेना|[Ii][Nn][Dd][Ii][Aa][Nn]\\s?[Aa][Rr][Mm][Yy])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Civic & economy). 108 of the last 20,000 stories matched; the desk used it on none. Martyrs, army events, air force/navy."
+    },
+    {
+      "tag": "Sariska",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:सरिस्का|[Ss][Aa][Rr][Ii][Ss][Kk][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 33 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Ranthambore",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:रणथंभौर|रणथम्भौर|[Rr][Aa][Nn][Tt][Hh][Aa][Mm][Bb][Oo][Rr][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 35 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "SanwaliyaJi",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:सांवलिया\\s+सेठ|सांवलिया\\s+जी|सांवलियाजी|सांवलिया)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Civic & economy). 58 of the last 20,000 stories matched; the desk used it on none. Chittorgarh pilgrimage."
+    },
+    {
+      "tag": "Parliament",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:संसद|लोकसभा|राज्यसभा|[Pp][Aa][Rr][Ll][Ii][Aa][Mm][Ee][Nn][Tt]|[Ll][Oo][Kk]\\s?[Ss][Aa][Bb][Hh][Aa]|[Rr][Aa][Jj][Yy][Aa]\\s?[Ss][Aa][Bb][Hh][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Politics & government). 736 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "RajasthanAssembly",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:विधानसभा\\s+की\\s+कार्यवाही|विधानसभा\\s+सत्र|विधानसभा\\s+अध्यक्ष|राजस्थान\\s+विधानसभा|विधानसभा\\s+सचिवालय)(?![\\p{L}\\p{M}\\p{N}])",
+      "rajasthan_only": true,
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Politics & government). 223 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "Delimitation",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:परिसीमन|[Dd][Ee][Ll][Ii][Mm][Ii][Tt][Aa][Tt][Ii][Oo][Nn])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Politics & government). 469 of the last 20,000 stories matched; the desk used it on none. Current national issue (460 stories in this window)."
+    },
+    {
+      "tag": "WomenReservation",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:महिला\\s+आरक्षण|नारी\\s+शक्ति\\s+वंदन|[Ww][Oo][Mm][Ee][Nn]'[Ss]\\s?[Rr][Ee][Ss][Ee][Rr][Vv][Aa][Tt][Ii][Oo][Nn])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Politics & government). 317 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "UCC",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:समान\\s+नागरिक\\s+संहिता|यूनिफॉर्म\\s+सिविल\\s+कोड|[Uu][Cc][Cc])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Politics & government). 43 of the last 20,000 stories matched; the desk used it on none. Assembly bill coverage."
+    },
+    {
+      "tag": "Governor",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:राज्यपाल|[Gg][Oo][Vv][Ee][Rr][Nn][Oo][Rr])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Politics & government). 141 of the last 20,000 stories matched; the desk used it on none. Includes Rajasthan-born governors of other states."
+    },
+    {
+      "tag": "CabinetDecision",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:कैबिनेट\\s+बैठक|कैबिनेट\\s+के\\s+फैसले|कैबिनेट\\s+फैसले|मंत्रिमंडल\\s+की\\s+बैठक|केंद्रीय\\s+कैबिनेट)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Politics & government). 27 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "ConstitutionDay",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:संविधान\\s+दिवस|[Cc][Oo][Nn][Ss][Tt][Ii][Tt][Uu][Tt][Ii][Oo][Nn]\\s?[Dd][Aa][Yy])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Politics & government). 104 of the last 20,000 stories matched; the desk used it on none. Annual, 26 November."
+    },
+    {
+      "tag": "PravasiRajasthaniDiwas",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:प्रवासी\\s+राजस्थानी\\s+दिवस|प्रवासी\\s+राजस्थानी)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Politics & government). 192 of the last 20,000 stories matched; the desk used it on none. Event of this window; will recur yearly."
+    },
+    {
+      "tag": "AjmerUrs",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:ख्वाजा\\s+गरीब\\s+नवाज|उर्स|अजमेर\\s+दरगाह|अजमेर\\s+शरीफ|[Aa][Jj][Mm][Ee][Rr]\\s?[Ss][Hh][Aa][Rr][Ii][Ff])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Politics & government). 65 of the last 20,000 stories matched; the desk used it on none. Annual Urs."
+    },
+    {
+      "tag": "HappyBirthday",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:जन्मदिन|जन्मदिवस|[Bb][Ii][Rr][Tt][Hh][Dd][Aa][Yy])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Politics & government). 323 of the last 20,000 stories matched; the desk used it on none. Leaders' birthday greetings, posted daily."
+    },
+    {
+      "tag": "Tribute",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:श्रद्धांजलि|निधन|देहांत|पुण्यतिथि|स्वर्गवास|[Tt][Rr][Ii][Bb][Uu][Tt][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Politics & government). 260 of the last 20,000 stories matched; the desk used it on none. Obituaries and death anniversaries."
+    },
+    {
+      "tag": "OmBirla",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:ओम\\s+बिरला|[Oo][Mm]\\s?[Bb][Ii][Rr][Ll][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 227 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "RahulGandhi",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:राहुल\\s+गांधी|[Rr][Aa][Hh][Uu][Ll]\\s?[Gg][Aa][Nn][Dd][Hh][Ii])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 224 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "GajendraSinghShekhawat",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:गजेंद्र\\s+सिंह\\s+शेखावत|गजेन्द्र\\s+सिंह\\s+शेखावत|[Gg][Aa][Jj][Ee][Nn][Dd][Rr][Aa]\\s?[Ss][Ii][Nn][Gg][Hh]\\s?[Ss][Hh][Ee][Kk][Hh][Aa][Ww][Aa][Tt])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 238 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "DiyaKumari",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:दीया\\s+कुमारी|दिया\\s+कुमारी|[Dd][Ii][Yy][Aa]\\s?[Kk][Uu][Mm][Aa][Rr][Ii])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 175 of the last 20,000 stories matched; the desk used it on none. Deputy CM."
+    },
+    {
+      "tag": "TikaramJully",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:टीकाराम\\s+जूली|टीकाराम\\s+जुली|[Tt][Ii][Kk][Aa][Rr][Aa][Mm]\\s?[Jj][Uu][Ll][Ll][Yy])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 159 of the last 20,000 stories matched; the desk used it on none. Leader of Opposition."
+    },
+    {
+      "tag": "AmitShah",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अमित\\s+शाह|[Aa][Mm][Ii][Tt]\\s?[Ss][Hh][Aa][Hh])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 159 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "GovindSinghDotasra",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:गोविंद\\s+सिंह\\s+डोटासरा|गोविंद\\s+डोटासरा|डोटासरा|[Dd][Oo][Tt][Aa][Ss][Rr][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 271 of the last 20,000 stories matched; the desk used it on none. PCC chief."
+    },
+    {
+      "tag": "MadanRathore",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:मदन\\s+राठौड़|[Mm][Aa][Dd][Aa][Nn]\\s?[Rr][Aa][Tt][Hh][Oo][Rr][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier A, Leaders). 121 of the last 20,000 stories matched; the desk used it on none. BJP state president. Full name only, never the bare surname."
+    },
+    {
+      "tag": "BhupenderYadav",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:भूपेंद्र\\s+यादव|भूपेन्द्र\\s+यादव|[Bb][Hh][Uu][Pp][Ee][Nn][Dd][Ee][Rr]\\s?[Yy][Aa][Dd][Aa][Vv])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 114 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "ArjunRamMeghwal",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:अर्जुन\\s+राम\\s+मेघवाल|अर्जुनराम\\s+मेघवाल|अर्जुन\\s+मेघवाल|[Aa][Rr][Jj][Uu][Nn]\\s?[Rr][Aa][Mm]\\s?[Mm][Ee][Gg][Hh][Ww][Aa][Ll])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 155 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "MallikarjunKharge",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:मल्लिकार्जुन\\s+खड़गे|खड़गे|[Kk][Hh][Aa][Rr][Gg][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 123 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "PremchandBairwa",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:प्रेमचंद\\s+बैरवा|[Pp][Rr][Ee][Mm]\\s?[Cc][Hh][Aa][Nn][Dd]\\s?[Bb][Aa][Ii][Rr][Ww][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 90 of the last 20,000 stories matched; the desk used it on none. Deputy CM."
+    },
+    {
+      "tag": "NitinGadkari",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:नितिन\\s+गडकरी|[Nn][Ii][Tt][Ii][Nn]\\s?[Gg][Aa][Dd][Kk][Aa][Rr][Ii])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 83 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "VasudevDevnani",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:वासुदेव\\s+देवनानी|[Vv][Aa][Ss][Uu][Dd][Ee][Vv]\\s?[Dd][Ee][Vv][Nn][Aa][Nn][Ii])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 77 of the last 20,000 stories matched; the desk used it on none. Assembly Speaker."
+    },
+    {
+      "tag": "HaribhauBagde",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:हरिभाऊ\\s+बागडे|हरिभाऊ\\s+बागड़े|[Hh][Aa][Rr][Ii][Bb][Hh][Aa][Uu]\\s?[Bb][Aa][Gg][Dd][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 75 of the last 20,000 stories matched; the desk used it on none. Governor of Rajasthan."
+    },
+    {
+      "tag": "JoramKumawat",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:जोराराम\\s+कुमावत)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 73 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "RajendraRathore",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:राजेंद्र\\s+राठौड़|राजेन्द्र\\s+राठौड़|[Rr][Aa][Jj][Ee][Nn][Dd][Rr][Aa]\\s?[Rr][Aa][Tt][Hh][Oo][Rr][Ee])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier B, Leaders). 56 of the last 20,000 stories matched; the desk used it on none. Full name only: 'राठौड़' alone also means Madan and Dharmendra Rathore."
+    },
+    {
+      "tag": "KirodiLalMeena",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:किरोड़ी\\s+लाल\\s+मीणा|किरोड़ीलाल\\s+मीणा|[Kk][Ii][Rr][Oo][Dd][Ii]\\s?[Ll][Aa][Ll]\\s?[Mm][Ee][Ee][Nn][Aa])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Leaders). 21 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "HanumanBeniwal",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:हनुमान\\s+बेनीवाल|[Hh][Aa][Nn][Uu][Mm][Aa][Nn]\\s?[Bb][Ee][Nn][Ii][Ww][Aa][Ll])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Leaders). 21 of the last 20,000 stories matched; the desk used it on none."
+    },
+    {
+      "tag": "MadanDilawar",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:मदन\\s+दिलावर|[Mm][Aa][Dd][Aa][Nn]\\s?[Dd][Ii][Ll][Aa][Ww][Aa][Rr])(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Leaders). 50 of the last 20,000 stories matched; the desk used it on none. Education Minister."
     }
   ]
 }

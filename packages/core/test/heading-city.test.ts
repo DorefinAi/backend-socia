@@ -361,10 +361,10 @@ describe("round 3 (owner, 23 Nov 2026 evening): R1–R8, Q1, Q2", () => {
 
 describe("the desk's own cases of 24 Nov 2026 (owner: no #Jaipur fallback)", () => {
   const live = (name: string, lines: string[]) => draft(name, lines);
-  it("Merta: #Nagaur #मेड़ता: as before, card मेड़ता", () => {
+  it("Merta City: #Nagaur #मेड़तासिटी: the city word is kept (owner, 18 Dec 2026), the card spells it as the copy does", () => {
     const d = live("BTN_RJ_BREAKING_1013_24NOV_MS_CONTROL_Ngr8_big.txt", ["नागौर के मेड़ता सिटी से खबर", "बारात की कार व बाइक में टक्कर", "बाइक सवार एक व्यक्ति की मौत, दो जने हुए घायल"]);
-    expect(line1(d)).toBe("#Nagaur #मेड़ता: बारात की कार व बाइक में टक्कर");
-    expect(d.headingPlace.card).toBe("मेड़ता");
+    expect(line1(d)).toBe("#Nagaur #मेड़तासिटी: बारात की कार व बाइक में टक्कर");
+    expect(d.headingPlace.card).toBe("मेड़ता सिटी");
   });
   it.each([
     ["Navin ACB (no code)", "btn_rj_breaking_6010_24nov_us_control_navin_karari_big.txt", ["RAS हरसहाय मीणा की अभियोजन स्वीकृति का ACB को इंतजार", "2013 में ACB ने दर्ज किया था पद के दुरुपयोग का मुकदमा"]],

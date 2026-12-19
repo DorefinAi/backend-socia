@@ -323,11 +323,11 @@ describe("parseBreaking", () => {
       expect(parseBreaking(["x_breaking", "भाजपा", "कोटा में धरना", "बिंदु"].join("\n"), "x_breaking.txt", book).town).toBeNull();
     });
 
-    it("keeps one unknown Hindi word before the colon as the town when there is no district: 'आकोला:'", () => {
-      const s = file("आकोला: 100 साल पुरानी परंपरा से लगाया नए साल की खुशहाली का अनुमान", "BTN_RAJ_BREAKING_1313_9NOV_NDR_PK_BIG.txt");
-      expect([s.district, s.town, s.headline]).toEqual([null, "आकोला", "100 साल पुरानी परंपरा से लगाया नए साल की खुशहाली का अनुमान"]);
+    it("keeps one unknown Hindi word before the colon as the town when there is no district: 'झीलपुरा:'", () => {
+      const s = file("झीलपुरा: 100 साल पुरानी परंपरा से लगाया नए साल की खुशहाली का अनुमान", "BTN_RAJ_BREAKING_1313_9NOV_NDR_PK_BIG.txt");
+      expect([s.district, s.town, s.headline]).toEqual([null, "झीलपुरा", "100 साल पुरानी परंपरा से लगाया नए साल की खुशहाली का अनुमान"]);
       expect(s.needsCheck).toContain("no_district"); // the desk still looks
-      expect(composeBreaking(s, rules, book, { topics }).bodyText.split("\n")[0]).toBe("#आकोला: 100 साल पुरानी परंपरा से लगाया नए साल की खुशहाली का अनुमान");
+      expect(composeBreaking(s, rules, book, { topics }).bodyText.split("\n")[0]).toBe("#झीलपुरा: 100 साल पुरानी परंपरा से लगाया नए साल की खुशहाली का अनुमान");
       // A known town still brings its district
       expect(file("डग: बिजली गुल", "x_breaking.txt")).toMatchObject({ district: "Jhalawar", town: "डग", headline: "बिजली गुल" });
       // Not a party, not a generic word, not two words, not with digits
@@ -564,7 +564,7 @@ describe("line 2 by whole points (owner, 27 Nov 2026)", () => {
 
   it("seeds the dots with the headline without its tags", () => {
     expect(plainHeadline("#Jaipur #डग:  बिजली गुल")).toBe("बिजली गुल");
-    expect(plainHeadline("#Chittorgarh #आकोला में पैंथर")).toBe("में पैंथर");
+    expect(plainHeadline("#Chittorgarh #झीलपुरा में पैंथर")).toBe("में पैंथर");
     expect(plainHeadline("कोटा में हादसा")).toBe("कोटा में हादसा");
   });
 });

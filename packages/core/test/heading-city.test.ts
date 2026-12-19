@@ -202,13 +202,13 @@ describe("headingPlace: one decision for line 1 and the card", () => {
 
 describe("review fixes and owner decisions of 23 Nov 2026", () => {
   it("B1: the desk's own tag run with a stated district: no #Alwar on the post, none logged, none in headingPlace", () => {
-    const d = draft(fileFor("DIMPLE"), ["अलवर", "#आकोला: खेत में मिला शव", ...POINTS]);
-    expect(line1(d)).toBe("#आकोला: खेत में मिला शव");
+    const d = draft(fileFor("DIMPLE"), ["अलवर", "#झीलपुरा: खेत में मिला शव", ...POINTS]);
+    expect(line1(d)).toBe("#झीलपुरा: खेत में मिला शव");
     expect(allTags(d)).not.toContain("Alwar");
     expect(d.proposals.some((p) => p.item === "#Alwar")).toBe(false);
-    expect(d.headingPlace).toMatchObject({ placement: "copy", source: "copy", tags: [], card: "आकोला", cardHeadline: "आकोला: खेत में मिला शव" });
+    expect(d.headingPlace).toMatchObject({ placement: "copy", source: "copy", tags: [], card: "झीलपुरा", cardHeadline: "झीलपुरा: खेत में मिला शव" });
     // The same with the district from the file code
-    const coded = draft(fileFor("DIMPLE", "ALW"), ["#आकोला: खेत में मिला शव", ...POINTS]);
+    const coded = draft(fileFor("DIMPLE", "ALW"), ["#झीलपुरा: खेत में मिला शव", ...POINTS]);
     expect(coded.proposals.some((p) => p.item === "#Alwar")).toBe(false);
   });
 
@@ -349,12 +349,12 @@ describe("round 3 (owner, 23 Nov 2026 evening): R1–R8, Q1, Q2", () => {
     const sc = composeBreaking({ headline: "यमुना प्रदूषण पर सख्ती #सुप्रीमकोर्ट", points: ["सरकार से मांगा जवाब"], district: null, town: null, rajasthan: false, leaderPost: false }, rules, book, opts);
     expect(sc.noCity).toBe(true);
     // An unknown single word leading line 1's run is the desk's place; a known town in any spelling counts anywhere
-    expect(draft(fileFor("DIMPLE"), ["#आकोला: खेत में मिला शव", ...POINTS]).headingPlace.placement).toBe("copy");
+    expect(draft(fileFor("DIMPLE"), ["#झीलपुरा: खेत में मिला शव", ...POINTS]).headingPlace.placement).toBe("copy");
     expect(draft(fileFor("DIMPLE"), ["खेत में मिला शव", "#बून्दी जिले की घटना"]).headingPlace.placement).toBe("copy");
     expect(deskPlaceTag(book, "भाजपा", true)).toBe(false);
     expect(deskPlaceTag(book, "सुप्रीमकोर्ट", true)).toBe(false);
-    expect(deskPlaceTag(book, "आकोला", true)).toBe(true);
-    expect(deskPlaceTag(book, "आकोला", false)).toBe(false);
+    expect(deskPlaceTag(book, "झीलपुरा", true)).toBe(true);
+    expect(deskPlaceTag(book, "झीलपुरा", false)).toBe(false);
     expect(deskPlaceTag(book, "नैनवा", false)).toBe(true);
   });
 });

@@ -94,6 +94,26 @@ const NATIONAL: [string, string[]][] = [
   ["Chhattisgarh", ["छत्तीसगढ़"]], ["Telangana", ["तेलंगाना"]], ["AndhraPradesh", ["आंध्र प्रदेश"]],
   ["Pakistan", ["पाकिस्तान"]], ["China", ["चीन"]], ["Nepal", ["नेपाल"]], ["Bangladesh", ["बांग्लादेश"]], ["USA", ["अमेरिका"]],
   ["Russia", ["रूस"]], ["Ukraine", ["यूक्रेन"]], ["Israel", ["इजराइल", "इजरायल"]], ["Iran", ["ईरान"]], ["Afghanistan", ["अफगानिस्तान"]],
+  // Owner, 19 Dec 2026: a Japan earthquake went out #RajasthanWithFirstIndia ("it should be #FirstIndiaNews as its international
+  // news"). A country the list did not know named nothing, so the story fell to the Rajasthan default. Every country the desk's
+  // wire copy names, with its capital or well-known cities; none of these names is a Rajasthan place (checked against the places file)
+  ["Japan", ["जापान", "टोक्यो", "होक्काइडो"]], ["SriLanka", ["श्रीलंका"]], ["Bhutan", ["भूटान"]], ["Myanmar", ["म्यांमार"]],
+  ["Thailand", ["थाईलैंड"]], ["Indonesia", ["इंडोनेशिया"]], ["Malaysia", ["मलेशिया"]], ["Singapore", ["सिंगापुर"]], ["Vietnam", ["वियतनाम"]],
+  ["Philippines", ["फिलीपींस"]], ["SouthKorea", ["दक्षिण कोरिया"]], ["NorthKorea", ["उत्तर कोरिया"]], ["Taiwan", ["ताइवान"]],
+  ["HongKong", ["हांगकांग"]], ["Australia", ["ऑस्ट्रेलिया", "आस्ट्रेलिया"]], ["NewZealand", ["न्यूजीलैंड", "न्यूज़ीलैंड"]], ["Canada", ["कनाडा"]],
+  ["UK", ["ब्रिटेन"]], ["France", ["फ्रांस"]], ["Germany", ["जर्मनी"]], ["Italy", ["इटली"]], ["Spain", ["स्पेन"]], ["Turkey", ["तुर्की", "तुर्किये"]],
+  ["SaudiArabia", ["सऊदी अरब"]], ["UAE", ["यूएई", "दुबई", "अबू धाबी"]], ["Qatar", ["कतर"]], ["Kuwait", ["कुवैत"]], ["Iraq", ["इराक"]],
+  ["Syria", ["सीरिया"]], ["Lebanon", ["लेबनान"]], ["Gaza", ["गाजा"]], ["Palestine", ["फिलिस्तीन"]], ["Egypt", ["मिस्र"]],
+  ["SouthAfrica", ["दक्षिण अफ्रीका"]], ["Nigeria", ["नाइजीरिया"]], ["Brazil", ["ब्राजील"]], ["Argentina", ["अर्जेंटीना"]], ["Mexico", ["मैक्सिको"]],
+  ["Venezuela", ["वेनेजुएला"]], ["Cuba", ["क्यूबा"]], ["Greece", ["ग्रीस"]], ["Switzerland", ["स्विट्जरलैंड"]],
+  ["NewYork", ["न्यूयॉर्क", "न्यूयार्क"]], ["Washington", ["वाशिंगटन"]], ["London", ["लंदन"]], ["Brussels", ["ब्रसेल्स"]],
+  // States and cities the desk posted #FirstIndiaNews on 17-18 Dec while Socia said Rajasthan: Nagaland's DGP, the Amritsar blast,
+  // the Asansol mine, Kathua's road accident, Ballari's "ganja chocolate", the Allahabad High Court, Mumbai's AGTF angle
+  ["Nagaland", ["नागालैंड"]], ["Goa", ["गोवा"]], ["Manipur", ["मणिपुर"]], ["Meghalaya", ["मेघालय"]], ["Tripura", ["त्रिपुरा"]],
+  ["Mizoram", ["मिजोरम"]], ["Sikkim", ["सिक्किम"]], ["ArunachalPradesh", ["अरुणाचल प्रदेश"]],
+  ["Amritsar", ["अमृतसर"]], ["Ludhiana", ["लुधियाना"]], ["Jalandhar", ["जालंधर"]], ["Nagpur", ["नागपुर"]], ["Pune", ["पुणे"]], ["Surat", ["सूरत"]],
+  ["Kanpur", ["कानपुर"]], ["Meerut", ["मेरठ"]], ["Asansol", ["आसनसोल"]], ["Kathua", ["कठुआ"]], ["Bhubaneswar", ["भुवनेश्वर"]],
+  ["Guwahati", ["गुवाहाटी"]], ["Allahabad", ["इलाहाबाद"]], ["Ballari", ["बल्लारी", "बेल्लारी"]],
 ];
 /**
  * The national places that are CITIES (P3, owner 25 Nov 2026): a national story naming one carries it as its city
@@ -103,6 +123,8 @@ const NATIONAL: [string, string[]][] = [
 const NATIONAL_CITIES: ReadonlySet<string> = new Set([
   "Delhi", "Lucknow", "Varanasi", "Mumbai", "Kolkata", "Patna", "Bhopal", "Indore", "Chandigarh", "Ahmedabad", "Gandhinagar", "Noida", "Gurugram",
   "Agra", "Prayagraj", "Ayodhya", "Hyderabad", "Bengaluru", "Chennai", "Srinagar", "Jammu", "Dehradun", "Shimla", "Ranchi", "Mathura",
+  "Amritsar", "Ludhiana", "Jalandhar", "Nagpur", "Pune", "Surat", "Kanpur", "Meerut", "Asansol", "Kathua", "Bhubaneswar", "Guwahati", "Allahabad",
+  "Ballari", "NewYork", "Washington", "London", "Brussels",
 ]);
 /** Whether a national place is a city (NATIONAL_CITIES), not a state, region or country */
 export const isNationalCity = (info: DistrictInfo): boolean => !info.rajasthan && NATIONAL_CITIES.has(info.name);

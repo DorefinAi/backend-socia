@@ -29,7 +29,8 @@ const entry = (t: string) => campaigns.entries.find((e) => e.tag === t)!;
 describe("Changes #3 step 5: the sheet's hashtags as suggest-only rules", () => {
   it("campaigns.json loads whole, with the 16 new rules beside the 2 it had (and #RCA, #Delhi of 17 Nov, the 2 election parts of 20 Nov and the offered मतदान केंद्र of 25 Nov)", () => {
     // 105 since 15 Dec 2026: the 23 above plus the 82 suggestion-only keyword rules of the owner-approved hashtag study (hashtag-study-20261215.test.ts)
-    expect(suggestRules.rules).toHaveLength(105);
+    // 113 since 19 Dec 2026: + the 8 rules of the 17-18 Dec posted-tweets update (tweets-20261219.test.ts)
+    expect(suggestRules.rules).toHaveLength(113);
     // The 20 Nov election: one tag, three patterns (300 characters each at most), all election campaigns
     expect(suggestRules.rules.filter((r) => r.tag === "RajasthanPanchayatElection2026").map((r) => !!r.election)).toEqual([true, true, true, false]);
     for (const t of NEW) expect(entry(t), t).toBeDefined();

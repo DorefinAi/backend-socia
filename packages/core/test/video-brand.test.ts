@@ -127,7 +127,7 @@ describe("N3: a post whose leading tag is a known town gets the Rajasthan brand,
     const lead = bookLeadTagDistrict(book);
     expect(lead("किशनगढ़")).toBe("Ajmer");
     expect(lead("श्रीमाधोपुर")).toBe("Sikar");
-    expect(lead("आकोला")).toBeNull();
+    expect(lead("झीलपुरा")).toBeNull();
     expect(lead("दिल्ली")).toBeNull();
   });
 
@@ -141,9 +141,9 @@ describe("N3: a post whose leading tag is a known town gets the Rajasthan brand,
     }
   });
 
-  it("without the table, or for a town it does not know (#आकोला:), the default stands", () => {
+  it("without the table, or for a town it does not know (#झीलपुरा:), the default stands", () => {
     expect(composePostTags("#किशनगढ़: सड़क हादसे\n\nपुलिस मौके पर", { places }).trail).toEqual([BRAND_NATIONAL]);
-    expect(composePostTags("#आकोला: पंचायत समिति की बैठक\n\nविकास कार्यों पर चर्चा", replayCtx).trail).toEqual([BRAND_NATIONAL]);
+    expect(composePostTags("#झीलपुरा: पंचायत समिति की बैठक\n\nविकास कार्यों पर चर्चा", replayCtx).trail).toEqual([BRAND_NATIONAL]);
   });
 
   it("FL5: a town only in the headline TEXT does not choose the brand, and never leads line 1 (b9: its district may be the tag line's city)", () => {

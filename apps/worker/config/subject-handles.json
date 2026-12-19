@@ -4169,6 +4169,232 @@
       "checkedAt": "2026-12-12",
       "evidence": 2,
       "note": "Both desk posts name him (\"भागचंद सैनी\"). Not bare \"भागचंद\"."
+    },
+    {
+      "handle": "@DrJitendraSingh",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr Jitendra Singh, Union Minister of State (Science & Technology, PMO)",
+      "names_hi": [
+        "डॉ. जितेंद्र सिंह",
+        "डॉ जितेंद्र सिंह",
+        "केंद्रीय मंत्री जितेंद्र सिंह",
+        "केंद्रीय मंत्री डॉ. जितेंद्र सिंह"
+      ],
+      "names_en": [
+        "Jitendra Singh"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the Delhi Good Governance Week story. A bare \"जितेंद्र सिंह\" is not a keyword: it is a common name."
+    },
+    {
+      "handle": "@sunilbansalbjp",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Sunil Bansal, BJP national general secretary",
+      "names_hi": [
+        "सुनील बंसल"
+      ],
+      "names_en": [
+        "Sunil Bansal"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on 18 Dec (BJP press conference, Delhi)."
+    },
+    {
+      "handle": "@DrSJaishankar",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr S Jaishankar, External Affairs Minister",
+      "names_hi": [
+        "एस जयशंकर",
+        "एस. जयशंकर",
+        "विदेश मंत्री जयशंकर",
+        "विदेश मंत्री एस जयशंकर"
+      ],
+      "names_en": [
+        "S Jaishankar"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the PM Modi - Zelensky Brussels story."
+    },
+    {
+      "handle": "@Pawankhera",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Pawan Khera, Congress Rajya Sabha MP",
+      "names_hi": [
+        "पवन खेड़ा",
+        "पवन खेडा"
+      ],
+      "names_en": [
+        "Pawan Khera"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on 18 Dec (Congress HQ press conference)."
+    },
+    {
+      "handle": "@RamdasAthawale",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Ramdas Athawale, Union Minister of State",
+      "names_hi": [
+        "रामदास अठावले"
+      ],
+      "names_en": [
+        "Ramdas Athawale"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on 18 Dec."
+    },
+    {
+      "handle": "@CPR_VP",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "C. P. Radhakrishnan, Vice President of India",
+      "names_hi": [
+        "सी.पी. राधाकृष्णन",
+        "सीपी राधाकृष्णन",
+        "उपराष्ट्रपति राधाकृष्णन"
+      ],
+      "names_en": [
+        "CP Radhakrishnan"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the India Women Trade Fair story."
+    },
+    {
+      "handle": "@rashtrapatibhvn",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "President of India (Rashtrapati Bhavan)",
+      "names_hi": [
+        "राष्ट्रपति द्रौपदी मुर्मू",
+        "राष्ट्रपति मुर्मू"
+      ],
+      "names_en": [
+        "President Droupadi Murmu"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the 8 January Jaipur visit story. The office handle, not a personal one."
+    },
+    {
+      "handle": "@RamlaljatINC",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Ramlal Jat, Congress leader (Bhilwara)",
+      "names_hi": [
+        "रामलाल जाट"
+      ],
+      "names_en": [
+        "Ramlal Jat"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on 2 Congress organisation stories of 18 Dec."
+    },
+    {
+      "handle": "@drcpjoshi",
+      "kind": "person",
+      "handle_type": "person",
+      "title": "Dr C. P. Joshi, Congress (Nathdwara), former Speaker",
+      "names_hi": [
+        "डॉ. सी.पी. जोशी",
+        "डॉ. सीपी जोशी",
+        "डॉ सीपी जोशी",
+        "डॉ सी.पी. जोशी"
+      ],
+      "names_en": [
+        "Dr CP Joshi"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the 18 Dec Congress cells meeting. This is the Congress leader the existing @ account entry for the BJP MP (Chittorgarh) excludes by its \"डॉ.\" spellings."
+    },
+    {
+      "handle": "@dir_ed",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Directorate of Enforcement (ED)",
+      "keywords_hi": [
+        "ईडी",
+        "प्रवर्तन निदेशालय"
+      ],
+      "keywords_en": [
+        "ED",
+        "Enforcement Directorate"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted twice on 17-18 Dec. Latin \"ED\" can also meet B.Ed copy: offered only, never put on."
+    },
+    {
+      "handle": "@IncomeTaxIndia",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Income Tax Department",
+      "keywords_hi": [
+        "आयकर विभाग",
+        "इनकम टैक्स",
+        "डायरेक्ट टैक्स"
+      ],
+      "keywords_en": [
+        "Income Tax",
+        "Direct Tax"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the Direct Tax collection story."
+    },
+    {
+      "handle": "@RajSampark",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Rajasthan Sampark portal",
+      "keywords_hi": [
+        "राजस्थान संपर्क",
+        "संपर्क पोर्टल"
+      ],
+      "keywords_en": [
+        "Rajasthan Sampark"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "checkedAt": "2026-12-19",
+      "evidence": 1,
+      "note": "Posted on the 13,163 complaints story."
     }
   ],
   "checkedAt": "2026-10-31T10:08:28+00:00"

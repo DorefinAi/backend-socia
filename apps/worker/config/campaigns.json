@@ -654,6 +654,59 @@
       "kind": "keyword",
       "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:मदन\\s+दिलावर|[Mm][Aa][Dd][Aa][Nn]\\s?[Dd][Ii][Ll][Aa][Ww][Aa][Rr])(?![\\p{L}\\p{M}\\p{N}])",
       "note": "Suggestion only (owner approved the 15 Dec 2026 hashtag study: tier C, Leaders). 50 of the last 20,000 stories matched; the desk used it on none. Education Minister."
+    },
+    {
+      "tag": "RajasthanHighCourt",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:हाईकोर्ट|हाई कोर्ट|[Hh]igh [Cc]ourt)(?![\\p{L}\\p{M}\\p{N}])",
+      "rajasthan_only": true,
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. The desk used it on 31 posts; the trigger fires on 48 (65%). Rajasthan stories only (rajasthan_only), so Allahabad or Delhi High Court news on the national brand is not offered it."
+    },
+    {
+      "tag": "IASTransfer",
+      "kind": "keyword",
+      "pattern": "IAS[^।\\n]{0,60}(?:तबादल|ट्रांसफर)|(?:तबादल|ट्रांसफर)[^।\\n]{0,60}IAS",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. The desk used it on 22 posts of the 17 Dec transfer list; the trigger fires on 29 (38%), 11 of them carried it."
+    },
+    {
+      "tag": "SeniorJournalist",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])वरिष्ठ पत्रकार(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. 6 desk uses; the trigger fires on 11 (55%). Obituary and press-club stories."
+    },
+    {
+      "tag": "DrJagdeeshChandra",
+      "kind": "keyword",
+      "pattern": "जगदीश चंद्र|जगदीश चन्द्र|जयपुर गौरव सम्मान",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. 11 desk uses on the Jaipur Gaurav Samman event; the trigger fires on 16 (69%). Event tag: remove when the event is over."
+    },
+    {
+      "tag": "JogaramPatel",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])जोगाराम पटेल(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. 5 desk uses; the trigger fires on 10 (50%)."
+    },
+    {
+      "tag": "JammuKashmir",
+      "kind": "keyword",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:जम्मू-कश्मीर|जम्मू कश्मीर|J&K)(?![\\p{L}\\p{M}\\p{N}])",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. 3 desk uses; the trigger fires on 3 (2 carried it). Few posts: check again after a month."
+    },
+    {
+      "tag": "RajasthanPanchayatElection",
+      "kind": "campaign",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:पंचायत चुनाव|पंचायतीराज चुनाव|पंचायत समिति|जिला परिषद|जिला प्रमुख)(?![\\p{L}\\p{M}\\p{N}])",
+      "start": "2026-12-14",
+      "end": "2026-12-31",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. The December panchayat results: 65 desk uses on 17-18 Dec; the trigger fires on 161 posts (40%). Window 14-31 Dec 2026, to be moved by the owner when the counting is over."
+    },
+    {
+      "tag": "PanchayatElection2026",
+      "kind": "campaign",
+      "pattern": "(?<![\\p{L}\\p{M}\\p{N}])(?:पंचायत चुनाव|पंचायतीराज चुनाव|पंचायत समिति|जिला परिषद|जिला प्रमुख)(?![\\p{L}\\p{M}\\p{N}])",
+      "start": "2026-12-14",
+      "end": "2026-12-31",
+      "note": "Owner, 19 Dec 2026: the posts @1stIndiaNews published on 17-18 Dec 2026 (1,316 posts; 1,242 matched to their Socia story). Suggest only. 30 desk uses on 17-18 Dec; the trigger fires on 161 posts (19%). Window 14-31 Dec 2026."
     }
   ]
 }

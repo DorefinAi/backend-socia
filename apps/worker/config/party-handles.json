@@ -269,6 +269,24 @@
       "source": "owner dev sheet socia-handles-hashtags-dev-sheet-2026-12-12.xlsx",
       "evidence": 2,
       "note": "Sheet: UP posts only; the loader has no per-state scope, so this is NOT enforced (scope national). Party rule on UP posts only."
+    },
+    {
+      "handle": "@bspindia",
+      "hashtag": "BSP",
+      "handle_type": "institution",
+      "name": "BSP",
+      "party": "bsp",
+      "scope": "national",
+      "keywords_hi": [
+        "बसपा",
+        "बहुजन समाज पार्टी"
+      ],
+      "keywords_en": [
+        "BSP"
+      ],
+      "verified": true,
+      "source": "@1stIndiaNews posts of 17-18 Dec 2026 (owner file, 19 Dec 2026)",
+      "evidence": 3
     }
   ]
 }

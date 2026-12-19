@@ -633,7 +633,7 @@ function placeInText(book: PlaceBook, text: string, hint: string | null, fileBac
  * minister (शेखावत, मेघवाल) is caught by rajasthanSignal first, so their stories stay Rajasthan.
  */
 const UNION_LEADER =
-  /(?<![\p{L}\p{M}])(?:(?:PM|पीएम|प्रधानमंत्री)\s*(?:नरेंद्र\s*|नरेन्द्र\s*)?मोदी|नरेंद्र\s*मोदी|नरेन्द्र\s*मोदी|(?:केंद्रीय|केन्द्रीय)\s*(?:कैबिनेट|मंत्रिमंडल))(?![\p{L}\p{M}])/u;
+  /(?<![\p{L}\p{M}])(?:(?:PM|पीएम|प्रधानमंत्री)\s*(?:नरेंद्र\s*|नरेन्द्र\s*)?मोदी|नरेंद्र\s*मोदी|नरेन्द्र\s*मोदी|(?:केंद्रीय|केन्द्रीय)\s*(?:कैबिनेट|मंत्रिमंडल)|अमेरिकी\s*राष्ट्रपति|(?:डोनाल्ड\s*)?(?:ट्रंप|ट्रम्प)|आरबीआई|RBI|रिजर्व\s*बैंक(?:\s*ऑफ\s*इंडिया)?)(?![\p{L}\p{M}])/u;
 /** The Centre in general ("केंद्र सरकार", "मोदी सरकार", "केंद्रीय मंत्री"): national only on a file no Rajasthan reporter filed */
 const UNION_BODY = /(?<![\p{L}\p{M}])(?:मोदी\s*सरकार|(?:केंद्र|केन्द्र)\s*सरकार|(?:केंद्रीय|केन्द्रीय)\s*(?:मंत्री|सरकार))(?![\p{L}\p{M}])/u;
 /** The file names a reporter who is not known to work only outside Rajasthan (no roster: a reporter counts as Rajasthan's) */

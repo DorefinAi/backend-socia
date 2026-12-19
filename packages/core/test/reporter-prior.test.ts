@@ -445,11 +445,11 @@ describe("Step 4: rituraj's '#Jaipur:' when the post names no district", () => {
     expect(d.districtSource).toBeNull();
     expect(d.proposals.filter((p) => p.source === "reporter_policy")).toEqual([expect.objectContaining({ item: "#Jaipur", layer: "emit" })]);
   });
-  it("A4: a place the desk wrote before the colon that Socia does not know ('आकोला: ...') stays as written: no #Jaipur", () => {
-    const lines = ["आकोला: पंचायत समिति की बैठक", "विकास कार्यों पर चर्चा"];
+  it("A4: a place the desk wrote before the colon that Socia does not know ('झीलपुरा: ...') stays as written: no #Jaipur", () => {
+    const lines = ["झीलपुरा: पंचायत समिति की बैठक", "विकास कार्यों पर चर्चा"];
     const { d } = draft(fileFor("RITURAJ"), lines);
     expect(d.bodyText).not.toContain("#Jaipur");
-    expect(d.bodyText).toContain("आकोला");
+    expect(d.bodyText).toContain("झीलपुरा");
     // The desk's place stands: nothing from the reporter's rule anywhere, and the footer is the story's own
     expect(d.districtSource).toBeNull();
     expect(d.proposals.some((p) => p.source === "reporter_policy")).toBe(false);

@@ -82,7 +82,7 @@ describe("data files fail loudly (b6 fix brief P5, no database)", () => {
   it("loads the shipped beat-handles file against the directory files, and rejects a beat whose handle is in none (L8)", async () => {
     const statuses: { file: string; ok: boolean; message?: string }[] = [];
     const shipped = phaseOneData(log, (s) => void statuses.push(s));
-    expect([...(await shipped.beats.get()).value.beats.keys()].sort()).toEqual(["jda", "tourism"]);
+    expect([...(await shipped.beats.get()).value.beats.keys()].sort()).toEqual(["forest", "jda", "nhai", "tourism"]);
 
     const dir = await mkdtemp(join(tmpdir(), "socia-cfg-"));
     const path = join(dir, "beat-handles.json");
@@ -216,8 +216,9 @@ describe("data files fail loudly (b6 fix brief P5, no database)", () => {
     try {
       const data = phaseOneData(capture, undefined, { SUBJECT_HANDLES_FILE: subjectsPath });
       await loadDataFiles(data);
-      // The typo: the subject entry is rejected, so @KumariDiya has no type and is left out of the tourism beat (P6)
-      expect((await data.beats.get()).value.beats.get("tourism")!.handles).toEqual([]);
+      // The typo: the subject entry is rejected, so @KumariDiya has no type and is left out of the tourism beat (P6); the
+      // beat's other handles stay
+      expect((await data.beats.get()).value.beats.get("tourism")!.handles).toEqual(["my_rajasthan", "tourismgoi", "gssjodhpur"]);
       expect(warned.filter((w) => w.file === "beats").flatMap((w) => w.problems ?? []).join(" ")).toMatch(/"tourism": @KumariDiya has no valid handle_type.*left out of this beat/);
 
       // Fixed in the subject file. The beats file itself is untouched (same mtime): it is parsed again because a
@@ -226,7 +227,7 @@ describe("data files fail loudly (b6 fix brief P5, no database)", () => {
       await writeFile(subjectsPath, good);
       await utimes(subjectsPath, new Date(), new Date(Date.now() + 5_000));
       clock += 61_000;
-      expect((await data.beats.get()).value.beats.get("tourism")!.handles).toEqual(["KumariDiya"]);
+      expect((await data.beats.get()).value.beats.get("tourism")!.handles).toEqual(["my_rajasthan", "tourismgoi", "gssjodhpur", "KumariDiya"]);
     } finally {
       now.mockRestore();
     }
@@ -243,13 +244,13 @@ describe("data files fail loudly (b6 fix brief P5, no database)", () => {
     const now = vi.spyOn(Date, "now").mockImplementation(() => clock);
     try {
       const data = (await startDataFiles({ pipeline: true, maintenance: false, log, env: { SUBJECT_HANDLES_FILE: subjectsPath } }))!;
-      expect(data.beats.current()!.beats.get("tourism")!.handles).toEqual([]);
+      expect(data.beats.current()!.beats.get("tourism")!.handles).toEqual(["my_rajasthan", "tourismgoi", "gssjodhpur"]);
       await writeFile(subjectsPath, good);
       await utimes(subjectsPath, new Date(), new Date(Date.now() + 5_000));
       clock += 61_000;
       await reloadDataFiles(data, false);
       // No story was composed: the beats copy in memory is already the re-checked one
-      expect(data.beats.current()!.beats.get("tourism")!.handles).toEqual(["KumariDiya"]);
+      expect(data.beats.current()!.beats.get("tourism")!.handles).toEqual(["my_rajasthan", "tourismgoi", "gssjodhpur", "KumariDiya"]);
     } finally {
       now.mockRestore();
     }

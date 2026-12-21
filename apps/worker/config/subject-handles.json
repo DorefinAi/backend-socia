@@ -4395,6 +4395,44 @@
       "checkedAt": "2026-12-19",
       "evidence": 1,
       "note": "Posted on the 13,163 complaints story."
+    },
+    {
+      "handle": "@tourismgoi",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "Ministry of Tourism, Government of India",
+      "keywords_hi": [
+        "केंद्रीय पर्यटन मंत्रालय",
+        "पर्यटन मंत्रालय"
+      ],
+      "keywords_en": [
+        "Ministry of Tourism"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "Owner's topic list for reporter Nirmal Tiwari (21 Dec 2026); account checked on X 21 Dec 2026",
+      "checkedAt": "2026-12-21",
+      "evidence": 0,
+      "note": "Official account of the Ministry of Tourism (x.com/tourismgoi). Offered when the copy names the ministry; Nirmal Tiwari's tourism beat offers it on his tourism stories."
+    },
+    {
+      "handle": "@ntca_india",
+      "kind": "institution",
+      "handle_type": "institution",
+      "title": "National Tiger Conservation Authority",
+      "keywords_hi": [
+        "राष्ट्रीय बाघ संरक्षण प्राधिकरण",
+        "एनटीसीए"
+      ],
+      "keywords_en": [
+        "NTCA"
+      ],
+      "suggest_only": true,
+      "verified": true,
+      "source": "Owner's topic list for reporter Nirmal Tiwari (21 Dec 2026); account checked on X 21 Dec 2026",
+      "checkedAt": "2026-12-21",
+      "evidence": 0,
+      "note": "Official account of the NTCA, under @moefcc (x.com/ntca_india). Offered when the copy names NTCA; Nirmal Tiwari's forest beat offers it on his forest stories."
     }
   ],
   "checkedAt": "2026-10-31T10:08:28+00:00"

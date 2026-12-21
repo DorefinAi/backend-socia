@@ -56,7 +56,7 @@
       "names_hi": [],
       "names_en": ["nirmal", "nirmal_tiwari"],
       "districts": ["Jaipur"],
-      "beats": ["tourism", "mining"],
+      "beats": ["tourism", "forest", "nhai", "mining"],
       "beats_source": "desk",
       "_todo": "Second minister ('Hari...', mining portfolio): NOT AVAILABLE (owner, 14 Nov: build without it). No handle is guessed; 'mining' stays a display-only beat that offers nothing until the desk supplies the handle (brief §5.2).",
       "prior": { "computed_at": "2026-11-13", "source": "corpus-2669, 7 days incl. 12 Nov (institution handles only; tagged-reporter sample, upper bound). k 29/54: smoothed 0.42", "n": 54, "handles": { "RajGovOfficial": 0.5370 }, "hashtags": {} },

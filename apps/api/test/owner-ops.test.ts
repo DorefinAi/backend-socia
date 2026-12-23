@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app";
 import { hashPassword } from "../src/auth";
 import type { ApiConfig } from "../src/config";
-import { DIGITAL_STAGES, STUCK_LIMIT_MINUTES, likePattern, opsDay, opsLogins, storyPosition, type StoryRow } from "../src/ops-status";
+import { DIGITAL_STAGES, STUCK_LIMIT_MINUTES, fairStuck, likePattern, opsDay, opsLogins, storyPosition, type StoryRow } from "../src/ops-status";
 import { LOCKOUTS_REMEMBERED, LockoutLog } from "../src/routes/auth";
 
 const KEY = "k".repeat(40);
@@ -24,6 +24,18 @@ const headers = { authorization: `Bearer ${KEY}`, "x-owner-actor": "sentry-sync"
 const ENDPOINTS = ["/owner/ops/summary", "/owner/ops/stories", "/owner/ops/story/ANY_SLUG", "/owner/ops/logins"];
 
 // ─── Pure parts ──────────────────────────────────────────────────────────────
+
+describe("fairStuck", () => {
+  const item = (stage: string, n: number) => ({ stage, n });
+  it("a long operator queue does not hide the one item stuck in render", () => {
+    const items = [...Array.from({ length: 6 }, (_, n) => item("operator", n)), item("render", 6)];
+    expect(fairStuck(items, 4)).toEqual([item("operator", 0), item("operator", 1), item("operator", 2), item("render", 6)]);
+  });
+  it("everything fits: the list is left as it is", () => {
+    const items = [item("operator", 0), item("render", 1)];
+    expect(fairStuck(items, 2)).toEqual(items);
+  });
+});
 
 describe("opsDay", () => {
   it("a date is the IST day, 00:00–24:00 +05:30", () => {
@@ -351,6 +363,8 @@ describe("owner ops routes (stub database)", () => {
       ["OPS_COMPOSE_WAIT", "compose"],
       ["OPS_READY", "operator"],
     ]);
+    const count = (id: string) => body.stages.find((s: { id: string }) => s.id === id).stuck;
+    expect([count("render"), count("convert"), count("compose"), count("operator"), count("publish")]).toEqual([1, 1, 1, 1, 0]);
     const ready = body.stuck.find((s: { slug: string }) => s.slug === "OPS_READY");
     expect(ready).toMatchObject({ headline: "Headline OPS_READY", since: ist(9, 10).toISOString() });
     expect(ready.minutes).toBe(Math.floor((Date.now() - ist(9, 10).getTime()) / 60_000));

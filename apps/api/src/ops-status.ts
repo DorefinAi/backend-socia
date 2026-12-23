@@ -46,6 +46,28 @@ export type StepState = "done" | "waiting" | "failed" | "skipped";
 
 /** Contract caps */
 export const STUCK_MAX = 50;
+
+/**
+ * At most `max` of the stuck items (given oldest first), oldest first. Every stage gets its share before the oldest
+ * items take what is left, so a long backlog in one stage never hides a stuck item in another (contract §1.2).
+ */
+export function fairStuck<T extends { stage: string }>(items: T[], max = STUCK_MAX): T[] {
+  if (items.length <= max) return items;
+  const share = Math.floor(max / new Set(items.map((i) => i.stage)).size);
+  const taken = new Map<string, number>();
+  const picked = new Set<T>();
+  for (const i of items) {
+    const n = taken.get(i.stage) ?? 0;
+    if (n >= share) continue;
+    taken.set(i.stage, n + 1);
+    picked.add(i);
+  }
+  for (const i of items) {
+    if (picked.size >= max) break;
+    picked.add(i);
+  }
+  return items.filter((i) => picked.has(i));
+}
 export const STORIES_DEFAULT_LIMIT = 20;
 export const STORIES_MAX_LIMIT = 50;
 export const LOGINS_MAX = 2000;
@@ -308,13 +330,20 @@ export async function opsSummary(db: Db, day: OpsDay, opts: OpsSummaryOptions) {
     operator: { count: n("acted"), failed: 0, note: "Waiting counts the day's desk queue." },
     publish: { count: n("posts"), failed: n("publish_failed"), note: phase1 ? "Phase 1: auto publish is off; posts are copied and marked posted by hand." : null },
   };
-  const stages = DIGITAL_STAGES.map((id) => ({ id, count: stageNumbers[id].count, ...stageWaiting(id), failed: stageNumbers[id].failed, note: stageNumbers[id].note }));
-
-  const stuck = positions
+  const allStuck = positions
     .filter((p) => p.pos.state === "stuck" && p.pos.since)
     .sort((a, b) => a.pos.since!.getTime() - b.pos.since!.getTime())
-    .slice(0, STUCK_MAX)
     .map(({ row, pos }) => ({ slug: row.slug, headline: row.headline, stage: pos.stage, since: pos.since!.toISOString(), minutes: pos.minutes! }));
+  // `stuck` on a stage is the true number, however many of them fit in the capped list
+  const stages = DIGITAL_STAGES.map((id) => ({
+    id,
+    count: stageNumbers[id].count,
+    ...stageWaiting(id),
+    stuck: allStuck.filter((s) => s.stage === id).length,
+    failed: stageNumbers[id].failed,
+    note: stageNumbers[id].note,
+  }));
+  const stuck = fairStuck(allStuck);
 
   const hourly = Array.from({ length: 24 }, (_, hour) => {
     const r = hourRows.find((x) => num(x.h) === hour);

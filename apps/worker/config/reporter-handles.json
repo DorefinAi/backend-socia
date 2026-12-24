@@ -264,6 +264,8 @@
       "districts": ["Jaipur"],
       "beats": ["education"],
       "beats_source": "desk",
+      "policy": { "district_when_missing": "Jaipur", "always": true, "any_file_word": true },
+      "_policy_always_note": "Owner, 24 Dec 2026 (\"Dimple ji / Jaipur se / #Jaipur / Jaipur in frame / andar bahar dono\"): always \"#Jaipur:\" in the post and \"Jaipur:\" on the card on her Rajasthan posts, the same rule as Rituraj: a headline opening with or naming जयपुर included; a city she writes at the top still wins, and a national story gets none. 89 of her 134 posts (24 Nov-23 Dec) went out without it: statewide education stories and headlines already naming जयपुर.",
       "prior": { "computed_at": "2026-11-13", "source": "corpus-2476 (tagged-reporter sample, upper bound): 5 posts is not evidence; the declared beat carries her education stories", "n": 5, "handles": { "rajeduofficial": 0.40 }, "hashtags": {} },
       "verified": true,
       "source": "@1stIndiaNews timeline, 3 posts",
